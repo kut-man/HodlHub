@@ -11,7 +11,9 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuItem,
 } from "@/components/ui/sidebar.tsx";
+import AccountActions from "./account-actions";
 
 export interface PortfolioListProps {
   switchPortfolio: (portfolioValues: GlobalContext["portfolio"]) => void;
@@ -47,7 +49,13 @@ export default function PortfolioList({
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter />
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <AccountActions />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }

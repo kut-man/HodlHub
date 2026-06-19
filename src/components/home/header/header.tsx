@@ -1,15 +1,12 @@
 import { useTheme } from "./theme";
 import Logo from "./logo";
-import AccountActions from "./account-actions";
 import Authentication from "./authentication/authentication";
-import { useAuthContext } from "@/lib/use-auth-context";
 import { Separator } from "@/components/ui/separator";
 import { Toggle } from "@/components/ui/toggle";
 import { Moon, Sun } from "lucide-react";
 
 export default function Header() {
   const { theme, setTheme } = useTheme();
-  const { isLoggedIn } = useAuthContext();
 
   return (
     <>
@@ -28,12 +25,7 @@ export default function Header() {
             >
               {theme === "dark" ? <Sun /> : <Moon />}
             </Toggle>
-
-            {isLoggedIn ? (
-              <AccountActions />
-            ) : isLoggedIn === false ? (
-              <Authentication />
-            ) : null}
+            <Authentication />
           </>
         </div>
       </header>

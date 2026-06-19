@@ -1,6 +1,6 @@
 import { USER_URL } from "@/lib/api";
 import type { Holder } from "@/lib/auth-context-provider";
-import type { ErrorResponse } from "../header-types.ts";
+import type { ErrorResponse } from "@/components/home/header/header-types.ts";
 
 export const editProfileAsync = async (data: Holder) => {
   const response = await fetch(USER_URL, {

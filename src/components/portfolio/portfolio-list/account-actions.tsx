@@ -13,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import ProfileDialog from "./profile-dialog/profile-dialog";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SidebarMenuButton } from "@/components/ui/sidebar.tsx";
 
 export default function AccountActions() {
   const { refetchUser, data } = useAuthContext();
@@ -39,15 +40,21 @@ export default function AccountActions() {
 
   return (
     <Popover onOpenChange={(open) => setOpenPopover(open)} open={openPopover}>
-      <PopoverTrigger>
-        <AvatarWithSkeleton
-          className="m-2 h-8 w-8"
-          alt="Avatar"
-          src={data.avatar}
-        />
+      <PopoverTrigger className="w-full">
+        <SidebarMenuButton className="h-12">
+          <AvatarWithSkeleton
+            className="size-8"
+            alt="Avatar"
+            src={data.avatar}
+          />
+          <div className="grid flex-1 text-left text-sm leading-tight">
+            <span className="truncate font-medium">{data.name}</span>
+            <span className="truncate text-xs">{data.email}</span>
+          </div>
+        </SidebarMenuButton>
       </PopoverTrigger>
       <PopoverContent
-        className="p-1"
+        className="p-1 gap-0"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <Flex justifyContent="start">
