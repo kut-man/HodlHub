@@ -1,9 +1,9 @@
-import { useTheme } from "./theme";
 import Logo from "./logo";
 import Authentication from "./authentication/authentication";
 import { Separator } from "@/components/ui/separator";
 import { Toggle } from "@/components/ui/toggle";
 import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 export default function Header() {
   const { theme, setTheme } = useTheme();

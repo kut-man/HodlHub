@@ -6,7 +6,7 @@ import AuthProvider from "./lib/auth-context-provider";
 import ProtectedRoute from "./lib/protected-route";
 import { Toaster } from "./components/ui/sonner";
 import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
-import { ThemeProvider } from "@/components/home/header/theme-provider.tsx";
+import { ThemeProvider } from "next-themes";
 
 const router = createBrowserRouter([
   {
@@ -34,7 +34,7 @@ function App() {
     <GoogleReCaptchaProvider
       reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
     >
-      <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <RouterProvider router={router} />
