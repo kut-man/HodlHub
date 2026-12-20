@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import Flex from "@/components/ui/flex.tsx";
 import { useState } from "react";
 import { AuthAction } from "../header-types";
 import AuthenticationDialog from "./authentication-dialog";
@@ -12,7 +11,7 @@ export default function Authentication() {
 
   return (
     <>
-      <Flex className="w-fit justify-end gap-2">
+      <div className="flex w-fit items-center justify-end gap-2">
         <Button
           onClick={() => setDialog({ tab: AuthAction.LOGIN, isOpen: true })}
           size="sm"
@@ -26,7 +25,7 @@ export default function Authentication() {
         >
           Sign Up
         </Button>
-      </Flex>
+      </div>
       <AuthenticationDialog setDialog={setDialog} dialog={dialog} />
     </>
   );

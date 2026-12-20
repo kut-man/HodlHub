@@ -1,7 +1,6 @@
 import InteractiveIcons from "@/components/home/interactive-icons/interactive-icons";
 import { Button } from "@/components/ui/button";
 import { useAuthContext } from "@/lib/use-auth-context";
-import Flex from "@/components/ui/flex.tsx";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthAction } from "@/components/home/header/header-types";
@@ -23,10 +22,7 @@ export default function Home() {
       <Header />
       <div>
         <InteractiveIcons />
-        <Flex
-          flexDirection="col"
-          className="relative -top-96 m-auto w-[270px] gap-12 md:w-[800px]"
-        >
+        <div className="relative -top-96 m-auto flex w-[270px] flex-col items-center justify-between gap-12 md:w-[800px]">
           <div className="relative py-8 md:px-8">
             <h1 className="relative z-10 w-full text-center text-4xl font-bold md:text-8xl">
               Crypto tracking done right
@@ -51,7 +47,7 @@ export default function Home() {
           >
             Get Started
           </Button>
-        </Flex>
+        </div>
         <div
           id="your-element-id"
           className="relative -top-36 m-auto w-[70%] max-w-[1200px] rounded-lg p-2 md:p-4"

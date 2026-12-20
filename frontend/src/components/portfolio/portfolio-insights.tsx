@@ -2,7 +2,6 @@ import { useState } from "react";
 import PortfolioHeader from "./portfolio-header/portfolio-header";
 import Charts from "./charts/charts";
 import type { PortfolioFields } from "./portfolio-dialog/portfolio-dialog-interfaces";
-import Flex from "@/components/ui/flex.tsx";
 import Tile from "./performance-tiles/tile";
 import { cryptoAssets } from "./portfolio-header/transaction-card/coin-icon-url";
 
@@ -47,11 +46,11 @@ export default function PortfolioInsights({
         setShowCharts={setShowCharts}
         {...data}
       />
-      <Flex className="flex-col md:flex-row md:gap-6" justifyContent="start">
+      <div className="flex w-full flex-col items-center justify-start md:flex-row md:gap-6">
         <Tile {...allTimeProfit} />
         <Tile {...bestPerformer} />
         <Tile {...worstPerformer} />
-      </Flex>
+      </div>
       {showCharts ? <Charts data={data.holdings} /> : null}
     </>
   );

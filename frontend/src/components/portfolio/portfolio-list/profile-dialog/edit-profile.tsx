@@ -8,7 +8,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { editProfileAsync } from "./profile-dialog-functions";
 import { useAuthContext } from "@/lib/use-auth-context";
 import type { Holder } from "@/lib/auth-context-provider";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 
 type FormValues = {
   name: string;

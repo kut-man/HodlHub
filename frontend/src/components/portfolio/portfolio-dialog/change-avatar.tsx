@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
-import Flex from "@/components/ui/flex.tsx";
 import { emojis, avatarBackground } from "./avatar-assets";
 import { useReducer } from "react";
 import {
@@ -40,9 +39,9 @@ export function ChangeAvatar({
   const [state, dispatch] = useReducer(reducer, initialState);
   return (
     <>
-      <Flex className="gap-2" flexDirection="col">
+      <div className="flex w-full flex-col items-center justify-between gap-2">
         <PortfolioIcon color={state.hoveredColor} avatar={state.hoveredLogo} />
-        <Flex className="max-w-72">
+        <div className="flex w-full max-w-72 items-center justify-between">
           {avatarBackground.map((color) => (
             <div
               key={color}
@@ -63,9 +62,9 @@ export function ChangeAvatar({
               style={{ backgroundColor: color }}
             ></div>
           ))}
-        </Flex>
+        </div>
         <div className="mt-6 w-full">
-          <p className="text-gray-500">
+          <p className="text-muted-foreground">
             How are you feeling about this portfolio?
           </p>
           <div className="flex flex-wrap justify-between gap-y-6">
@@ -91,7 +90,7 @@ export function ChangeAvatar({
             ))}
           </div>
         </div>
-      </Flex>
+      </div>
       <DialogFooter>
         <Button
           onClick={() =>

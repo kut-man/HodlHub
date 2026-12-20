@@ -1,4 +1,3 @@
-import Flex from "@/components/ui/flex.tsx";
 import Logo from "../header/logo";
 import { Separator } from "@/components/ui/separator";
 
@@ -11,9 +10,9 @@ export default function Footer() {
   return (
     <>
       <Separator orientation="horizontal" />
-      <Flex className="px-6 py-10 md:px-12 lg:px-32">
+      <div className="flex w-full items-center justify-between px-6 py-10 md:px-12 lg:px-32">
         <Logo />
-        <Flex className="w-2/5 md:w-1/5">
+        <div className="flex w-2/5 items-center justify-between md:w-1/5">
           {Object.keys(socialLinks).map((value) => (
             <a
               target="_blank"
@@ -24,8 +23,8 @@ export default function Footer() {
               {value}
             </a>
           ))}
-        </Flex>
-      </Flex>
+        </div>
+      </div>
     </>
   );
 }

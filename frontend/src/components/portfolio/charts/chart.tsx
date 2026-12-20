@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import Flex from "@/components/ui/flex.tsx";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useEffect } from "react";
@@ -40,7 +39,7 @@ export default function Chart(props: ChartProps) {
     >
       <CardHeader>
         <CardTitle className="h-8 max-md:hidden">
-          <Flex flexDirection="row" alignItems="center">
+          <div className="flex w-full items-center justify-between">
             {titles[chart]}{" "}
             {chart === "area" ? (
               <TimeIntervalSelector
@@ -50,7 +49,7 @@ export default function Chart(props: ChartProps) {
                 }
               />
             ) : null}
-          </Flex>
+          </div>
         </CardTitle>
         <Card className="flex-row p-1 md:hidden gap-0">
           {Object.keys(titles).map((title) => (

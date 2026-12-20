@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { useState } from "react";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { avatarUrls } from "./avatar-assets";
 import { CloudUpload } from "lucide-react";
-import Flex from "@/components/ui/flex.tsx";
 
 export function ChangeAvatar({
   changeProfileAvatar,
@@ -21,8 +20,8 @@ export function ChangeAvatar({
         profile photo. You can also redeem avatars from our Rewards page.
       </p>
       <p>Custom Avatar</p>
-      <Flex className="gap-8" flexDirection="col">
-        <Flex className="items-center justify-start gap-4">
+      <div className="flex w-full flex-col gap-8">
+        <div className="flex w-full items-center justify-start gap-4">
           <AvatarWithSkeleton
             className="h-16 w-16"
             alt="Profile Avatar"
@@ -32,23 +31,27 @@ export function ChangeAvatar({
             <CloudUpload size={18} className="mr-2" />
             Upload
           </Button>
-        </Flex>
+        </div>
 
         <div className="flex flex-wrap justify-between gap-y-6">
           {avatarUrls.map((url) => (
-            <span onClick={() => setAvatar(url)}>
+            <button
+              key={url}
+              type="button"
+              onClick={() => setAvatar(url)}
+              className="rounded-full"
+            >
               <AvatarWithSkeleton
-                key={url}
                 className={`h-14 w-14 border-2 ${
-                  avatar === url ? "border-blue-500" : ""
+                  avatar === url ? "border-primary" : "border-transparent"
                 }`}
                 alt="Your Avatar"
                 src={url}
               />
-            </span>
+            </button>
           ))}
         </div>
-      </Flex>
+      </div>
       <DialogFooter>
         <Button
           onClick={() => changeProfileAvatar(avatar)}

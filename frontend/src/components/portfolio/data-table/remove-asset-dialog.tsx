@@ -12,7 +12,6 @@ import { PORTFOLIO_URL } from "@/lib/api";
 import { GlobalContext } from "@/pages/portfolio";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import type { ErrorResponse } from "@/components/home/header/header-types.ts";
 
 const removeAsset = async (portfolioId: number, assetTicker: string) => {
@@ -84,29 +83,26 @@ export default function RemoveAssetDialog({
         </Button>
       </DialogTrigger>
       <DialogContent className="flex flex-col items-center gap-4 p-8 pt-12">
-        <VisuallyHidden.Root asChild>
-          <DialogTitle> Remove Asset </DialogTitle>
-        </VisuallyHidden.Root>
-        <TriangleAlert color="rgb(234, 57, 67)" size={40} />
+        <DialogTitle className="sr-only">Remove Asset</DialogTitle>
+        <TriangleAlert className="text-destructive" size={40} />
 
         <p className="text-xl">{`Remove ${assetTicker}?`}</p>
-        <p className="mb-4">
+        <p className="mb-4 text-center text-sm text-muted-foreground">
           All transactions associated with this coin will be removed.
         </p>
         <Button
           disabled={isPending}
+          variant="destructive"
           className="w-full"
-          size="lg"
           aria-label={`Remove Asset ${assetTicker}`}
           onClick={() => mutate()}
         >
-          {isPending ? <Loader2 className="h-8 w-8 animate-spin" /> : "Remove"}
+          {isPending ? <Loader2 className="animate-spin" /> : "Remove"}
         </Button>
-        <DialogClose className="w-full">
+        <DialogClose asChild>
           <Button
             variant="secondary"
             className="w-full"
-            size="lg"
             aria-label={`Cancel Asset ${assetTicker} removal`}
             onClick={() => handleOpenChange(false)}
           >
@@ -115,7 +111,7 @@ export default function RemoveAssetDialog({
         </DialogClose>
 
         {isError && (
-          <p className="font-normal text-red-600">*{error.message}</p>
+          <p className="text-xs text-destructive">{error.message}</p>
         )}
       </DialogContent>
     </Dialog>

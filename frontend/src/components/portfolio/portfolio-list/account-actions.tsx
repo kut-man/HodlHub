@@ -4,9 +4,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import Flex from "@/components/ui/flex.tsx";
 import { Separator } from "@/components/ui/separator";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { LOGOUT_URL } from "@/lib/api";
 import { useAuthContext } from "@/lib/use-auth-context";
 import { useQueryClient } from "@tanstack/react-query";
@@ -40,8 +39,8 @@ export default function AccountActions() {
 
   return (
     <Popover onOpenChange={(open) => setOpenPopover(open)} open={openPopover}>
-      <PopoverTrigger className="w-full">
-        <SidebarMenuButton className="h-12">
+      <PopoverTrigger asChild>
+        <SidebarMenuButton className="h-12 w-full">
           <AvatarWithSkeleton
             className="size-8"
             alt="Avatar"
@@ -49,29 +48,33 @@ export default function AccountActions() {
           />
           <div className="grid flex-1 text-left text-sm leading-tight">
             <span className="truncate font-medium">{data.name}</span>
-            <span className="truncate text-xs">{data.email}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {data.email}
+            </span>
           </div>
         </SidebarMenuButton>
       </PopoverTrigger>
       <PopoverContent
-        className="p-1 gap-0"
+        className="gap-0 p-1"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
-        <Flex justifyContent="start">
+        <div className="flex w-full items-center justify-start">
           <AvatarWithSkeleton
             className="m-2 h-10 w-10"
             alt="Avatar"
             src={data.avatar}
           />
-          <Flex justifyContent="start" alignItems="start" flexDirection="col">
-            <span className="cursor-pointer text-left text-base">
-              Hi, {data.name}
+          <div className="flex min-w-0 flex-col items-start justify-start">
+            <span className="truncate text-left text-sm font-medium">
+              {data.name}
             </span>
-            <span>{data.email}</span>
-          </Flex>
-        </Flex>
+            <span className="truncate text-xs text-muted-foreground">
+              {data.email}
+            </span>
+          </div>
+        </div>
         <Separator orientation="horizontal" />
-        <Flex flexDirection="col">
+        <div className="flex w-full flex-col">
           <ProfileDialog onClose={() => setOpenPopover(false)} />
           <Button
             onClick={logout}
@@ -80,7 +83,7 @@ export default function AccountActions() {
           >
             Log out
           </Button>
-        </Flex>
+        </div>
       </PopoverContent>
     </Popover>
   );

@@ -1,9 +1,11 @@
+import type { ComponentProps } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { TabsProps } from "@radix-ui/react-tabs";
 
-export default function TimeIntervalSelector(props: TabsProps) {
+export default function TimeIntervalSelector(
+  props: ComponentProps<typeof Tabs>
+) {
   return (
-    <Tabs {...props} defaultValue="buy">
+    <Tabs {...props} defaultValue="1d">
       <TabsList className="grid h-fit w-full grid-cols-4 p-[2px]">
         <TabsTrigger className="h-[28px]" value="5m">
           5m

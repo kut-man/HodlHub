@@ -9,7 +9,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import TransactionCard from "./transaction-card/transaction-card";
 import TransactionTypes from "./transaction-types-enum";
 import { type ReactNode, useState } from "react";
-import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 
 export default function AddTransactionDialog({
   label,
@@ -42,9 +41,7 @@ export default function AddTransactionDialog({
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <VisuallyHidden.Root asChild>
-          <DialogTitle> Add Transaction Dialog </DialogTitle>
-        </VisuallyHidden.Root>
+        <DialogTitle className="sr-only">Add Transaction</DialogTitle>
         <Tabs className="mt-6" defaultValue="buy">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="buy">Buy</TabsTrigger>

@@ -11,7 +11,7 @@ import { COIN_URL } from "@/lib/api";
 import type { ApiResponse } from "@/lib/auth-context-provider";
 import { useQuery } from "@tanstack/react-query";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLayoutEffect, useState } from "react";

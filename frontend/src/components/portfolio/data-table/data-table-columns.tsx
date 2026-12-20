@@ -10,7 +10,7 @@ import BalanceLabel from "../performance-tiles/labels/balance-label";
 import PerformanceLabel from "../performance-tiles/labels/performance-label";
 import SortableHeaderHOF from "./sort-button";
 import AddTransactionDialog from "../portfolio-header/add-transaction-dialog";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import type {
   AssetsInfo,
   Coin,

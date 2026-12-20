@@ -9,9 +9,8 @@ import { useContext } from "react";
 import { PortfolioActions } from "./portfolio-actions";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import type { AvatarValues } from "../portfolio-dialog/avatar-assets";
-import Flex from "@/components/ui/flex.tsx";
 import { Eye, EyeClosed } from "lucide-react";
-import { Toggle } from "@/components/ui/toggle.tsx";
+import { Toggle } from "@/components/ui/toggle";
 
 interface PortfolioHeaderProps {
   isEmptyPortfolio?: boolean;
@@ -33,14 +32,9 @@ export default function PortfolioHeader({
   const { privacy, portfolio } = useContext(GlobalContext);
   const { color, avatar, name } = portfolio as AvatarValues & { name: string };
   return (
-    <Flex className="flex-col items-start sm:flex-row sm:items-center">
+    <div className="flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
       <div>
-        <Flex
-          className="max-md:hidden"
-          flexDirection="row"
-          alignItems="center"
-          justifyContent="start"
-        >
+        <div className="flex items-center justify-start gap-2 max-md:hidden">
           <PortfolioIcon
             size="small"
             color={color}
@@ -48,30 +42,24 @@ export default function PortfolioHeader({
             className="ml-0"
           />
           <span className="text-lg">{name}</span>
-        </Flex>
-        <Flex
-          className="cursor-pointer gap-2"
-          flexDirection="row"
-          justifyContent="start"
-        >
-          <BalanceLabel balance={totalAmount} className="text-3xl font-bold" />
+        </div>
+        <div className="flex items-center justify-start gap-2">
+          <BalanceLabel
+            balance={totalAmount}
+            className="text-3xl font-bold tabular-nums"
+          />
           <Toggle
-            aria-label="Change Privacy"
+            aria-label="Toggle privacy mode"
+            pressed={privacy}
             onPressedChange={changeVisibility}
           >
-            {privacy ? (
-              <Eye onClick={changeVisibility} />
-            ) : (
-              <EyeClosed onClick={changeVisibility} />
-            )}
+            {privacy ? <EyeClosed /> : <Eye />}
           </Toggle>
-        </Flex>
-        <Flex
-          className={`my-1 font-medium text-${
-            valueChange24h >= 0 ? "green" : "red"
-          }-500 items-end ${isEmptyPortfolio ? "hidden" : ""}`}
-          flexDirection="row"
-          justifyContent="start"
+        </div>
+        <div
+          className={`my-1 flex items-end justify-start font-medium tabular-nums ${
+            valueChange24h >= 0 ? "text-positive" : "text-negative"
+          } ${isEmptyPortfolio ? "hidden" : ""}`}
         >
           <ProfitLossLabel
             className="mr-2 text-base"
@@ -84,7 +72,7 @@ export default function PortfolioHeader({
             />
           ) : null}
           (24h)
-        </Flex>
+        </div>
       </div>
       <div className="flex items-center gap-4">
         {setShowCharts ? (
@@ -102,6 +90,6 @@ export default function PortfolioHeader({
 
         <PortfolioActions />
       </div>
-    </Flex>
+    </div>
   );
 }

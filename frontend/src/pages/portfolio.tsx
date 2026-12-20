@@ -1,4 +1,3 @@
-import Flex from "@/components/ui/flex.tsx";
 import PortfolioList from "@/components/portfolio/portfolio-list/portfolio-list";
 import { DataTable } from "@/components/portfolio/data-table/data-table";
 import { useState, createContext, useEffect } from "react";
@@ -11,11 +10,12 @@ import type {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PORTFOLIO_URL } from "@/lib/api";
 import EmptyDashboard from "@/components/portfolio/empty-dashboard";
-import { Loader2 } from "lucide-react";
 import PortfolioHeader from "@/components/portfolio/portfolio-header/portfolio-header";
 import EmptyTransaction from "@/components/portfolio/empty-transaction";
 import type { AvatarValues } from "@/components/portfolio/portfolio-dialog/avatar-assets";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
 
 export interface GlobalContext {
   privacy: boolean;
@@ -23,6 +23,34 @@ export interface GlobalContext {
 }
 
 export const GlobalContext = createContext<GlobalContext>({ privacy: true });
+
+function PortfolioContentSkeleton() {
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-9 w-48" />
+          <Skeleton className="h-4 w-36" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-8 w-28" />
+          <Skeleton className="h-8 w-32" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24 w-full rounded-xl" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Skeleton className="h-64 w-full rounded-xl lg:col-span-2" />
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </div>
+      <Skeleton className="h-56 w-full rounded-xl" />
+    </div>
+  );
+}
 
 export default function Portfolio() {
   const [visibility, setVisibility] = useState(
@@ -42,19 +70,23 @@ export default function Portfolio() {
     });
   }
 
-  const { data: portfolioListData, isPending: isPortfolioListDataPending } =
-    useQuery<ApiResponse<PortfolioListFields[]>>({
-      queryKey: ["portfolio"],
-      queryFn: async () => {
-        const response = await fetch(PORTFOLIO_URL, {
-          method: "GET",
-          credentials: "include",
-        });
-        if (!response.ok) throw Error("Portfolio list fetch failed!");
-        return await response.json();
-      },
-      refetchOnWindowFocus: false,
-    });
+  const {
+    data: portfolioListData,
+    isPending: isPortfolioListPending,
+    isError: isPortfolioListError,
+    refetch: refetchPortfolioList,
+  } = useQuery<ApiResponse<PortfolioListFields[]>>({
+    queryKey: ["portfolio"],
+    queryFn: async () => {
+      const response = await fetch(PORTFOLIO_URL, {
+        method: "GET",
+        credentials: "include",
+      });
+      if (!response.ok) throw Error("Portfolio list fetch failed!");
+      return await response.json();
+    },
+    refetchOnWindowFocus: false,
+  });
 
   useEffect(() => {
     if (
@@ -65,7 +97,7 @@ export default function Portfolio() {
       const selectedPortfolioId = sessionStorage.getItem("selectedPortfolio");
       const selectedPortfolio = selectedPortfolioId
         ? (portfolioListData.data.find(
-            (portfolio) => portfolio.id == parseInt(selectedPortfolioId)
+            (p) => p.id == parseInt(selectedPortfolioId)
           ) ?? portfolioListData.data[0])
         : portfolioListData.data[0];
 
@@ -78,7 +110,11 @@ export default function Portfolio() {
     }
   }, [portfolioListData]);
 
-  const { data: portfolioData } = useQuery<ApiResponse<PortfolioFields>>({
+  const {
+    data: portfolioData,
+    isError: isPortfolioError,
+    refetch: refetchPortfolio,
+  } = useQuery<ApiResponse<PortfolioFields>>({
     queryKey: ["portfolio", portfolio?.id],
     queryFn: async () => {
       if (!portfolio?.id) return;
@@ -104,10 +140,10 @@ export default function Portfolio() {
 
           return {
             ...oldData,
-            data: oldData.data.map((portfolio) =>
-              portfolio.id === portfolioData.data?.id
-                ? { ...portfolio, totalAmount: portfolioData.data.totalAmount }
-                : portfolio
+            data: oldData.data.map((p) =>
+              p.id === portfolioData.data?.id
+                ? { ...p, totalAmount: portfolioData.data.totalAmount }
+                : p
             ),
           };
         }
@@ -124,10 +160,18 @@ export default function Portfolio() {
 
   return (
     <GlobalContext.Provider value={{ privacy: visibility, portfolio }}>
-      <Flex alignItems="start" className="font-inter flex-row max-md:flex-col">
-        {isPortfolioListDataPending ? (
-          <div className="flex h-[calc(100vh-173.8px)] w-full items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex min-h-screen w-full flex-row items-start max-md:flex-col">
+        {isPortfolioListPending ? (
+          <div className="mx-auto w-full max-w-6xl p-6">
+            <PortfolioContentSkeleton />
+          </div>
+        ) : isPortfolioListError ? (
+          <div className="flex min-h-screen w-full items-center justify-center p-6">
+            <ErrorState
+              className="max-w-md"
+              title="Couldn't load your portfolios"
+              onRetry={() => refetchPortfolioList()}
+            />
           </div>
         ) : portfolioListData?.data?.length ? (
           <SidebarProvider>
@@ -136,17 +180,18 @@ export default function Portfolio() {
               switchPortfolio={switchPortfolio}
             />
 
-            <main className="w-full">
-              <SidebarTrigger />
-              <Flex
-                className="mt-6 w-full gap-8 overflow-auto px-6"
-                alignItems="start"
-                flexDirection="col"
-              >
-                {!activePortfolio || portfolio?.id !== activePortfolio.id ? (
-                  <div className="flex h-[calc(100vh-173.8px)] w-full items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  </div>
+            <main className="min-w-0 flex-1">
+              <div className="flex items-center border-b border-border px-4 py-2.5">
+                <SidebarTrigger />
+              </div>
+              <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
+                {isPortfolioError ? (
+                  <ErrorState
+                    title="Couldn't load portfolio details"
+                    onRetry={() => refetchPortfolio()}
+                  />
+                ) : !activePortfolio || portfolio?.id !== activePortfolio.id ? (
+                  <PortfolioContentSkeleton />
                 ) : activePortfolio.holdings ? (
                   <>
                     <PortfolioInsights
@@ -168,13 +213,13 @@ export default function Portfolio() {
                     <EmptyTransaction />
                   </>
                 )}
-              </Flex>
+              </div>
             </main>
           </SidebarProvider>
         ) : (
           <EmptyDashboard />
         )}
-      </Flex>
+      </div>
     </GlobalContext.Provider>
   );
 }

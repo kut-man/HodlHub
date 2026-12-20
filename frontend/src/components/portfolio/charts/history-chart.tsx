@@ -1,21 +1,14 @@
 import { GlobalContext } from "@/pages/portfolio";
 import { useContext, useState } from "react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
 import type { ApiResponse } from "@/lib/auth-context-provider";
 import { useQuery } from "@tanstack/react-query";
 import { PORTFOLIO_URL } from "@/lib/api";
 import type { ChartTimeIntervals } from "./chart";
 import {
   ChartContainer,
+  ChartTooltip,
   ChartTooltipContent,
-  type CustomTooltipProps,
 } from "@/components/ui/chart";
 
 export function formatTimestamp(
@@ -69,37 +62,52 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
       }))
     : [];
 
-  const areaChartColor =
-    chartData.length > 0
-      ? chartData[0].value - chartData[chartData.length - 1].value < 0
-        ? "#16C784"
-        : "#EA3943"
-      : "";
+  const isPositive =
+    chartData.length === 0 ||
+    chartData[chartData.length - 1].value >= chartData[0].value;
+  const areaChartColor = isPositive ? "var(--positive)" : "var(--negative)";
 
   return (
     <ChartContainer
       config={{
-        date: { label: "Date", color: areaChartColor },
-        value: { label: "Total Value:", color: areaChartColor },
+        value: { label: "Total Value", color: areaChartColor },
       }}
       className="aspect-auto h-64 w-full"
     >
       <AreaChart
-        className="h-64 w-full"
-        responsive
         data={chartData}
         margin={{
-          top: 20,
+          top: 16,
           right: 0,
           left: 0,
           bottom: 0,
         }}
       >
-        <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
-        <Tooltip
-          content={(props: CustomTooltipProps) => (
-            <ChartTooltipContent hideValue={!privacy} {...props} />
-          )}
+        <defs>
+          <linearGradient id="historyFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={areaChartColor} stopOpacity={0.22} />
+            <stop offset="100%" stopColor={areaChartColor} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <ChartTooltip
+          content={
+            <ChartTooltipContent
+              formatter={(value) => (
+                <div className="flex flex-1 items-center justify-between gap-4">
+                  <span className="text-muted-foreground">Total Value</span>
+                  <span className="font-medium tabular-nums">
+                    {privacy
+                      ? Number(value).toLocaleString(undefined, {
+                          style: "currency",
+                          currency: "USD",
+                        })
+                      : "••••••"}
+                  </span>
+                </div>
+              )}
+            />
+          }
         />
         <XAxis
           tick={{ className: "text-[11px]" }}
@@ -111,8 +119,8 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
           hide={!privacy}
         />
         <YAxis
-          tick={{ className: "text-[11px]" }}
-          tickCount={7}
+          tick={{ className: "text-[11px] tabular-nums" }}
+          tickCount={6}
           orientation="right"
           width={yTickSize}
           axisLine={false}
@@ -130,7 +138,8 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
           type="monotone"
           dataKey="value"
           stroke={areaChartColor}
-          fill={areaChartColor}
+          strokeWidth={2}
+          fill="url(#historyFill)"
         />
       </AreaChart>
     </ChartContainer>

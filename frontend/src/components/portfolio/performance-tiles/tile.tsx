@@ -7,7 +7,7 @@ import {
 } from "../../ui/card";
 import PerformanceLabel from "./labels/performance-label";
 import ProfitLossLabel from "./labels/profit-loss-label";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 
 interface PortfolioHeaderProps {
   description: string;
