@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -30,22 +31,26 @@ export function AssetActionsCell({ coin }: { coin: Coin }) {
             variant="ghost"
             aria-label={`Actions for ${coin.name}`}
           >
-            <Ellipsis className="size-4" />
+            <Ellipsis />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem onSelect={() => setTxOpen(true)}>
-            <Plus className="size-4" />
-            Add Transaction
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => setTxOpen(true)}>
+              <Plus />
+              Add Transaction
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => setRemoveOpen(true)}
-          >
-            <Trash2 className="size-4" />
-            Remove Asset
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => setRemoveOpen(true)}
+            >
+              <Trash2 />
+              Remove Asset
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
 

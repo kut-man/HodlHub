@@ -9,13 +9,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar.tsx";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
+import { Calendar } from "@/components/ui/calendar";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/components/ui/input-group.tsx";
+} from "@/components/ui/input-group";
 
 export function DateTimePicker({
   date,
@@ -70,11 +70,14 @@ export function DateTimePicker({
               !date && "text-muted-foreground"
             )}
           >
-            <CalendarIcon className="size-4 text-muted-foreground" />
+            <CalendarIcon
+              data-icon="inline-start"
+              className="text-muted-foreground"
+            />
             {date ? format(date, "PPP · HH:mm") : <span>Pick a date</span>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto space-y-3 p-3">
+        <PopoverContent align="start" className="flex w-auto flex-col gap-3 p-3">
           <Calendar
             mode="single"
             selected={date}

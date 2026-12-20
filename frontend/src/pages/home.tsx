@@ -71,7 +71,7 @@ export default function Home() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button type="button" onClick={openPrimaryAction}>
               {isLoggedIn ? "Open Portfolio" : "Get Started"}
-              <ArrowRight className="size-4" />
+              <ArrowRight data-icon="inline-end" />
             </Button>
             {!isLoggedIn ? (
               <Button
@@ -95,7 +95,7 @@ export default function Home() {
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 py-16 sm:px-6 md:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, description }) => (
               <Card key={title} className="py-5">
-                <CardContent className="space-y-3 px-5">
+                <CardContent className="flex flex-col gap-3 px-5">
                   <div className="flex size-9 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
                     <Icon className="size-4" />
                   </div>

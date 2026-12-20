@@ -68,7 +68,7 @@ export default function PortfolioList({
                   onClick={() => setCreateOpen(true)}
                   className="h-9 gap-2.5 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
                 >
-                  <Plus className="size-4 shrink-0" />
+                  <Plus />
                   <span className="truncate text-sm group-data-[collapsible=icon]:hidden">
                     Create Portfolio
                   </span>

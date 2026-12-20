@@ -37,7 +37,7 @@ export function DeltaBadge({
           className
         )}
       >
-        {showIcon && !masked ? <Icon className="size-3.5 shrink-0" /> : null}
+        {showIcon && !masked ? <Icon data-icon="inline-start" /> : null}
         {children}
       </Badge>
     );

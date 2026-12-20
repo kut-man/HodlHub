@@ -37,7 +37,7 @@ export default function PortfolioHeader({
 
   return (
     <div className="flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
           <PortfolioIcon size="small" color={color} avatar={avatar} />
           <span className="text-sm font-medium text-muted-foreground">
@@ -51,11 +51,7 @@ export default function PortfolioHeader({
             onClick={changeVisibility}
             className="text-muted-foreground hover:text-foreground"
           >
-            {privacy ? (
-              <Eye className="size-4" />
-            ) : (
-              <EyeOff className="size-4" />
-            )}
+            {privacy ? <Eye /> : <EyeOff />}
           </Button>
         </div>
 
@@ -109,7 +105,7 @@ export default function PortfolioHeader({
           size="sm"
           label={
             <>
-              <Plus className="size-4" />
+              <Plus data-icon="inline-start" />
               Add Transaction
             </>
           }

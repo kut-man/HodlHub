@@ -1,6 +1,13 @@
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
 
 interface ErrorStateProps {
@@ -19,34 +26,31 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   return (
-    <Card
+    <Empty
       role="alert"
       className={cn(
-        "w-full border border-destructive/25 py-14 shadow-none ring-0",
+        "border border-solid border-destructive/25 bg-card py-14",
         className
       )}
     >
-      <CardContent className="flex flex-col items-center justify-center px-6 text-center">
-        <div className="mb-4 flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-          <AlertCircle className="size-5" />
-        </div>
-        <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-        <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
-          {message}
-        </p>
-        {onRetry ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-5"
-            onClick={onRetry}
-          >
-            <RefreshCw className="size-3.5" />
+      <EmptyHeader>
+        <EmptyMedia
+          variant="icon"
+          className="bg-destructive/10 text-destructive"
+        >
+          <AlertCircle />
+        </EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyDescription>{message}</EmptyDescription>
+      </EmptyHeader>
+      {onRetry ? (
+        <EmptyContent>
+          <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+            <RefreshCw data-icon="inline-start" />
             {retryLabel}
           </Button>
-        ) : null}
-      </CardContent>
-    </Card>
+        </EmptyContent>
+      ) : null}
+    </Empty>
   );
 }

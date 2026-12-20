@@ -16,11 +16,11 @@ export default function sortableHeaderHOF(label: string) {
       >
         {label}
         {sorted === "asc" ? (
-          <ArrowUp className="size-3.5" />
+          <ArrowUp data-icon="inline-end" />
         ) : sorted === "desc" ? (
-          <ArrowDown className="size-3.5" />
+          <ArrowDown data-icon="inline-end" />
         ) : (
-          <ArrowUpDown className="size-3.5 opacity-50" />
+          <ArrowUpDown data-icon="inline-end" className="opacity-50" />
         )}
       </Button>
     );

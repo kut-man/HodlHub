@@ -55,7 +55,7 @@ export default function ProfileDialog({
                   aria-label="Back to profile"
                   onClick={() => setIsAvatarDialogPage(false)}
                 >
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft />
                 </Button>
                 Change Avatar
               </>

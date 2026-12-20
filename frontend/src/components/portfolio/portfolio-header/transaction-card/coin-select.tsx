@@ -106,7 +106,7 @@ export function CoinSelect({
       ) : (
         "Select asset..."
       )}
-      <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+      <ChevronsUpDown data-icon="inline-end" className="opacity-50" />
     </Button>
   );
 
@@ -115,7 +115,7 @@ export function CoinSelect({
       <CommandInput placeholder="Search asset..." />
       <CommandList className="max-h-60">
         {isPending ? (
-          <div className="space-y-1 p-2">
+          <div className="flex flex-col gap-1 p-2">
             {[1, 2, 3, 4, 5].map((num) => (
               <Skeleton key={num} className="h-8 w-full rounded-md" />
             ))}
@@ -140,7 +140,7 @@ export function CoinSelect({
                   <span className="text-muted-foreground">{coin.ticker}</span>
                   <Check
                     className={cn(
-                      "ml-auto size-4",
+                      "ml-auto",
                       selectedCoin?.ticker === coin.ticker
                         ? "opacity-100"
                         : "opacity-0"

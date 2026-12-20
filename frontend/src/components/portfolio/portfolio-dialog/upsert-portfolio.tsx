@@ -1,10 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import type { PortfolioDialogProps } from "./portfolio-dialog-interfaces";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useContext, useEffect } from "react";
@@ -72,7 +77,11 @@ export function UpsertPortfolio({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-5"
+    >
       <FormErrorAlert message={isError ? error.message : null} />
 
       <AvatarSettingRow
@@ -88,20 +97,22 @@ export function UpsertPortfolio({
         onChangeClick={changeCurrentDialogPage}
       />
 
-      <Field data-invalid={!!errors.name || undefined}>
-        <FieldLabel htmlFor="portfolio-name">Portfolio Name</FieldLabel>
-        <Input
-          {...nameRegister}
-          id="portfolio-name"
-          placeholder="e.g. Main Portfolio"
-          aria-invalid={!!errors.name}
-          onChange={(e) => {
-            nameRegister.onChange(e);
-            setPortfolioName?.(e.target.value);
-          }}
-        />
-        {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
-      </Field>
+      <FieldGroup>
+        <Field data-invalid={!!errors.name || undefined}>
+          <FieldLabel htmlFor="portfolio-name">Portfolio Name</FieldLabel>
+          <Input
+            {...nameRegister}
+            id="portfolio-name"
+            placeholder="e.g. Main Portfolio"
+            aria-invalid={!!errors.name}
+            onChange={(e) => {
+              nameRegister.onChange(e);
+              setPortfolioName?.(e.target.value);
+            }}
+          />
+          {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
+        </Field>
+      </FieldGroup>
 
       <DialogFooter>
         <Button
@@ -110,13 +121,8 @@ export function UpsertPortfolio({
           className="w-full"
           data-testid="upsert-portfolio-button"
         >
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : editPortfolio ? (
-            "Save Changes"
-          ) : (
-            "Create Portfolio"
-          )}
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          {editPortfolio ? "Save Changes" : "Create Portfolio"}
         </Button>
       </DialogFooter>
     </form>

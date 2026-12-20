@@ -5,11 +5,11 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { Spinner } from "@/components/ui/spinner";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import type { LoginFields } from "../header-types";
 import { verifyEmail } from "./authentication-functions";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { FormErrorAlert } from "@/components/shared/form-error-alert";
 
 export default function VerifyEmail({
@@ -30,8 +30,8 @@ export default function VerifyEmail({
   });
 
   return (
-    <div className="space-y-5 py-2 text-center">
-      <div className="space-y-1">
+    <div className="flex flex-col gap-5 py-2 text-center">
+      <div className="flex flex-col gap-1">
         <h3 className="text-sm font-semibold">Verify your email</h3>
         <p className="text-xs text-muted-foreground">
           Enter the 6-digit code sent to{" "}
@@ -66,7 +66,7 @@ export default function VerifyEmail({
 
       {isPending ? (
         <div className="flex justify-center">
-          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+          <Spinner className="text-muted-foreground" />
         </div>
       ) : null}
     </div>

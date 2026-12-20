@@ -82,12 +82,12 @@ export default function PortfolioDialog({
           >
             {editPortfolio ? (
               <>
-                <Pencil className="size-4" />
+                <Pencil data-icon="inline-start" />
                 Edit Portfolio
               </>
             ) : (
               <>
-                <Plus className="size-4" />
+                <Plus data-icon="inline-start" />
                 Create Portfolio
               </>
             )}
@@ -106,7 +106,7 @@ export default function PortfolioDialog({
                   aria-label="Back"
                   onClick={() => setIsAvatarDialogPage(false)}
                 >
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft />
                 </Button>
                 Change Avatar
               </>

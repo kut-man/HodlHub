@@ -15,7 +15,7 @@ export function ChangeAvatar({
   const [avatar, setAvatar] = useState(avatarUrl);
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-5">
       <div className="flex justify-center">
         <AvatarWithSkeleton
           className="size-16"

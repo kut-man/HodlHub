@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useEffect, useState } from "react";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
 import TimeIntervalSelector from "./time-interval-selector";
@@ -49,7 +49,7 @@ export default function Chart(props: ChartProps) {
   return (
     <Card className={cn("w-full", props.className)}>
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-        <div className="space-y-0.5 max-lg:hidden">
+        <div className="flex flex-col gap-0.5 max-lg:hidden">
           <CardTitle className="text-sm font-semibold">
             {meta[chart].title}
           </CardTitle>
@@ -58,27 +58,30 @@ export default function Chart(props: ChartProps) {
           </CardDescription>
         </div>
 
-        <Tabs
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          spacing={0}
+          aria-label="Chart view"
           value={chart}
-          onValueChange={(value) => setChart(value as ChartProps["variant"])}
+          onValueChange={(value) => {
+            if (value) setChart(value as ChartProps["variant"]);
+          }}
           className="lg:hidden"
         >
-          <TabsList className="h-7">
-            <TabsTrigger className="px-2.5 text-xs" value="area">
-              {meta.area.title}
-            </TabsTrigger>
-            <TabsTrigger className="px-2.5 text-xs" value="donut">
-              {meta.donut.title}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+          <ToggleGroupItem value="area" className="text-xs">
+            {meta.area.title}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="donut" className="text-xs">
+            {meta.donut.title}
+          </ToggleGroupItem>
+        </ToggleGroup>
 
         {chart === "area" ? (
           <TimeIntervalSelector
             value={selectedTimeInterval}
-            onValueChange={(value) =>
-              setSelectedTimeInterval(value as ChartTimeIntervals)
-            }
+            onValueChange={setSelectedTimeInterval}
           />
         ) : null}
       </CardHeader>

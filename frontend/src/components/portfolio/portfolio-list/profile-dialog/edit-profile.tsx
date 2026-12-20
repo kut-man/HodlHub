@@ -1,9 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { editProfileAsync } from "./profile-dialog-functions";
@@ -73,7 +78,11 @@ export function EditProfile({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-5"
+    >
       <FormErrorAlert message={isError ? error.message : null} />
 
       <AvatarSettingRow
@@ -89,28 +98,27 @@ export function EditProfile({
         onChangeClick={changeCurrentDialogPage}
       />
 
-      <Field data-invalid={!!errors.name || undefined}>
-        <FieldLabel htmlFor="profile-name">Display Name</FieldLabel>
-        <Input
-          {...nameRegister}
-          id="profile-name"
-          placeholder="Your display name"
-          aria-invalid={!!errors.name}
-          onChange={(e) => {
-            nameRegister.onChange(e);
-            onNameChange(e.target.value);
-          }}
-        />
-        {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
-      </Field>
+      <FieldGroup>
+        <Field data-invalid={!!errors.name || undefined}>
+          <FieldLabel htmlFor="profile-name">Display Name</FieldLabel>
+          <Input
+            {...nameRegister}
+            id="profile-name"
+            placeholder="Your display name"
+            aria-invalid={!!errors.name}
+            onChange={(e) => {
+              nameRegister.onChange(e);
+              onNameChange(e.target.value);
+            }}
+          />
+          {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
+        </Field>
+      </FieldGroup>
 
       <DialogFooter>
         <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            "Save Changes"
-          )}
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          Save Changes
         </Button>
       </DialogFooter>
     </form>

@@ -33,7 +33,7 @@ function PortfolioContentSkeleton() {
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-9 w-48" />
           <Skeleton className="h-4 w-36" />

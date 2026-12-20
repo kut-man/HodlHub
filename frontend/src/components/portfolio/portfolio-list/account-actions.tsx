@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -13,6 +14,7 @@ import { SidebarMenuButton } from "@/components/ui/sidebar";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { apiFetch, LOGOUT_URL } from "@/lib/api";
 import { useAuthContext } from "@/lib/use-auth-context";
+import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import ProfileDialog from "./profile-dialog/profile-dialog";
 import { toast } from "sonner";
@@ -32,11 +34,10 @@ function UserIdentity({
     <>
       <AvatarWithSkeleton className="size-7" alt={name || "User"} src={avatar} />
       <div
-        className={
-          hideTextOnCollapse
-            ? "grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden"
-            : "grid min-w-0 flex-1 text-left text-sm leading-tight"
-        }
+        className={cn(
+          "grid min-w-0 flex-1 text-left text-sm leading-tight",
+          hideTextOnCollapse && "group-data-[collapsible=icon]:hidden"
+        )}
       >
         <span className="truncate font-medium text-foreground">{name}</span>
         <span className="truncate text-xs text-muted-foreground">{email}</span>
@@ -94,7 +95,7 @@ export default function AccountActions({ compact = false }: { compact?: boolean 
                 avatar={data.avatar}
                 hideTextOnCollapse
               />
-              <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+              <ChevronsUpDown className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           )}
         </DropdownMenuTrigger>
@@ -103,22 +104,26 @@ export default function AccountActions({ compact = false }: { compact?: boolean 
           align={compact ? "end" : "start"}
           className="w-56"
         >
-          <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
-            <UserIdentity
-              name={data.name}
-              email={data.email}
-              avatar={data.avatar}
-            />
-          </DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
+              <UserIdentity
+                name={data.name}
+                email={data.email}
+                avatar={data.avatar}
+              />
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
-            <Settings className="size-4" />
-            Profile Settings
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={logout}>
-            <LogOut className="size-4" />
-            Log Out
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+              <Settings />
+              Profile Settings
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={logout}>
+              <LogOut />
+              Log Out
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
 

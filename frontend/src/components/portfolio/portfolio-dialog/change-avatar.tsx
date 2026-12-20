@@ -20,7 +20,7 @@ export function ChangeAvatar({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-4">
         <PortfolioIcon
           size="large"
@@ -51,7 +51,7 @@ export function ChangeAvatar({
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <p className="text-xs font-medium text-muted-foreground">Icon</p>
         <div className="grid grid-cols-6 gap-2">
           {emojis.map((emoji) => (

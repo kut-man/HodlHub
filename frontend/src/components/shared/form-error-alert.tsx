@@ -12,7 +12,7 @@ export function FormErrorAlert({
   if (!message) return null;
   return (
     <Alert variant="destructive" className={cn("text-left", className)}>
-      <AlertCircle className="size-4" />
+      <AlertCircle />
       <AlertDescription>{message}</AlertDescription>
     </Alert>
   );

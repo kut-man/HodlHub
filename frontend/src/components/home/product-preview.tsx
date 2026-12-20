@@ -5,7 +5,7 @@ import {
   TableCell,
   TableRow,
 } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DeltaBadge } from "@/components/shared/delta-badge";
 
 const PREVIEW_ASSETS = [
@@ -76,9 +76,9 @@ export default function ProductPreview() {
           ))}
         </aside>
 
-        <div className="space-y-5 p-5 sm:p-6">
+        <div className="flex flex-col gap-5 p-5 sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <p className="text-xs font-medium text-muted-foreground">
                 Main Portfolio
               </p>
@@ -91,27 +91,32 @@ export default function ProductPreview() {
                 </DeltaBadge>
               </div>
             </div>
-            <Tabs value="1d">
-              <TabsList className="h-7">
-                <TabsTrigger className="px-2 text-xs" value="5m" disabled>
-                  5m
-                </TabsTrigger>
-                <TabsTrigger className="px-2 text-xs" value="1h" disabled>
-                  1h
-                </TabsTrigger>
-                <TabsTrigger className="px-2 text-xs" value="6h" disabled>
-                  6h
-                </TabsTrigger>
-                <TabsTrigger className="px-2 text-xs" value="1d">
-                  1d
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              spacing={0}
+              value="1d"
+              aria-label="Preview time interval"
+            >
+              <ToggleGroupItem className="text-xs" value="5m" disabled>
+                5m
+              </ToggleGroupItem>
+              <ToggleGroupItem className="text-xs" value="1h" disabled>
+                1h
+              </ToggleGroupItem>
+              <ToggleGroupItem className="text-xs" value="6h" disabled>
+                6h
+              </ToggleGroupItem>
+              <ToggleGroupItem className="text-xs" value="1d">
+                1d
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Card className="py-3">
-              <CardContent className="space-y-1 px-4">
+              <CardContent className="flex flex-col gap-1 px-4">
                 <p className="text-xs text-muted-foreground">All-Time Profit</p>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-semibold tabular-nums">
@@ -124,7 +129,7 @@ export default function ProductPreview() {
               </CardContent>
             </Card>
             <Card className="py-3">
-              <CardContent className="space-y-1 px-4">
+              <CardContent className="flex flex-col gap-1 px-4">
                 <p className="text-xs text-muted-foreground">Best Performer</p>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-semibold">BTC</span>
@@ -135,7 +140,7 @@ export default function ProductPreview() {
               </CardContent>
             </Card>
             <Card className="py-3">
-              <CardContent className="space-y-1 px-4">
+              <CardContent className="flex flex-col gap-1 px-4">
                 <p className="text-xs text-muted-foreground">Worst Performer</p>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-semibold">SOL</span>

@@ -3,10 +3,10 @@ import { DateTimePicker } from "./time-picker/date-time-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { useForm, useWatch } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import { useContext, useState } from "react";
 import TransactionCardInputs from "./transaction-card-inputs";
 import TransactionTypes from "../transaction-types-enum";
@@ -102,30 +102,36 @@ export default function TransactionCard({
   });
 
   return (
-    <form onSubmit={handleAddTransaction} noValidate className="space-y-4">
+    <form
+      onSubmit={handleAddTransaction}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <FormErrorAlert
         message={validationError || (isError ? error.message : null)}
       />
 
-      <Field>
-        <FieldLabel>Asset</FieldLabel>
-        <CoinSelect
-          defaultSelectedCoinTicker={defaultSelectedCoinTicker}
-          onSelectedChange={(coin) => {
-            setSelectedCoin(coin);
-            setValue("pricePerCoin", coin.currentPrice);
+      <FieldGroup className="gap-4">
+        <Field>
+          <FieldLabel>Asset</FieldLabel>
+          <CoinSelect
+            defaultSelectedCoinTicker={defaultSelectedCoinTicker}
+            onSelectedChange={(coin) => {
+              setSelectedCoin(coin);
+              setValue("pricePerCoin", coin.currentPrice);
+            }}
+          />
+        </Field>
+
+        <TransactionCardInputs register={register} errors={errors} />
+
+        <DateTimePicker
+          date={selectedTime}
+          setDate={(date) => {
+            if (date) setSelectedTime(date);
           }}
         />
-      </Field>
-
-      <TransactionCardInputs register={register} errors={errors} />
-
-      <DateTimePicker
-        date={selectedTime}
-        setDate={(date) => {
-          if (date) setSelectedTime(date);
-        }}
-      />
+      </FieldGroup>
 
       <Card size="sm" className="bg-muted/50 py-3 shadow-none">
         <CardContent className="flex items-center justify-between px-4">
@@ -140,13 +146,8 @@ export default function TransactionCard({
 
       <DialogFooter>
         <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : type === "buy" ? (
-            "Add Buy Transaction"
-          ) : (
-            "Add Sell Transaction"
-          )}
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          {type === "buy" ? "Add Buy Transaction" : "Add Sell Transaction"}
         </Button>
       </DialogFooter>
     </form>

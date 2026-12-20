@@ -18,7 +18,7 @@ export default function Authentication() {
       <Button asChild size="sm">
         <Link to="/portfolio">
           Open Portfolio
-          <ArrowRight className="size-4" />
+          <ArrowRight data-icon="inline-end" />
         </Link>
       </Button>
     );
