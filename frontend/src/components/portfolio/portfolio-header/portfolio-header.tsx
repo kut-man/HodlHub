@@ -1,20 +1,21 @@
-import { Label } from "@/components/ui/label";
+import { useContext } from "react";
+import { Eye, EyeOff, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import AddTransactionDialog from "./add-transaction-dialog";
-import PerformanceLabel from "../performance-tiles/labels/performance-label";
 import ProfitLossLabel from "../performance-tiles/labels/profit-loss-label";
 import BalanceLabel from "../performance-tiles/labels/balance-label";
-import { GlobalContext } from "@/pages/portfolio";
-import { useContext } from "react";
+import { GlobalContext } from "@/lib/portfolio-context";
 import { PortfolioActions } from "./portfolio-actions";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import type { AvatarValues } from "../portfolio-dialog/avatar-assets";
-import Flex from "@/components/ui/flex.tsx";
-import { Eye, EyeClosed } from "lucide-react";
-import { Toggle } from "@/components/ui/toggle.tsx";
+import { DeltaBadge } from "@/components/shared/delta-badge";
+import { formatPercent } from "@/lib/format";
 
 interface PortfolioHeaderProps {
   isEmptyPortfolio?: boolean;
+  showCharts?: boolean;
   setShowCharts?: React.Dispatch<React.SetStateAction<boolean>>;
   changeVisibility: () => void;
   totalAmount: number;
@@ -24,6 +25,7 @@ interface PortfolioHeaderProps {
 
 export default function PortfolioHeader({
   isEmptyPortfolio,
+  showCharts,
   setShowCharts,
   changeVisibility,
   totalAmount,
@@ -32,76 +34,85 @@ export default function PortfolioHeader({
 }: PortfolioHeaderProps) {
   const { privacy, portfolio } = useContext(GlobalContext);
   const { color, avatar, name } = portfolio as AvatarValues & { name: string };
+
   return (
-    <Flex className="flex-col items-start sm:flex-row sm:items-center">
-      <div>
-        <Flex
-          className="max-md:hidden"
-          flexDirection="row"
-          alignItems="center"
-          justifyContent="start"
-        >
-          <PortfolioIcon
-            size="small"
-            color={color}
-            avatar={avatar}
-            className="ml-0"
-          />
-          <span className="text-lg">{name}</span>
-        </Flex>
-        <Flex
-          className="cursor-pointer gap-2"
-          flexDirection="row"
-          justifyContent="start"
-        >
-          <BalanceLabel balance={totalAmount} className="text-3xl font-bold" />
-          <Toggle
-            aria-label="Change Privacy"
-            onPressedChange={changeVisibility}
+    <div className="flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center gap-2">
+          <PortfolioIcon size="small" color={color} avatar={avatar} />
+          <span className="text-sm font-medium text-muted-foreground">
+            {name}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={privacy ? "Hide balances" : "Show balances"}
+            onClick={changeVisibility}
+            className="text-muted-foreground hover:text-foreground"
           >
-            {privacy ? (
-              <Eye onClick={changeVisibility} />
-            ) : (
-              <EyeClosed onClick={changeVisibility} />
-            )}
-          </Toggle>
-        </Flex>
-        <Flex
-          className={`my-1 font-medium text-${
-            valueChange24h >= 0 ? "green" : "red"
-          }-500 items-end ${isEmptyPortfolio ? "hidden" : ""}`}
-          flexDirection="row"
-          justifyContent="start"
-        >
-          <ProfitLossLabel
-            className="mr-2 text-base"
-            profitLoss={valueChange24h}
+            {privacy ? <Eye /> : <EyeOff />}
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <BalanceLabel
+            balance={totalAmount}
+            className="text-3xl leading-none font-semibold tracking-tight sm:text-4xl"
           />
-          {valueChangePercentage24h != 0 ? (
-            <PerformanceLabel
-              className="mr-2 text-base"
-              performance={valueChangePercentage24h}
-            />
+          {!isEmptyPortfolio ? (
+            <DeltaBadge
+              value={valueChange24h}
+              variant="pill"
+              masked={!privacy}
+            >
+              <ProfitLossLabel
+                profitLoss={valueChange24h}
+                className="text-xs"
+              />
+              {valueChangePercentage24h !== 0 ? (
+                <span className="tabular-nums">
+                  ({formatPercent(valueChangePercentage24h, { visible: privacy })})
+                </span>
+              ) : null}
+              <span className="opacity-70">24h</span>
+            </DeltaBadge>
           ) : null}
-          (24h)
-        </Flex>
+        </div>
       </div>
-      <div className="flex items-center gap-4">
-        {setShowCharts ? (
-          <div className="hidden items-center space-x-2 sm:inline-flex">
-            <Label htmlFor="show-charts">Show Charts</Label>
+
+      <div className="flex shrink-0 items-center gap-2">
+        {setShowCharts && showCharts !== undefined ? (
+          <Field
+            orientation="horizontal"
+            className="mr-1 hidden w-auto items-center gap-2 md:inline-flex"
+          >
             <Switch
-              defaultChecked={true}
-              onCheckedChange={() => setShowCharts((prev: boolean) => !prev)}
+              checked={showCharts}
+              onCheckedChange={setShowCharts}
               id="show-charts"
             />
-          </div>
+            <FieldLabel
+              htmlFor="show-charts"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              Charts
+            </FieldLabel>
+          </Field>
         ) : null}
 
-        <AddTransactionDialog label="+ Add Transaction" />
+        <AddTransactionDialog
+          size="sm"
+          label={
+            <>
+              <Plus data-icon="inline-start" />
+              Add Transaction
+            </>
+          }
+        />
 
         <PortfolioActions />
       </div>
-    </Flex>
+    </div>
   );
 }

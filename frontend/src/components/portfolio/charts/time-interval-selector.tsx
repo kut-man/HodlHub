@@ -1,23 +1,34 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { TabsProps } from "@radix-ui/react-tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import type { ChartTimeIntervals } from "./chart";
 
-export default function TimeIntervalSelector(props: TabsProps) {
+const INTERVALS: ChartTimeIntervals[] = ["5m", "1h", "6h", "1d"];
+
+interface TimeIntervalSelectorProps {
+  value: ChartTimeIntervals;
+  onValueChange: (value: ChartTimeIntervals) => void;
+}
+
+export default function TimeIntervalSelector({
+  value,
+  onValueChange,
+}: TimeIntervalSelectorProps) {
   return (
-    <Tabs {...props} defaultValue="buy">
-      <TabsList className="grid h-fit w-full grid-cols-4 p-[2px]">
-        <TabsTrigger className="h-[28px]" value="5m">
-          5m
-        </TabsTrigger>
-        <TabsTrigger className="h-[28px]" value="1h">
-          1h
-        </TabsTrigger>
-        <TabsTrigger className="h-[28px]" value="6h">
-          6h
-        </TabsTrigger>
-        <TabsTrigger className="h-[28px]" value="1d">
-          1d
-        </TabsTrigger>
-      </TabsList>
-    </Tabs>
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      spacing={0}
+      aria-label="Chart time interval"
+      value={value}
+      onValueChange={(next) => {
+        if (next) onValueChange(next as ChartTimeIntervals);
+      }}
+    >
+      {INTERVALS.map((interval) => (
+        <ToggleGroupItem key={interval} value={interval} className="text-xs">
+          {interval}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }

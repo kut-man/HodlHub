@@ -1,112 +1,94 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
-import Flex from "@/components/ui/flex.tsx";
-import { emojis, avatarBackground } from "./avatar-assets";
-import { useReducer } from "react";
-import {
-  ACTIONS,
-  type Action,
-  type ChangeAvatarProps,
-  type State,
-} from "./portfolio-dialog-interfaces";
+import { emojis, avatarBackground, type AvatarValues } from "./avatar-assets";
+import type { ChangeAvatarProps } from "./portfolio-dialog-interfaces";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
-
-const reducer = (state: State, action: Action): State => {
-  switch (action.type) {
-    case ACTIONS.SELECTED_COLOR:
-      return { ...state, selectedColor: action.payload };
-    case ACTIONS.SELECTED_LOGO:
-      return { ...state, selectedLogo: action.payload };
-    case ACTIONS.HOVERED_COLOR:
-      return { ...state, hoveredColor: action.payload };
-    case ACTIONS.HOVERED_LOGO:
-      return { ...state, hoveredLogo: action.payload };
-    default:
-      return state;
-  }
-};
+import { cn } from "@/lib/utils";
 
 export function ChangeAvatar({
   changeProfileAvatar,
   iconProperties,
 }: ChangeAvatarProps) {
-  const initialState: State = {
-    selectedColor: iconProperties.color,
-    selectedLogo: iconProperties.avatar,
-    hoveredColor: iconProperties.color,
-    hoveredLogo: iconProperties.avatar,
-  };
+  const [selectedColor, setSelectedColor] = useState(iconProperties.color);
+  const [selectedLogo, setSelectedLogo] = useState(iconProperties.avatar);
+  const [hoveredColor, setHoveredColor] = useState<AvatarValues["color"] | null>(
+    null
+  );
+  const [hoveredLogo, setHoveredLogo] = useState<AvatarValues["avatar"] | null>(
+    null
+  );
 
-  const [state, dispatch] = useReducer(reducer, initialState);
   return (
-    <>
-      <Flex className="gap-2" flexDirection="col">
-        <PortfolioIcon color={state.hoveredColor} avatar={state.hoveredLogo} />
-        <Flex className="max-w-72">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col items-center gap-4">
+        <PortfolioIcon
+          size="large"
+          color={hoveredColor ?? selectedColor}
+          avatar={hoveredLogo ?? selectedLogo}
+        />
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
           {avatarBackground.map((color) => (
-            <div
+            <Button
               key={color}
-              onClick={() =>
-                dispatch({ type: ACTIONS.SELECTED_COLOR, payload: color })
-              }
-              onMouseEnter={() =>
-                dispatch({ type: ACTIONS.HOVERED_COLOR, payload: color })
-              }
-              onMouseLeave={() =>
-                dispatch({
-                  type: ACTIONS.HOVERED_COLOR,
-                  payload: state.selectedColor,
-                })
-              }
-              data-selected={state.selectedColor === color}
-              className={`h-5 w-5 rounded-full border-white hover:border-2 hover:outline-blue-500 hover:outline-solid data-[selected=true]:border-2 data-[selected=true]:outline-blue-500 data-[selected=true]:outline-solid`}
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Select color ${color}`}
+              aria-pressed={selectedColor === color}
+              onClick={() => setSelectedColor(color)}
+              onMouseEnter={() => setHoveredColor(color)}
+              onMouseLeave={() => setHoveredColor(null)}
+              className={cn(
+                "size-6 rounded-full p-0 transition-transform hover:scale-110",
+                selectedColor === color &&
+                  "ring-2 ring-primary ring-offset-2 ring-offset-background"
+              )}
               style={{ backgroundColor: color }}
-            ></div>
+            />
           ))}
-        </Flex>
-        <div className="mt-6 w-full">
-          <p className="text-gray-500">
-            How are you feeling about this portfolio?
-          </p>
-          <div className="flex flex-wrap justify-between gap-y-6">
-            {emojis.map((emoji) => (
-              <span
-                onClick={() =>
-                  dispatch({ type: ACTIONS.SELECTED_LOGO, payload: emoji })
-                }
-                onMouseEnter={() =>
-                  dispatch({ type: ACTIONS.HOVERED_LOGO, payload: emoji })
-                }
-                onMouseLeave={() =>
-                  dispatch({
-                    type: ACTIONS.HOVERED_LOGO,
-                    payload: state.selectedLogo,
-                  })
-                }
-                key={emoji}
-                className="cursor-pointer text-4xl hover:scale-110"
-              >
-                {emoji}
-              </span>
-            ))}
-          </div>
         </div>
-      </Flex>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium text-muted-foreground">Icon</p>
+        <div className="grid grid-cols-6 gap-2">
+          {emojis.map((emoji) => (
+            <Button
+              key={emoji}
+              type="button"
+              variant="ghost"
+              aria-label={`Select icon ${emoji}`}
+              aria-pressed={selectedLogo === emoji}
+              onClick={() => setSelectedLogo(emoji)}
+              onMouseEnter={() => setHoveredLogo(emoji)}
+              onMouseLeave={() => setHoveredLogo(null)}
+              className={cn(
+                "size-10 rounded-lg text-2xl",
+                selectedLogo === emoji && "bg-muted ring-2 ring-primary/60"
+              )}
+            >
+              {emoji}
+            </Button>
+          ))}
+        </div>
+      </div>
+
       <DialogFooter>
         <Button
+          type="button"
           onClick={() =>
             changeProfileAvatar({
-              color: state.selectedColor,
-              avatar: state.selectedLogo,
+              color: selectedColor,
+              avatar: selectedLogo,
             })
           }
           className="w-full"
-          size="lg"
-          type="submit"
         >
-          Save
+          Apply Icon
         </Button>
       </DialogFooter>
-    </>
+    </div>
   );
 }

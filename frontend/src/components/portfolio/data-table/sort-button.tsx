@@ -1,18 +1,28 @@
 import { Button } from "@/components/ui/button";
 import type { HeaderContext } from "@tanstack/react-table";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { AssetsInfo, DataTableFeatures } from "./data-table-interfaces";
 
 export default function sortableHeaderHOF(label: string) {
-  return ({ column }: HeaderContext<DataTableFeatures, AssetsInfo, unknown>) => (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="p-0"
-      onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-    >
-      {label}
-      <ArrowUpDown className="ml-2 h-4 w-4" />
-    </Button>
-  );
+  return ({ column }: HeaderContext<DataTableFeatures, AssetsInfo, unknown>) => {
+    const sorted = column.getIsSorted();
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="h-auto gap-1 px-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"
+        onClick={() => column.toggleSorting(sorted === "asc")}
+      >
+        {label}
+        {sorted === "asc" ? (
+          <ArrowUp data-icon="inline-end" />
+        ) : sorted === "desc" ? (
+          <ArrowDown data-icon="inline-end" />
+        ) : (
+          <ArrowUpDown data-icon="inline-end" className="opacity-50" />
+        )}
+      </Button>
+    );
+  };
 }

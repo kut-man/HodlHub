@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { useState } from "react";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { avatarUrls } from "./avatar-assets";
-import { CloudUpload } from "lucide-react";
-import Flex from "@/components/ui/flex.tsx";
+import { cn } from "@/lib/utils";
 
 export function ChangeAvatar({
   changeProfileAvatar,
@@ -14,51 +13,50 @@ export function ChangeAvatar({
   avatarUrl: string;
 }) {
   const [avatar, setAvatar] = useState(avatarUrl);
-  return (
-    <>
-      <p className="text-gray-500">
-        Let's face it, we're all good lookin' people 😎 so upload your best
-        profile photo. You can also redeem avatars from our Rewards page.
-      </p>
-      <p>Custom Avatar</p>
-      <Flex className="gap-8" flexDirection="col">
-        <Flex className="items-center justify-start gap-4">
-          <AvatarWithSkeleton
-            className="h-16 w-16"
-            alt="Profile Avatar"
-            src={avatar}
-          />
-          <Button>
-            <CloudUpload size={18} className="mr-2" />
-            Upload
-          </Button>
-        </Flex>
 
-        <div className="flex flex-wrap justify-between gap-y-6">
-          {avatarUrls.map((url) => (
-            <span onClick={() => setAvatar(url)}>
-              <AvatarWithSkeleton
-                key={url}
-                className={`h-14 w-14 border-2 ${
-                  avatar === url ? "border-blue-500" : ""
-                }`}
-                alt="Your Avatar"
-                src={url}
-              />
-            </span>
-          ))}
-        </div>
-      </Flex>
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex justify-center">
+        <AvatarWithSkeleton
+          className="size-16"
+          alt="Selected Profile Avatar"
+          src={avatar}
+        />
+      </div>
+
+      <div className="grid grid-cols-5 justify-items-center gap-3">
+        {avatarUrls.map((url, index) => (
+          <Button
+            key={url}
+            type="button"
+            variant="ghost"
+            aria-label={`Select avatar ${index + 1}`}
+            aria-pressed={avatar === url}
+            onClick={() => setAvatar(url)}
+            className={cn(
+              "size-auto rounded-full p-0.5 transition-transform hover:scale-105 hover:bg-transparent",
+              avatar === url &&
+                "ring-2 ring-primary ring-offset-2 ring-offset-background"
+            )}
+          >
+            <AvatarWithSkeleton
+              className="size-12"
+              alt={`Avatar option ${index + 1}`}
+              src={url}
+            />
+          </Button>
+        ))}
+      </div>
+
       <DialogFooter>
         <Button
+          type="button"
           onClick={() => changeProfileAvatar(avatar)}
           className="w-full"
-          size="lg"
-          type="submit"
         >
-          Save
+          Apply Avatar
         </Button>
       </DialogFooter>
-    </>
+    </div>
   );
 }

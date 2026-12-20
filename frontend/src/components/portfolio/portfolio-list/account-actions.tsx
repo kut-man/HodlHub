@@ -1,87 +1,133 @@
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { useState } from "react";
+import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Flex from "@/components/ui/flex.tsx";
-import { Separator } from "@/components/ui/separator";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
-import { LOGOUT_URL } from "@/lib/api";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { SidebarMenuButton } from "@/components/ui/sidebar";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
+import { apiFetch, LOGOUT_URL } from "@/lib/api";
 import { useAuthContext } from "@/lib/use-auth-context";
+import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import ProfileDialog from "./profile-dialog/profile-dialog";
-import { useState } from "react";
 import { toast } from "sonner";
-import { SidebarMenuButton } from "@/components/ui/sidebar.tsx";
 
-export default function AccountActions() {
+function UserIdentity({
+  name,
+  email,
+  avatar,
+  hideTextOnCollapse = false,
+}: {
+  name: string;
+  email: string;
+  avatar: string;
+  hideTextOnCollapse?: boolean;
+}) {
+  return (
+    <>
+      <AvatarWithSkeleton className="size-7" alt={name || "User"} src={avatar} />
+      <div
+        className={cn(
+          "grid min-w-0 flex-1 text-left text-sm leading-tight",
+          hideTextOnCollapse && "group-data-[collapsible=icon]:hidden"
+        )}
+      >
+        <span className="truncate font-medium text-foreground">{name}</span>
+        <span className="truncate text-xs text-muted-foreground">{email}</span>
+      </div>
+    </>
+  );
+}
+
+export default function AccountActions({ compact = false }: { compact?: boolean }) {
   const { refetchUser, data } = useAuthContext();
   const queryClient = useQueryClient();
-  const [openPopover, setOpenPopover] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const logout = async () => {
     try {
-      const response = await fetch(LOGOUT_URL, {
+      await apiFetch(LOGOUT_URL, {
         method: "POST",
-        credentials: "include",
+        fallbackError: "Failed to log out",
       });
-      if (response.ok) {
-        queryClient.clear();
-        refetchUser();
-        toast.success("Logged out successfully!");
-      } else {
-        console.error("Logout failed");
-      }
-    } catch (error) {
-      console.error("Error during logout:", error);
+      queryClient.clear();
+      refetchUser();
+      toast.success("Logged out");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to log out");
     }
   };
 
   return (
-    <Popover onOpenChange={(open) => setOpenPopover(open)} open={openPopover}>
-      <PopoverTrigger className="w-full">
-        <SidebarMenuButton className="h-12">
-          <AvatarWithSkeleton
-            className="size-8"
-            alt="Avatar"
-            src={data.avatar}
-          />
-          <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-medium">{data.name}</span>
-            <span className="truncate text-xs">{data.email}</span>
-          </div>
-        </SidebarMenuButton>
-      </PopoverTrigger>
-      <PopoverContent
-        className="p-1 gap-0"
-        onOpenAutoFocus={(e) => e.preventDefault()}
-      >
-        <Flex justifyContent="start">
-          <AvatarWithSkeleton
-            className="m-2 h-10 w-10"
-            alt="Avatar"
-            src={data.avatar}
-          />
-          <Flex justifyContent="start" alignItems="start" flexDirection="col">
-            <span className="cursor-pointer text-left text-base">
-              Hi, {data.name}
-            </span>
-            <span>{data.email}</span>
-          </Flex>
-        </Flex>
-        <Separator orientation="horizontal" />
-        <Flex flexDirection="col">
-          <ProfileDialog onClose={() => setOpenPopover(false)} />
-          <Button
-            onClick={logout}
-            variant="ghost"
-            className="w-full justify-start"
-          >
-            Log out
-          </Button>
-        </Flex>
-      </PopoverContent>
-    </Popover>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          {compact ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Account menu"
+            >
+              <AvatarWithSkeleton
+                className="size-7"
+                alt={data.name || "User"}
+                src={data.avatar}
+              />
+            </Button>
+          ) : (
+            <SidebarMenuButton
+              size="lg"
+              tooltip={data.name || "Account"}
+              aria-label="Account menu"
+              className="w-full gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+            >
+              <UserIdentity
+                name={data.name}
+                email={data.email}
+                avatar={data.avatar}
+                hideTextOnCollapse
+              />
+              <ChevronsUpDown className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+            </SidebarMenuButton>
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          side={compact ? "bottom" : "top"}
+          align={compact ? "end" : "start"}
+          className="w-56"
+        >
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
+              <UserIdentity
+                name={data.name}
+                email={data.email}
+                avatar={data.avatar}
+              />
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+              <Settings />
+              Profile Settings
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={logout}>
+              <LogOut />
+              Log Out
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
+    </>
   );
 }

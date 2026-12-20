@@ -1,31 +1,40 @@
-import Flex from "@/components/ui/flex.tsx";
-import Logo from "../header/logo";
-import { Separator } from "@/components/ui/separator";
+import { BrandLogo } from "@/components/shared/brand-logo";
 
-const socialLinks = {
-  LinkedIn: "https://www.linkedin.com/in/kutman-eshenkulov/",
-  GitHub: "https://github.com/kut-man",
-};
+const socialLinks = [
+  {
+    label: "GitHub",
+    href: "https://github.com/kut-man",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/kutman-eshenkulov/",
+  },
+];
 
 export default function Footer() {
   return (
-    <>
-      <Separator orientation="horizontal" />
-      <Flex className="px-6 py-10 md:px-12 lg:px-32">
-        <Logo />
-        <Flex className="w-2/5 md:w-1/5">
-          {Object.keys(socialLinks).map((value) => (
+    <footer className="border-t border-border bg-background">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
+        <div className="flex items-center gap-3">
+          <BrandLogo />
+          <span className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} HodlHub
+          </span>
+        </div>
+        <nav className="flex items-center gap-6">
+          {socialLinks.map((link) => (
             <a
+              key={link.label}
+              href={link.href}
               target="_blank"
-              key={value}
-              href={socialLinks[value as keyof typeof socialLinks]}
-              className="text-base font-semibold"
+              rel="noopener noreferrer"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              {value}
+              {link.label}
             </a>
           ))}
-        </Flex>
-      </Flex>
-    </>
+        </nav>
+      </div>
+    </footer>
   );
 }

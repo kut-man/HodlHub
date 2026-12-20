@@ -2,12 +2,15 @@ import BalanceLabel from "../performance-tiles/labels/balance-label";
 import PortfolioIcon from "./portfolio-icon";
 import type { PortfolioListFields } from "../portfolio-dialog/portfolio-dialog-interfaces";
 import { useContext } from "react";
-import { GlobalContext } from "@/pages/portfolio";
+import {
+  GlobalContext,
+  type GlobalContextValue,
+} from "@/lib/portfolio-context";
 import {
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuBadge,
-} from "@/components/ui/sidebar.tsx";
+  useSidebar,
+} from "@/components/ui/sidebar";
 
 export default function PortfolioItem({
   id,
@@ -17,24 +20,31 @@ export default function PortfolioItem({
   totalAmount,
   onClick,
 }: PortfolioListFields & {
-  onClick: (portfolioValues: GlobalContext["portfolio"]) => void;
+  onClick: (portfolioValues: GlobalContextValue["portfolio"]) => void;
 }) {
   const { portfolio } = useContext(GlobalContext);
+  const { setOpenMobile } = useSidebar();
+  const isActive = id === portfolio?.id;
+
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        variant={id === portfolio?.id ? "outline" : "default"}
-        onClick={() => onClick({ id, color, avatar, name })}
-        className="h-12"
+        isActive={isActive}
+        tooltip={name}
+        onClick={() => {
+          onClick({ id, color, avatar, name });
+          setOpenMobile(false);
+        }}
+        className="h-10 gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
       >
-        <PortfolioIcon className="m-0" color={color} avatar={avatar} />
-        <span className="cursor-pointer text-left text-base">{name}</span>
-        <SidebarMenuBadge>
-          <BalanceLabel
-            className="cursor-pointer text-left font-normal text-gray-500"
-            balance={totalAmount}
-          />
-        </SidebarMenuBadge>
+        <PortfolioIcon size="small" color={color} avatar={avatar} />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium group-data-[collapsible=icon]:hidden">
+          {name}
+        </span>
+        <BalanceLabel
+          className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden"
+          balance={totalAmount}
+        />
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

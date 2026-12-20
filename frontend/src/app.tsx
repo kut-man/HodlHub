@@ -5,17 +5,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthProvider from "./lib/auth-context-provider";
 import ProtectedRoute from "./lib/protected-route";
 import { Toaster } from "./components/ui/sonner";
+import { TooltipProvider } from "./components/ui/tooltip";
+import { ErrorBoundary } from "./components/shared/error-boundary";
 import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import { ThemeProvider } from "next-themes";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: (
-      <>
-        <Home />
-      </>
-    ),
+    element: <Home />,
   },
   {
     path: "portfolio",
@@ -31,18 +29,27 @@ const queryClient = new QueryClient();
 
 function App() {
   return (
-    <GoogleReCaptchaProvider
-      reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-    >
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <RouterProvider router={router} />
-            <Toaster position="bottom-left" />
-          </AuthProvider>
-        </QueryClientProvider>
-      </ThemeProvider>
-    </GoogleReCaptchaProvider>
+    <ErrorBoundary>
+      <GoogleReCaptchaProvider
+        reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <TooltipProvider>
+            <QueryClientProvider client={queryClient}>
+              <AuthProvider>
+                <RouterProvider router={router} />
+                <Toaster position="bottom-left" />
+              </AuthProvider>
+            </QueryClientProvider>
+          </TooltipProvider>
+        </ThemeProvider>
+      </GoogleReCaptchaProvider>
+    </ErrorBoundary>
   );
 }
 

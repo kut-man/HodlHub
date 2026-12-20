@@ -1,15 +1,9 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import PerformanceLabel from "./labels/performance-label";
 import ProfitLossLabel from "./labels/profit-loss-label";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 
-interface PortfolioHeaderProps {
+interface TileProps {
   description: string;
   avatarSrc?: string;
   title: string | number;
@@ -23,39 +17,42 @@ export default function Tile({
   title,
   performance,
   profitLoss,
-}: PortfolioHeaderProps) {
+}: TileProps) {
   return (
-    <Card className="gap-0 min-w-40 md:shadow-charts! justify-between border-x-0 border-t-0 shadow-none max-md:flex max-md:w-full max-md:rounded-none md:border-none dark:bg-white/20">
-      <CardHeader>
-        <CardDescription className="text-sm font-medium">
+    <Card className="py-4">
+      <CardContent className="flex flex-col gap-2 px-5">
+        <span className="text-xs font-medium text-muted-foreground">
           {description}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="m-0! flex items-center">
+        </span>
+        <div className="flex items-center gap-2">
           {avatarSrc ? (
             <AvatarWithSkeleton
-              className="m-2 my-0 ml-0 h-6 w-6 rounded-none"
-              alt={`${description}'s Icon`}
+              className="size-5 shrink-0"
+              alt={`${description} icon`}
               src={avatarSrc}
             />
           ) : null}
-          <CardTitle className="flex-row text-lg font-bold">
+          <span className="truncate text-lg leading-tight font-semibold tracking-tight">
             {typeof title === "number" ? (
               <ProfitLossLabel
-                className="text-lg font-bold"
+                neutral
+                className="text-lg font-semibold text-foreground"
                 profitLoss={title}
               />
             ) : (
               title
             )}
-          </CardTitle>
+          </span>
         </div>
-        <div className="flex items-end">
-          {profitLoss ? (
-            <ProfitLossLabel className="mr-2 text-sm" profitLoss={profitLoss} />
+        <div className="flex items-center gap-2 text-xs">
+          {profitLoss !== undefined ? (
+            <ProfitLossLabel
+              className="text-xs text-muted-foreground"
+              neutral
+              profitLoss={profitLoss}
+            />
           ) : null}
-          <PerformanceLabel performance={performance} />
+          <PerformanceLabel className="text-xs" performance={performance} />
         </div>
       </CardContent>
     </Card>

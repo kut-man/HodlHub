@@ -1,4 +1,6 @@
-import { ChevronsUpDown } from "lucide-react";
+import * as React from "react";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -6,172 +8,166 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
-import { COIN_URL } from "@/lib/api";
-import type { ApiResponse } from "@/lib/auth-context-provider";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
-import { cn } from "@/lib/utils";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useLayoutEffect, useState } from "react";
+import { apiFetch, COIN_URL } from "@/lib/api";
+import type { ApiResponse } from "@/lib/auth-context";
 import { cryptoAssets } from "./coin-icon-url";
-import { CoinSelectDialog } from "./coin-select-dialog";
+import CoinSelectDialog from "./coin-select-dialog";
 import { CoinSelectPopover } from "./coin-select-popover";
-import useBreakpoint from "@/lib/use-breakpoint";
+import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export type Coin = {
-  id: number;
-  name: string;
   ticker: string;
+  name: string;
   currentPrice: number;
+};
+
+type CoinSelectProps = {
+  onSelectedChange: (coin: Coin) => void;
+  defaultSelectedCoinTicker?: string;
 };
 
 export function CoinSelect({
   onSelectedChange,
-  defaultSelectedCoinTicker = "BTC",
-}: {
-  onSelectedChange: (coin: Coin) => void;
-  defaultSelectedCoinTicker?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const { isMobile } = useBreakpoint();
+  defaultSelectedCoinTicker,
+}: CoinSelectProps) {
+  const [open, setOpen] = React.useState(false);
+  const [selectedCoin, setSelectedCoin] = React.useState<Coin>();
+  const isMobile = useIsMobile();
 
-  const { data: response, isPending } = useQuery<ApiResponse<Coin[]>>({
-    queryKey: ["coin"],
-    queryFn: async () => {
-      const response = await fetch(COIN_URL, {
-        method: "GET",
-        credentials: "include",
-      });
-      if (!response.ok) throw Error("Portfolio list fetch failed!");
-      return await response.json();
-    },
-    refetchOnMount: false,
+  const { data, isPending, isError, refetch } = useQuery<ApiResponse<Coin[]>>({
+    queryKey: ["coins"],
+    queryFn: () =>
+      apiFetch<ApiResponse<Coin[]>>(COIN_URL, {
+        fallbackError: "Couldn't load available coins",
+      }),
+    refetchOnWindowFocus: false,
   });
 
-  const coins = response?.data;
+  React.useEffect(() => {
+    if (data?.data?.length && !selectedCoin) {
+      const initialCoin = defaultSelectedCoinTicker
+        ? data.data.find((coin) => coin.ticker === defaultSelectedCoinTicker)
+        : data.data[0];
 
-  const [selectedCoin, setSelectedCoin] = useState("");
-
-  useLayoutEffect(() => {
-    if (coins?.length && !selectedCoin) {
-      const defaultCoin =
-        coins.find((coin) => coin.ticker === defaultSelectedCoinTicker) ||
-        coins[0];
-      onSelectedChange(defaultCoin);
-      setSelectedCoin(defaultCoin.name.toLowerCase());
+      if (initialCoin) {
+        setSelectedCoin(initialCoin);
+        onSelectedChange(initialCoin);
+      }
     }
-  }, [coins, onSelectedChange, selectedCoin]);
+  }, [data, defaultSelectedCoinTicker, onSelectedChange, selectedCoin]);
 
-  const Trigger = (
+  const handleSelect = (coin: Coin) => {
+    setSelectedCoin(coin);
+    onSelectedChange(coin);
+    setOpen(false);
+  };
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+        <span>Couldn&apos;t load assets.</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => refetch()}
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  const trigger = (
     <Button
+      type="button"
       variant="outline"
       role="combobox"
       aria-expanded={open}
       className="w-full justify-between"
     >
       {selectedCoin ? (
-        (() => {
-          const selectedItem = coins?.find(
-            (coin) => coin.name.toLowerCase() === selectedCoin
-          );
-          if (selectedItem) {
-            return (
-              <div className="flex items-center">
-                <AvatarWithSkeleton
-                  alt={selectedItem.name + "'s icon"}
-                  src={cryptoAssets[selectedItem.ticker]?.logo}
-                  className="mr-2 h-6 w-6"
-                />
-                {selectedItem.name}
-                <span className="ml-2 text-slate-400">
-                  {selectedItem.ticker}
-                </span>
-              </div>
-            );
-          } else {
-            return "Select Coin...";
-          }
-        })()
-      ) : isPending ? (
-        <div className="flex items-center gap-2 py-1.5">
-          <Skeleton className="h-6 w-6 rounded-full" />
-          <Skeleton className="rounded-medium h-4 w-32" />
+        <div className="flex items-center gap-2">
+          <AvatarWithSkeleton
+            className="size-5"
+            alt={`${selectedCoin.name} icon`}
+            src={cryptoAssets[selectedCoin.ticker]?.logo}
+          />
+          <span>{selectedCoin.name}</span>
+          <span className="text-muted-foreground">{selectedCoin.ticker}</span>
         </div>
+      ) : isPending ? (
+        <Skeleton className="h-4 w-28" />
       ) : (
-        "Select Coin..."
+        "Select asset..."
       )}
-      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+      <ChevronsUpDown data-icon="inline-end" className="opacity-50" />
     </Button>
   );
 
-  const Content = (className?: string) => (
+  const list = (
     <Command>
-      <CommandInput placeholder="Search coin..." />
-      <CommandEmpty>No coin found.</CommandEmpty>
-      <ScrollArea className={className}>
-        <CommandGroup>
-          {isPending
-            ? Array.from({ length: 10 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-2 px-2 py-1.5"
-                >
-                  <Skeleton className="h-8 w-8 rounded-full" />
-                  <Skeleton className="rounded-medium h-4 w-32" />
-                </div>
-              ))
-            : coins?.map((coin) => (
+      <CommandInput placeholder="Search asset..." />
+      <CommandList className="max-h-60">
+        {isPending ? (
+          <div className="flex flex-col gap-1 p-2">
+            {[1, 2, 3, 4, 5].map((num) => (
+              <Skeleton key={num} className="h-8 w-full rounded-md" />
+            ))}
+          </div>
+        ) : (
+          <>
+            <CommandEmpty>No coin found.</CommandEmpty>
+            <CommandGroup>
+              {data?.data?.map((coin) => (
                 <CommandItem
-                  key={coin.id}
-                  value={coin.name}
-                  onSelect={(currentValue) => {
-                    const coin = coins.find(
-                      (coin) => coin.name.toLowerCase() === currentValue
-                    );
-                    if (coin) {
-                      onSelectedChange(coin);
-                    }
-                    setSelectedCoin(
-                      currentValue === selectedCoin ? "" : currentValue
-                    );
-                    setOpen(false);
-                  }}
-                  className={cn(
-                    "font-medium",
-                    selectedCoin === coin.name.toLowerCase()
-                      ? "bg-accent text-accent-foreground"
-                      : "opacity-100"
-                  )}
+                  key={coin.ticker}
+                  value={`${coin.name} ${coin.ticker}`}
+                  onSelect={() => handleSelect(coin)}
+                  className="gap-2 rounded-md"
                 >
                   <AvatarWithSkeleton
-                    alt={coin.name + "'s icon"}
+                    className="size-5"
+                    alt={`${coin.name} icon`}
                     src={cryptoAssets[coin.ticker]?.logo}
-                    className="mr-2 h-8 w-8"
-                  ></AvatarWithSkeleton>
-                  {coin.name}
-                  <span className="ml-2 text-slate-400">{coin.ticker}</span>
+                  />
+                  <span>{coin.name}</span>
+                  <span className="text-muted-foreground">{coin.ticker}</span>
+                  <Check
+                    className={cn(
+                      "ml-auto",
+                      selectedCoin?.ticker === coin.ticker
+                        ? "opacity-100"
+                        : "opacity-0"
+                    )}
+                  />
                 </CommandItem>
               ))}
-        </CommandGroup>
-      </ScrollArea>
+            </CommandGroup>
+          </>
+        )}
+      </CommandList>
     </Command>
   );
 
   return isMobile ? (
     <CoinSelectDialog
       open={open}
-      onOpenChange={setOpen}
-      Trigger={Trigger}
-      Content={Content("h-screen")}
+      setOpen={setOpen}
+      trigger={trigger}
+      list={list}
     />
   ) : (
     <CoinSelectPopover
       open={open}
-      onOpenChange={setOpen}
-      Trigger={Trigger}
-      Content={Content("h-[300px]")}
+      setOpen={setOpen}
+      trigger={trigger}
+      list={list}
     />
   );
 }

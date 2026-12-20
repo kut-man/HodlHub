@@ -1,35 +1,20 @@
-import Logo from "./logo";
+import { Link } from "react-router-dom";
 import Authentication from "./authentication/authentication";
-import { Separator } from "@/components/ui/separator";
-import { Toggle } from "@/components/ui/toggle";
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { BrandLogo } from "@/components/shared/brand-logo";
 
 export default function Header() {
-  const { theme, setTheme } = useTheme();
-
   return (
-    <>
-      <header className="flex h-16 items-center p-2 px-8 lg:px-24">
-        <div className="lg:flex-1"></div>
-        <Logo alt="CoinMarketCap" />
-
-        <div className="flex flex-1 items-center justify-end">
-          <>
-            <Toggle
-              aria-label="Change Theme"
-              className="m-2"
-              onPressedChange={() =>
-                setTheme(theme === "light" ? "dark" : "light")
-              }
-            >
-              {theme === "dark" ? <Sun /> : <Moon />}
-            </Toggle>
-            <Authentication />
-          </>
+    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link to="/" aria-label="HodlHub">
+          <BrandLogo />
+        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Authentication />
         </div>
-      </header>
-      <Separator orientation="horizontal" />
-    </>
+      </div>
+    </header>
   );
 }

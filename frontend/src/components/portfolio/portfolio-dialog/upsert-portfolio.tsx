@@ -1,18 +1,26 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import type { PortfolioDialogProps } from "./portfolio-dialog-interfaces";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import { useContext } from "react";
-import { GlobalContext } from "@/pages/portfolio";
+import { useContext, useEffect } from "react";
+import { GlobalContext } from "@/lib/portfolio-context";
 import {
   upsertPortfolioAsync,
   type UpsertPortfolioAsyncProps,
 } from "./portfolio-dialog-functions";
+import { toast } from "sonner";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { AvatarSettingRow } from "@/components/shared/avatar-setting-row";
 
 type FormValues = {
   name: string;
@@ -23,17 +31,20 @@ export function UpsertPortfolio({
   onPortfolioCreate,
   iconProperties,
   editPortfolio,
-  portfolioName,
+  portfolioName = "",
   setPortfolioName,
 }: PortfolioDialogProps) {
   const { portfolio } = useContext(GlobalContext);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
-  } = useForm<FormValues>(
-    portfolioName ? { defaultValues: { name: portfolioName } } : {}
-  );
+  } = useForm<FormValues>({ defaultValues: { name: portfolioName } });
+
+  useEffect(() => {
+    reset({ name: portfolioName });
+  }, [portfolioName, reset]);
 
   const queryClient = useQueryClient();
 
@@ -42,68 +53,78 @@ export function UpsertPortfolio({
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["portfolio"] });
     },
-    onSuccess: onPortfolioCreate,
+    onSuccess: () => {
+      toast.success(editPortfolio ? "Portfolio updated" : "Portfolio created");
+      onPortfolioCreate();
+    },
   });
 
-  const onSubmit: SubmitHandler<FormValues> = (portfolioName) =>
+  const onSubmit: SubmitHandler<FormValues> = (values) =>
     mutate({
       data: {
         ...iconProperties,
-        name: portfolioName.name,
+        name: values.name,
       },
       id: editPortfolio ? portfolio?.id : undefined,
     });
 
+  const nameRegister = register("name", {
+    required: "Portfolio name is required",
+    maxLength: {
+      value: 24,
+      message: "Portfolio name cannot exceed 24 characters",
+    },
+  });
+
   return (
-    <>
-      <div className="flex flex-col gap-4 py-4">
-        <p>Portfolio Avatar</p>
-        <div className="mb-2 flex items-center justify-between">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-5"
+    >
+      <FormErrorAlert message={isError ? error.message : null} />
+
+      <AvatarSettingRow
+        avatar={
           <PortfolioIcon
             size="large"
             color={iconProperties.color}
             avatar={iconProperties.avatar}
           />
-          <Button onClick={changeCurrentDialogPage}>Change</Button>
-        </div>
-        <Label htmlFor="name">Portfolio Name</Label>
-        <Input
-          {...register("name", {
-            required: "Portfolio name is empty!",
-            maxLength: {
-              value: 24,
-              message: "Portfolio name can not be longer that 24 characters!",
-            },
-          })}
-          className="col-span-3"
-          onChange={(e) => {
-            setPortfolioName && setPortfolioName(e.target.value);
-          }}
-        />
-      </div>
-      <DialogFooter className="flex flex-col gap-6 sm:flex-col sm:space-x-0">
-        {isError && (
-          <p className="font-normal text-red-600">*{error.message}</p>
-        )}
-        {errors.name && (
-          <p className="font-normal text-red-600">*{errors.name.message}</p>
-        )}
+        }
+        title="Portfolio Icon"
+        description="Shown in your sidebar switcher"
+        onChangeClick={changeCurrentDialogPage}
+      />
+
+      <FieldGroup>
+        <Field data-invalid={!!errors.name || undefined}>
+          <FieldLabel htmlFor="portfolio-name">Portfolio Name</FieldLabel>
+          <Input
+            {...nameRegister}
+            id="portfolio-name"
+            placeholder="e.g. Main Portfolio"
+            aria-invalid={!!errors.name}
+            onChange={(e) => {
+              nameRegister.onChange(e);
+              setPortfolioName?.(e.target.value);
+            }}
+          />
+          {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
+        </Field>
+      </FieldGroup>
+
+      <DialogFooter>
         <Button
-          disabled={isPending || errors.name ? true : false}
-          onClick={handleSubmit(onSubmit)}
+          type="submit"
+          disabled={isPending}
           className="w-full"
-          size="lg"
           data-testid="upsert-portfolio-button"
         >
-          {isPending ? (
-            <Loader2 className="animate-spin" />
-          ) : editPortfolio ? (
-            "Save"
-          ) : (
-            "Create Portfolio"
-          )}
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          {editPortfolio ? "Save Changes" : "Create Portfolio"}
         </Button>
       </DialogFooter>
-    </>
+    </form>
   );
 }

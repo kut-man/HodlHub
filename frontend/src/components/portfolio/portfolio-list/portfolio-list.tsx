@@ -1,7 +1,10 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
 import PortfolioDialog from "../portfolio-dialog/portfolio-dialog";
 import PortfolioItem from "./portfolio-item";
 import type { PortfolioListFields } from "../portfolio-dialog/portfolio-dialog-interfaces";
-import { GlobalContext } from "@/pages/portfolio";
+import type { GlobalContextValue } from "@/lib/portfolio-context";
 import {
   Sidebar,
   SidebarContent,
@@ -11,12 +14,15 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar.tsx";
+  SidebarSeparator,
+} from "@/components/ui/sidebar";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import AccountActions from "./account-actions";
 
 export interface PortfolioListProps {
-  switchPortfolio: (portfolioValues: GlobalContext["portfolio"]) => void;
+  switchPortfolio: (portfolioValues: GlobalContextValue["portfolio"]) => void;
   data: PortfolioListFields[];
 }
 
@@ -24,9 +30,26 @@ export default function PortfolioList({
   switchPortfolio,
   data,
 }: PortfolioListProps) {
+  const [createOpen, setCreateOpen] = useState(false);
+
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader />
+      <SidebarHeader className="h-12 justify-center border-b border-sidebar-border p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              tooltip="HodlHub"
+              className="h-8 gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+            >
+              <Link to="/" aria-label="HodlHub">
+                <BrandLogo className="group-data-[collapsible=icon]:gap-0 [&_span:last-child]:group-data-[collapsible=icon]:hidden" />
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
@@ -39,23 +62,33 @@ export default function PortfolioList({
                   {...portfolio}
                 />
               ))}
-
-              <PortfolioDialog
-                className="h-fit p-0 text-base"
-                variant="ghost"
-                size="sm"
-              />
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Create Portfolio"
+                  onClick={() => setCreateOpen(true)}
+                  className="h-9 gap-2.5 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+                >
+                  <Plus />
+                  <span className="truncate text-sm group-data-[collapsible=icon]:hidden">
+                    Create Portfolio
+                  </span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+
+      <SidebarSeparator className="mx-0" />
+      <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <AccountActions />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+
+      <PortfolioDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Sidebar>
   );
 }

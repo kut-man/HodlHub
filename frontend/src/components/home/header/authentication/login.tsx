@@ -1,14 +1,19 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { DialogFooter } from "@/components/ui/dialog";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import type { LoginFields } from "../header-types";
-import { Loader2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
 import { loginUser } from "./authentication-functions";
 import { toast } from "sonner";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
 
 export default function Login({ onLogin }: { onLogin: () => void }) {
   const {
@@ -16,16 +21,13 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginFields>();
-  const [loginError, setLoginError] = useState("");
 
-  const onLoginHandler = () => {
-    toast.success("Login successful!");
-    onLogin();
-  };
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: LoginFields) =>
-      loginUser(data, onLoginHandler, setLoginError),
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: loginUser,
+    onSuccess: () => {
+      toast.success("Logged in");
+      onLogin();
+    },
   });
 
   const onSubmit: SubmitHandler<LoginFields> = (data) => {
@@ -33,59 +35,67 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
   };
 
   return (
-    <Card>
-      <CardContent className="space-y-2">
-        <div className="space-y-1">
-          <Label htmlFor="email">Email</Label>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
+      <FormErrorAlert message={isError ? error.message : null} />
+
+      <FieldGroup className="gap-4">
+        <Field data-invalid={!!errors.email || undefined}>
+          <FieldLabel htmlFor="login-email">Email</FieldLabel>
           <Input
             {...register("email", {
-              required: "Email is required!",
+              required: "Email is required",
               pattern: {
                 value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Invalid email address!",
+                message: "Enter a valid email address",
               },
             })}
-            id="email"
+            id="login-email"
             type="email"
+            placeholder="you@example.com"
+            aria-invalid={!!errors.email}
             autoFocus
           />
-          {errors.email && (
-            <p className="font-normal text-red-600">*{errors.email.message}</p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="password">Password</Label>
+          {errors.email ? (
+            <FieldError>{errors.email.message}</FieldError>
+          ) : null}
+        </Field>
+
+        <Field data-invalid={!!errors.password || undefined}>
+          <FieldLabel htmlFor="login-password">Password</FieldLabel>
           <Input
             {...register("password", {
-              required: "Password is required!",
+              required: "Password is required",
               minLength: {
                 value: 6,
-                message: "Password should be at least 6 characters!",
+                message: "Password must be at least 6 characters",
               },
             })}
-            id="password"
+            id="login-password"
             type="password"
+            placeholder="Enter your password"
+            aria-invalid={!!errors.password}
           />
-          {errors.password && (
-            <p className="font-normal text-red-600">
-              *{errors.password.message}
-            </p>
-          )}
-        </div>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        {loginError && (
-          <p className="font-normal break-all text-red-600">*{loginError}</p>
-        )}
+          {errors.password ? (
+            <FieldError>{errors.password.message}</FieldError>
+          ) : null}
+        </Field>
+      </FieldGroup>
+
+      <DialogFooter>
         <Button
           data-testid="login-button"
+          type="submit"
           disabled={isPending}
           className="w-full"
-          onClick={handleSubmit(onSubmit)}
         >
-          {isPending ? <Loader2 className="animate-spin" /> : "Log In"}
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          Log In
         </Button>
-      </CardFooter>
-    </Card>
+      </DialogFooter>
+    </form>
   );
 }

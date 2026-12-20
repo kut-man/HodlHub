@@ -1,73 +1,73 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { EditProfile } from "./edit-profile";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EditProfile } from "./edit-profile";
+import { useEffect, useState } from "react";
 import { ChangeAvatar } from "./change-avatar";
 import { useAuthContext } from "@/lib/use-auth-context";
 import { ArrowLeft } from "lucide-react";
 
+interface ProfileDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export default function ProfileDialog({
-  onClose,
-  ...buttonProps
-}: { onClose?: () => void } & React.ComponentProps<typeof Button>) {
+  open,
+  onOpenChange,
+}: ProfileDialogProps) {
   const { data } = useAuthContext();
-
   const [isAvatarDialogPage, setIsAvatarDialogPage] = useState(false);
-
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
   const [profileUrl, setProfileUrl] = useState(data.avatar);
-
   const [profileName, setProfileName] = useState(data.name);
+
+  useEffect(() => {
+    if (open) {
+      setIsAvatarDialogPage(false);
+      setProfileUrl(data.avatar);
+      setProfileName(data.name);
+    }
+    // Sync draft only when opening so background user refetches don't clobber edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const changeProfileAvatar = (url: string) => {
     setProfileUrl(url);
-    changeCurrentDialogPage();
-  };
-
-  const toggleDialog = (open: boolean) => {
-    if (open) setIsAvatarDialogPage(!open);
-    if (!open && onClose) onClose();
-    setIsDialogOpen(open);
-  };
-
-  const changeCurrentDialogPage = () => {
-    setIsAvatarDialogPage((prev) => !prev);
+    setIsAvatarDialogPage(false);
   };
 
   return (
-    <Dialog onOpenChange={toggleDialog} open={isDialogOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          className="w-full justify-start"
-          {...buttonProps}
-        >
-          Settings
-        </Button>
-      </DialogTrigger>
-      <DialogContent className={"duration-500 sm:max-w-[425px]"}>
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle className="flex gap-4">
+          <DialogTitle className="flex items-center gap-2">
             {isAvatarDialogPage ? (
               <>
-                <ArrowLeft
-                  className="cursor-pointer"
-                  onClick={changeCurrentDialogPage}
-                  size={18}
-                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Back to profile"
+                  onClick={() => setIsAvatarDialogPage(false)}
+                >
+                  <ArrowLeft />
+                </Button>
                 Change Avatar
               </>
             ) : (
-              "Edit My Profile"
+              "Profile Settings"
             )}
           </DialogTitle>
+          <DialogDescription>
+            {isAvatarDialogPage
+              ? "Select an avatar for your HodlHub profile."
+              : "Update your display name and profile avatar."}
+          </DialogDescription>
         </DialogHeader>
         {isAvatarDialogPage ? (
           <ChangeAvatar
@@ -77,9 +77,9 @@ export default function ProfileDialog({
         ) : (
           <EditProfile
             formData={{ profileUrl, profileName }}
-            onNameChange={(newName: string) => setProfileName(newName)}
-            onProfileEdit={() => toggleDialog(false)}
-            changeCurrentDialogPage={changeCurrentDialogPage}
+            onNameChange={setProfileName}
+            onProfileEdit={() => onOpenChange(false)}
+            changeCurrentDialogPage={() => setIsAvatarDialogPage(true)}
           />
         )}
       </DialogContent>

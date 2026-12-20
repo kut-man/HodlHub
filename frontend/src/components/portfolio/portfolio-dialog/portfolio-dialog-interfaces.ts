@@ -1,41 +1,8 @@
 import type { AvatarValues } from "./avatar-assets";
 
-type SelectColorAction = {
-  type: typeof ACTIONS.SELECTED_COLOR;
-  payload: AvatarValues["color"];
-};
-
-type SelectLogoAction = {
-  type: typeof ACTIONS.SELECTED_LOGO;
-  payload: AvatarValues["avatar"];
-};
-
-type HoverColorAction = {
-  type: typeof ACTIONS.HOVERED_COLOR;
-  payload: AvatarValues["color"];
-};
-
-type HoverLogoAction = {
-  type: typeof ACTIONS.HOVERED_LOGO;
-  payload: AvatarValues["avatar"];
-};
-
-export type Action =
-  | SelectColorAction
-  | SelectLogoAction
-  | HoverColorAction
-  | HoverLogoAction;
-
 export interface ChangeAvatarProps {
   iconProperties: AvatarValues;
   changeProfileAvatar: (avatarProperties: AvatarValues) => void;
-}
-
-export interface State {
-  selectedColor: AvatarValues["color"];
-  selectedLogo: AvatarValues["avatar"];
-  hoveredColor: AvatarValues["color"];
-  hoveredLogo: AvatarValues["avatar"];
 }
 
 export interface PortfolioDialogProps {
@@ -45,13 +12,6 @@ export interface PortfolioDialogProps {
   editPortfolio?: boolean;
   portfolioName?: string;
   setPortfolioName?: (name: string) => void;
-}
-
-export enum ACTIONS {
-  SELECTED_COLOR = "changeSelectedColor",
-  SELECTED_LOGO = "changeSelectedLogo",
-  HOVERED_COLOR = "changeHoveredColor",
-  HOVERED_LOGO = "changeHoverLogo",
 }
 
 export type Holding = {
@@ -71,7 +31,6 @@ export type Holding = {
 type Statistics = {
   totalPlValue: number;
   totalPlPercentValue: number;
-  allTotalBuySpent: number;
   bestPlValue: number;
   bestPlPercentValue: number;
   bestName: string;

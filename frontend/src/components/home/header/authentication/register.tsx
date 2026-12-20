@@ -1,55 +1,59 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { DialogFooter } from "@/components/ui/dialog";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { RegisterFields } from "../header-types";
 import { registerUser } from "./authentication-functions";
 import VerifyEmail from "./verify-email";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
 
 export default function Register({ onRegister }: { onRegister: () => void }) {
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
     getValues,
   } = useForm<RegisterFields>();
 
-  const [registrationError, setRegistrationError] = useState("");
+  const [recaptchaError, setRecaptchaError] = useState<string | null>(null);
+  const [isGettingToken, setIsGettingToken] = useState(false);
   const [showEmailVerification, setShowEmailVerification] = useState(false);
   const { executeRecaptcha } = useGoogleReCaptcha();
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: RegisterFields) => {
-      delete (data as { repeatPassword?: string }).repeatPassword;
-      return registerUser(
-        data,
-        () => setShowEmailVerification(true),
-        setRegistrationError
-      );
-    },
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: registerUser,
+    onSuccess: () => setShowEmailVerification(true),
   });
 
   const onSubmit: SubmitHandler<RegisterFields> = async (data) => {
+    setRecaptchaError(null);
     if (!executeRecaptcha) {
-      setRegistrationError("reCAPTCHA not loaded yet");
+      setRecaptchaError("reCAPTCHA is still loading. Please try again.");
       return;
     }
-    const recaptchaToken = await executeRecaptcha();
-    mutate({ ...data, recaptchaToken });
-  };
 
-  useEffect(() => {
-    document.body.classList.add("pointer-events-auto!");
-    return () => {
-      document.body.classList.remove("pointer-events-auto");
-    };
-  }, []);
+    try {
+      setIsGettingToken(true);
+      const recaptchaToken = await executeRecaptcha();
+      const { repeatPassword: _, ...payload } = data;
+      void _;
+      mutate({ ...payload, recaptchaToken });
+    } catch {
+      setRecaptchaError("reCAPTCHA verification failed. Please try again.");
+    } finally {
+      setIsGettingToken(false);
+    }
+  };
 
   if (showEmailVerification) {
     return (
@@ -61,122 +65,134 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
     );
   }
 
+  const busy = isPending || isGettingToken;
+
   return (
-    <Card>
-      <CardContent className="space-y-2">
-        <div className="space-y-1">
-          <Label htmlFor="name">Name</Label>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
+      <FormErrorAlert
+        message={recaptchaError || (isError ? error.message : null)}
+      />
+
+      <FieldGroup className="gap-4">
+        <Field data-invalid={!!errors.name || undefined}>
+          <FieldLabel htmlFor="register-name">Name</FieldLabel>
           <Input
             {...register("name", {
-              required: "Name is required!",
+              required: "Name is required",
               minLength: {
                 value: 2,
-                message: "Name should be at least 6 characters!",
+                message: "Name must be at least 2 characters",
               },
             })}
-            id="name"
+            id="register-name"
             type="text"
+            placeholder="Your name"
+            aria-invalid={!!errors.name}
             autoFocus
           />
-          {errors.name && (
-            <p className="font-normal text-red-600">*{errors.name.message}</p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="email">Email</Label>
+          {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
+        </Field>
+
+        <Field data-invalid={!!errors.email || undefined}>
+          <FieldLabel htmlFor="register-email">Email</FieldLabel>
           <Input
             {...register("email", {
-              required: "Email is required!",
+              required: "Email is required",
               pattern: {
                 value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Invalid email address!",
+                message: "Enter a valid email address",
               },
             })}
-            id="email"
+            id="register-email"
             type="email"
+            placeholder="you@example.com"
+            aria-invalid={!!errors.email}
           />
-          {errors.email && (
-            <p className="font-normal text-red-600">*{errors.email.message}</p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="password">Password</Label>
+          {errors.email ? (
+            <FieldError>{errors.email.message}</FieldError>
+          ) : null}
+        </Field>
+
+        <Field data-invalid={!!errors.password || undefined}>
+          <FieldLabel htmlFor="register-password">Password</FieldLabel>
           <Input
             {...register("password", {
-              required: "Password is required!",
+              required: "Password is required",
               minLength: {
                 value: 8,
-                message: "Password should be at least 8 characters!",
+                message: "Password must be at least 8 characters",
               },
               pattern: {
                 value: /^(?=.*\d).*$/,
-                message: "Password must contain at least one number!",
+                message: "Password must include at least one number",
               },
             })}
-            id="password"
+            id="register-password"
             type="password"
+            placeholder="At least 8 characters & 1 number"
+            aria-invalid={!!errors.password}
           />
-          {errors.password && (
-            <p className="font-normal text-red-600">
-              *{errors.password.message}
-            </p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="repeatPassword">Repeat Password</Label>
+          {errors.password ? (
+            <FieldError>{errors.password.message}</FieldError>
+          ) : null}
+        </Field>
+
+        <Field data-invalid={!!errors.repeatPassword || undefined}>
+          <FieldLabel htmlFor="register-repeat-password">
+            Confirm Password
+          </FieldLabel>
           <Input
             {...register("repeatPassword", {
-              required: "Repeat Password is required!",
+              required: "Please confirm your password",
               validate: (val: string) => {
-                if (watch("password") != val) {
-                  return "Your passwords do no match!";
+                if (getValues("password") !== val) {
+                  return "Passwords do not match";
                 }
               },
             })}
-            id="repeatPassword"
+            id="register-repeat-password"
             type="password"
+            placeholder="Re-enter your password"
+            aria-invalid={!!errors.repeatPassword}
           />
-          {errors.repeatPassword && (
-            <p className="font-normal text-red-600">
-              *{errors.repeatPassword.message}
-            </p>
-          )}
-        </div>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        {registrationError ? (
-          <p className="font-normal text-red-600">*{registrationError}</p>
-        ) : (
-          <p className="text-center text-xs leading-relaxed text-slate-500">
-            {"This site is protected by reCAPTCHA and the Google "}
-            <a
-              href="https://policies.google.com/privacy"
-              className="text-blue-600 hover:underline"
-            >
-              Privacy Policy
-            </a>
-            {" and "}
-            <a
-              href="https://policies.google.com/terms"
-              className="text-blue-600 hover:underline"
-            >
-              Terms of Service
-            </a>
-            {" apply."}
-          </p>
-        )}
-        <Button
-          disabled={isPending}
-          className="w-full"
-          onClick={handleSubmit(onSubmit)}
-        >
-          {isPending ? (
-            <Loader2 className="animate-spin" />
-          ) : (
-            "Create an account"
-          )}
+          {errors.repeatPassword ? (
+            <FieldError>{errors.repeatPassword.message}</FieldError>
+          ) : null}
+        </Field>
+      </FieldGroup>
+
+      <DialogFooter>
+        <Button type="submit" disabled={busy} className="w-full">
+          {busy ? <Spinner data-icon="inline-start" /> : null}
+          Create Account
         </Button>
-      </CardFooter>
-    </Card>
+      </DialogFooter>
+
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        Protected by reCAPTCHA. Google{" "}
+        <a
+          href="https://policies.google.com/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          Privacy Policy
+        </a>{" "}
+        and{" "}
+        <a
+          href="https://policies.google.com/terms"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          Terms of Service
+        </a>{" "}
+        apply.
+      </p>
+    </form>
   );
 }

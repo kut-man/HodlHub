@@ -1,34 +1,32 @@
-import { GlobalContext } from "@/pages/portfolio";
+import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext } from "react";
+import { cn } from "@/lib/utils";
+import { formatSignedUsd } from "@/lib/format";
 
 interface ProfitLossLabelProps {
   profitLoss: number;
   className?: string;
+  neutral?: boolean;
 }
 
 export default function ProfitLossLabel({
   profitLoss,
-  className = "",
+  className,
+  neutral = false,
 }: ProfitLossLabelProps) {
   const { privacy } = useContext(GlobalContext);
-  function formatCurrency(number = profitLoss): string {
-    if (!privacy) return `${profitLoss >= 0 ? "+ " : "- "}****`;
 
-    const formattedNumber = number.toLocaleString(undefined, {
-      style: "currency",
-      currency: "USD",
-    });
-
-    if (formattedNumber.includes("+")) return `+ ${formattedNumber.slice(1)}`;
-    else if (formattedNumber.includes("-"))
-      return `- ${formattedNumber.slice(1)}`;
-    return "+ " + formattedNumber;
-  }
   return (
     <span
-      className={`text-${profitLoss >= 0 ? "green" : "red"}-500 ${className}`}
+      className={cn(
+        "tabular-nums",
+        !privacy
+          ? "text-muted-foreground"
+          : !neutral && (profitLoss < 0 ? "text-negative" : "text-positive"),
+        className
+      )}
     >
-      {formatCurrency()}
+      {formatSignedUsd(profitLoss, privacy)}
     </span>
   );
 }

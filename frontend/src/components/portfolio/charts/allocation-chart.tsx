@@ -1,114 +1,138 @@
-import { Legend, Pie, PieChart, Tooltip } from "recharts";
-
+import { Pie, PieChart } from "recharts";
 import {
   type ChartConfig,
   ChartContainer,
-  ChartLegendContent,
+  ChartTooltip,
   ChartTooltipContent,
-  type CustomTooltipProps,
 } from "@/components/ui/chart";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
-import { cryptoAssets } from "../portfolio-header/transaction-card/coin-icon-url";
-import { GlobalContext } from "@/pages/portfolio";
-import { useContext, useMemo, useState } from "react";
+import { GlobalContext } from "@/lib/portfolio-context";
+import { useContext, useMemo } from "react";
+import { formatPercent, formatUsd } from "@/lib/format";
+
+const CHART_PALETTE = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 export function AllocationChart({ data }: { data: Holding[] }) {
-  const [legendPortal, setLegendPortal] = useState<HTMLDivElement | null>(null);
   const { privacy } = useContext(GlobalContext);
-  const chartData = data.map((holding) => ({
+
+  const sortedHoldings = useMemo(
+    () => [...data].sort((a, b) => b.totalValue - a.totalValue),
+    [data]
+  );
+
+  const chartData = sortedHoldings.map((holding, index) => ({
     name: holding.name,
     totalValue: holding.totalValue,
-    fill: cryptoAssets[holding.ticker]?.color || "#8884d8",
+    fill: CHART_PALETTE[index % CHART_PALETTE.length],
   }));
 
-  const chartConfig = data.reduce((acc: ChartConfig, holding) => {
-    acc[holding.name] = {
-      label: holding.name,
-      color: cryptoAssets[holding.ticker]?.color || "#8884d8",
-    };
-    return acc;
-  }, {} satisfies ChartConfig);
+  const chartConfig = sortedHoldings.reduce(
+    (acc: ChartConfig, holding, index) => {
+      acc[holding.name] = {
+        label: holding.name,
+        color: CHART_PALETTE[index % CHART_PALETTE.length],
+      };
+      return acc;
+    },
+    {} satisfies ChartConfig
+  );
 
-  const chartLegendDataSorted = useMemo(() => {
-    const totalValue = data.reduce(
+  const legendItems = useMemo(() => {
+    const totalValue = sortedHoldings.reduce(
       (sum, holding) => sum + holding.totalValue,
       0
     );
 
-    const sorted = data
-      .map((holding) => {
-        const percentage = (holding.totalValue / totalValue) * 100;
-        return {
-          label: holding.name,
-          value: `${percentage.toFixed(2)}%`,
-          percentage,
-        };
-      })
-      .sort((a, b) => b.percentage - a.percentage);
+    const mapped = sortedHoldings.map((holding, index) => {
+      const percentage =
+        totalValue > 0 ? (holding.totalValue / totalValue) * 100 : 0;
+      return {
+        label: holding.name,
+        color: CHART_PALETTE[index % CHART_PALETTE.length],
+        percentage,
+      };
+    });
 
-    if (sorted.length <= 7) {
-      return sorted.map(({ label, value }) => ({ label, value }));
-    }
+    if (mapped.length <= 7) return mapped;
 
-    const top7 = sorted.slice(0, 7);
-    const rest = sorted.slice(7);
-    const otherPercentage = rest.reduce(
-      (sum, item) => sum + item.percentage,
-      0
-    );
+    const top7 = mapped.slice(0, 7);
+    const otherPercentage = mapped
+      .slice(7)
+      .reduce((sum, item) => sum + item.percentage, 0);
 
     return [
-      ...top7.map(({ label, value }) => ({ label, value })),
-      { label: "Other", value: `${otherPercentage.toFixed(2)}%` },
+      ...top7,
+      {
+        label: "Other",
+        color: "var(--muted-foreground)",
+        percentage: otherPercentage,
+      },
     ];
-  }, [data]);
+  }, [sortedHoldings]);
 
   return (
-    <>
+    <div className="flex w-full flex-col items-center gap-4 xl:flex-row">
       <ChartContainer
-        config={{ ...chartConfig, Other: { label: "Other", color: "#cccccc" } }}
-        className="aspect-auto h-64 w-[calc(100%-150px)]"
+        config={{
+          ...chartConfig,
+          Other: { label: "Other", color: "var(--muted-foreground)" },
+        }}
+        className="aspect-auto h-56 w-full min-w-0 xl:h-64 xl:flex-1"
       >
         <PieChart>
-          <Tooltip
-            content={(props: CustomTooltipProps) => (
-              <ChartTooltipContent hideValue={!privacy} {...props} />
-            )}
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                nameKey="name"
+                formatter={(value, name) => (
+                  <div className="flex flex-1 items-center justify-between gap-4">
+                    <span className="text-muted-foreground">{name}</span>
+                    <span className="font-medium tabular-nums">
+                      {formatUsd(Number(value), privacy)}
+                    </span>
+                  </div>
+                )}
+              />
+            }
           />
-
-          {legendPortal && (
-            <Legend
-              wrapperStyle={{
-                width: "100%",
-                color: "var(--card-foreground)",
-              }}
-              content={
-                <ChartLegendContent
-                  values={chartLegendDataSorted}
-                  hideValue={!privacy}
-                />
-              }
-              portal={legendPortal}
-            />
-          )}
-
           <Pie
             data={chartData}
             dataKey="totalValue"
             nameKey="name"
-            innerRadius={"60%"}
-            outerRadius={"75%"}
+            innerRadius="60%"
+            outerRadius="78%"
+            strokeWidth={0}
           />
         </PieChart>
       </ChartContainer>
-      <div
-        className="flex aspect-auto h-64 w-[150px] items-center"
-        ref={(node) => {
-          if (legendPortal == null && node != null) {
-            setLegendPortal(node);
-          }
-        }}
-      ></div>
-    </>
+
+      <ul className="flex w-full shrink-0 flex-col gap-2 text-xs xl:w-36">
+        {legendItems.map((item) => (
+          <li
+            key={item.label}
+            className="flex items-center justify-between gap-2"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: item.color }}
+              />
+              <span className="truncate font-medium text-foreground">
+                {item.label}
+              </span>
+            </span>
+            <span className="shrink-0 text-muted-foreground tabular-nums">
+              {formatPercent(item.percentage, { visible: privacy, decimals: 1 })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
