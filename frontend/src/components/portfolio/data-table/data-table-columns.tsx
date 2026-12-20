@@ -33,6 +33,8 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   {
     accessorKey: "name",
     header: SortableHeaderHOF("Asset"),
+    sortFn: (rowA, rowB) =>
+      rowA.original.name.name.localeCompare(rowB.original.name.name),
     meta: {
       left: true,
     },
@@ -68,6 +70,8 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   {
     accessorKey: "holdings",
     header: SortableHeaderHOF("Holdings"),
+    sortFn: (rowA, rowB) =>
+      rowA.original.holdings.value - rowB.original.holdings.value,
     cell: ({ row }) => {
       const holdings = row.getValue("holdings") as AssetsInfo["holdings"];
       return (
@@ -93,6 +97,8 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   {
     accessorKey: "profitLoss",
     header: SortableHeaderHOF("Profit / Loss"),
+    sortFn: (rowA, rowB) =>
+      rowA.original.profitLoss.value - rowB.original.profitLoss.value,
     cell: ({ row }) => {
       const pl = row.getValue("profitLoss") as AssetsInfo["profitLoss"];
       return (
