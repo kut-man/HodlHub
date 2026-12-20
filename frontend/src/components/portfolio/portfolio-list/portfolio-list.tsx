@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import PortfolioDialog from "../portfolio-dialog/portfolio-dialog";
 import PortfolioItem from "./portfolio-item";
 import type { PortfolioListFields } from "../portfolio-dialog/portfolio-dialog-interfaces";
@@ -11,8 +12,10 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar.tsx";
+  SidebarSeparator,
+} from "@/components/ui/sidebar";
 import AccountActions from "./account-actions";
 
 export interface PortfolioListProps {
@@ -26,7 +29,23 @@ export default function PortfolioList({
 }: PortfolioListProps) {
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader />
+      <SidebarHeader className="h-12 justify-center border-b border-sidebar-border px-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild className="h-8 gap-2.5 px-1.5">
+              <Link to="/">
+                <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
+                  H
+                </div>
+                <span className="truncate text-sm font-semibold tracking-tight">
+                  HodlHub
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
@@ -39,17 +58,21 @@ export default function PortfolioList({
                   {...portfolio}
                 />
               ))}
-
-              <PortfolioDialog
-                className="h-fit p-0 text-base"
-                variant="ghost"
-                size="sm"
-              />
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        <div className="px-2 group-data-[collapsible=icon]:hidden">
+          <PortfolioDialog
+            className="w-full justify-start text-muted-foreground hover:text-foreground"
+            variant="ghost"
+            size="sm"
+          />
+        </div>
       </SidebarContent>
-      <SidebarFooter>
+
+      <SidebarSeparator className="mx-0" />
+      <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <AccountActions />

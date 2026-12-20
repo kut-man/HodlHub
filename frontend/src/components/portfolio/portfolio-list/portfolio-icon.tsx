@@ -1,5 +1,5 @@
 import type { AvatarValues } from "../portfolio-dialog/avatar-assets";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils";
 
 type PortfolioIconProps = AvatarValues & {
   size?: "small" | "medium" | "large";
@@ -7,9 +7,9 @@ type PortfolioIconProps = AvatarValues & {
 };
 
 const sizeClasses = {
-  small: "size-6 text-base",
-  medium: "size-8 text-xl",
-  large: "size-16 text-3xl pb-0.5",
+  small: "size-6 text-xs",
+  medium: "size-7 text-sm",
+  large: "size-14 text-2xl",
 };
 
 export default function PortfolioIcon({
@@ -21,8 +21,9 @@ export default function PortfolioIcon({
   return (
     <div
       style={{ backgroundColor: color }}
-      className={twMerge(
-        `${sizeClasses[size]} m-2 flex aspect-square items-center justify-center rounded-full`,
+      className={cn(
+        "flex aspect-square shrink-0 items-center justify-center rounded-full select-none",
+        sizeClasses[size],
         className
       )}
     >

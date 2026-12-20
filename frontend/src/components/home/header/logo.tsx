@@ -1,12 +1,14 @@
-export default function Logo({ ...rest }) {
+import type { SVGProps } from "react";
+import { cn } from "@/lib/utils";
+
+export default function Logo({ className, ...rest }: SVGProps<SVGSVGElement>) {
   //Press Start 2P font
   return (
     <svg
-      className="dark:fill-white"
+      className={cn("dark:fill-white", className)}
       xmlns="http://www.w3.org/2000/svg"
-      width="200"
+      width="160"
       viewBox="0 0 1337 210"
-      enable-background="new 0 0 1337 210"
       {...rest}
     >
       <path

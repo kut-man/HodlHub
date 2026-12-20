@@ -3,69 +3,61 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { EditProfile } from "./edit-profile";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EditProfile } from "./edit-profile";
+import { useEffect, useState } from "react";
 import { ChangeAvatar } from "./change-avatar";
 import { useAuthContext } from "@/lib/use-auth-context";
 import { ArrowLeft } from "lucide-react";
 
+interface ProfileDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export default function ProfileDialog({
-  onClose,
-  ...buttonProps
-}: { onClose?: () => void } & React.ComponentProps<typeof Button>) {
+  open,
+  onOpenChange,
+}: ProfileDialogProps) {
   const { data } = useAuthContext();
-
   const [isAvatarDialogPage, setIsAvatarDialogPage] = useState(false);
-
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
   const [profileUrl, setProfileUrl] = useState(data.avatar);
-
   const [profileName, setProfileName] = useState(data.name);
+
+  useEffect(() => {
+    if (open) {
+      setIsAvatarDialogPage(false);
+      setProfileUrl(data.avatar);
+      setProfileName(data.name);
+    }
+  }, [open, data.avatar, data.name]);
 
   const changeProfileAvatar = (url: string) => {
     setProfileUrl(url);
-    changeCurrentDialogPage();
-  };
-
-  const toggleDialog = (open: boolean) => {
-    if (open) setIsAvatarDialogPage(!open);
-    if (!open && onClose) onClose();
-    setIsDialogOpen(open);
-  };
-
-  const changeCurrentDialogPage = () => {
-    setIsAvatarDialogPage((prev) => !prev);
+    setIsAvatarDialogPage(false);
   };
 
   return (
-    <Dialog onOpenChange={toggleDialog} open={isDialogOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          className="w-full justify-start"
-          {...buttonProps}
-        >
-          Settings
-        </Button>
-      </DialogTrigger>
-      <DialogContent className={"duration-500 sm:max-w-[425px]"}>
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="flex gap-4">
+          <DialogTitle className="flex items-center gap-2">
             {isAvatarDialogPage ? (
               <>
-                <ArrowLeft
-                  className="cursor-pointer"
-                  onClick={changeCurrentDialogPage}
-                  size={18}
-                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="Back to profile"
+                  onClick={() => setIsAvatarDialogPage(false)}
+                >
+                  <ArrowLeft className="size-4" />
+                </Button>
                 Change Avatar
               </>
             ) : (
-              "Edit My Profile"
+              "Profile Settings"
             )}
           </DialogTitle>
         </DialogHeader>
@@ -77,9 +69,9 @@ export default function ProfileDialog({
         ) : (
           <EditProfile
             formData={{ profileUrl, profileName }}
-            onNameChange={(newName: string) => setProfileName(newName)}
-            onProfileEdit={() => toggleDialog(false)}
-            changeCurrentDialogPage={changeCurrentDialogPage}
+            onNameChange={setProfileName}
+            onProfileEdit={() => onOpenChange(false)}
+            changeCurrentDialogPage={() => setIsAvatarDialogPage(true)}
           />
         )}
       </DialogContent>

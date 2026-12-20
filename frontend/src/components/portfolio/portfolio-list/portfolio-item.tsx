@@ -6,8 +6,7 @@ import { GlobalContext } from "@/pages/portfolio";
 import {
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuBadge,
-} from "@/components/ui/sidebar.tsx";
+} from "@/components/ui/sidebar";
 
 export default function PortfolioItem({
   id,
@@ -20,21 +19,24 @@ export default function PortfolioItem({
   onClick: (portfolioValues: GlobalContext["portfolio"]) => void;
 }) {
   const { portfolio } = useContext(GlobalContext);
+  const isActive = id === portfolio?.id;
+
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        variant={id === portfolio?.id ? "outline" : "default"}
+        isActive={isActive}
+        tooltip={name}
         onClick={() => onClick({ id, color, avatar, name })}
-        className="h-12"
+        className="h-10 gap-2.5"
       >
-        <PortfolioIcon className="m-0" color={color} avatar={avatar} />
-        <span className="cursor-pointer text-left text-base">{name}</span>
-        <SidebarMenuBadge>
-          <BalanceLabel
-            className="cursor-pointer text-left font-normal text-gray-500"
-            balance={totalAmount}
-          />
-        </SidebarMenuBadge>
+        <PortfolioIcon size="small" color={color} avatar={avatar} />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          {name}
+        </span>
+        <BalanceLabel
+          className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden"
+          balance={totalAmount}
+        />
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

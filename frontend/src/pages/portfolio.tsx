@@ -14,8 +14,10 @@ import PortfolioHeader from "@/components/portfolio/portfolio-header/portfolio-h
 import EmptyTransaction from "@/components/portfolio/empty-transaction";
 import type { AvatarValues } from "@/components/portfolio/portfolio-dialog/avatar-assets";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export interface GlobalContext {
   privacy: boolean;
@@ -181,9 +183,16 @@ export default function Portfolio() {
             />
 
             <main className="min-w-0 flex-1">
-              <div className="flex items-center border-b border-border px-4 py-2.5">
-                <SidebarTrigger />
-              </div>
+              <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur">
+                <div className="flex min-w-0 items-center gap-2">
+                  <SidebarTrigger />
+                  <Separator orientation="vertical" className="h-4" />
+                  <span className="truncate text-sm font-medium text-muted-foreground">
+                    {portfolio?.name ?? "Portfolio"}
+                  </span>
+                </div>
+                <ThemeToggle />
+              </header>
               <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
                 {isPortfolioError ? (
                   <ErrorState
