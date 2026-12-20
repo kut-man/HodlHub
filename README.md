@@ -34,7 +34,7 @@ npm run dev
 
 ## Deployment
 
-- **Frontend (Vercel):** Set **Root Directory** to `frontend`.
+- **Frontend (Vercel):** Set **Root Directory** to `frontend` (optionally set `VITE_API_URL` to override the default production API URL).
 - **Backend (Render / Docker):** Set **Root Directory** to `backend` (builds `backend/Dockerfile`).
 
 ## SQL Schema
