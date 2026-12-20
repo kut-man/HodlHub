@@ -1,10 +1,10 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import type { LoginFields } from "../header-types";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { loginUser } from "./authentication-functions";
@@ -19,7 +19,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
   const [loginError, setLoginError] = useState("");
 
   const onLoginHandler = () => {
-    toast.success("Login successful!");
+    toast.success("Logged in");
     onLogin();
   };
 
@@ -29,63 +29,65 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
   });
 
   const onSubmit: SubmitHandler<LoginFields> = (data) => {
+    setLoginError("");
     mutate(data);
   };
 
   return (
-    <Card>
-      <CardContent className="space-y-2">
-        <div className="space-y-1">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            {...register("email", {
-              required: "Email is required!",
-              pattern: {
-                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Invalid email address!",
-              },
-            })}
-            id="email"
-            type="email"
-            autoFocus
-          />
-          {errors.email && (
-            <p className="font-normal text-red-600">*{errors.email.message}</p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            {...register("password", {
-              required: "Password is required!",
-              minLength: {
-                value: 6,
-                message: "Password should be at least 6 characters!",
-              },
-            })}
-            id="password"
-            type="password"
-          />
-          {errors.password && (
-            <p className="font-normal text-red-600">
-              *{errors.password.message}
-            </p>
-          )}
-        </div>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        {loginError && (
-          <p className="font-normal break-all text-red-600">*{loginError}</p>
-        )}
-        <Button
-          data-testid="login-button"
-          disabled={isPending}
-          className="w-full"
-          onClick={handleSubmit(onSubmit)}
-        >
-          {isPending ? <Loader2 className="animate-spin" /> : "Log In"}
-        </Button>
-      </CardFooter>
-    </Card>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {loginError ? (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <AlertDescription>{loginError}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <Field>
+        <FieldLabel htmlFor="login-email">Email</FieldLabel>
+        <Input
+          {...register("email", {
+            required: "Email is required",
+            pattern: {
+              value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+              message: "Enter a valid email address",
+            },
+          })}
+          id="login-email"
+          type="email"
+          placeholder="you@example.com"
+          aria-invalid={!!errors.email}
+          autoFocus
+        />
+        {errors.email ? <FieldError>{errors.email.message}</FieldError> : null}
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor="login-password">Password</FieldLabel>
+        <Input
+          {...register("password", {
+            required: "Password is required",
+            minLength: {
+              value: 6,
+              message: "Password must be at least 6 characters",
+            },
+          })}
+          id="login-password"
+          type="password"
+          aria-invalid={!!errors.password}
+        />
+        {errors.password ? (
+          <FieldError>{errors.password.message}</FieldError>
+        ) : null}
+      </Field>
+
+      <Button
+        data-testid="login-button"
+        type="submit"
+        disabled={isPending}
+        className="w-full"
+      >
+        {isPending ? <Loader2 className="size-4 animate-spin" /> : "Log In"}
+      </Button>
+    </form>
   );
 }

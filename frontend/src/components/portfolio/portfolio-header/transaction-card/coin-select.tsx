@@ -85,7 +85,7 @@ export function CoinSelect({
                   className="mr-2 h-6 w-6"
                 />
                 {selectedItem.name}
-                <span className="ml-2 text-slate-400">
+                <span className="ml-2 text-muted-foreground">
                   {selectedItem.ticker}
                 </span>
               </div>
@@ -151,7 +151,9 @@ export function CoinSelect({
                     className="mr-2 h-8 w-8"
                   ></AvatarWithSkeleton>
                   {coin.name}
-                  <span className="ml-2 text-slate-400">{coin.ticker}</span>
+                  <span className="ml-2 text-muted-foreground">
+                    {coin.ticker}
+                  </span>
                 </CommandItem>
               ))}
         </CommandGroup>

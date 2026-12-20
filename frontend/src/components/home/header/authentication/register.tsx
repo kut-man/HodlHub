@@ -1,10 +1,10 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import type { RegisterFields } from "../header-types";
 import { registerUser } from "./authentication-functions";
@@ -36,8 +36,9 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
   });
 
   const onSubmit: SubmitHandler<RegisterFields> = async (data) => {
+    setRegistrationError("");
     if (!executeRecaptcha) {
-      setRegistrationError("reCAPTCHA not loaded yet");
+      setRegistrationError("reCAPTCHA is still loading. Please try again.");
       return;
     }
     const recaptchaToken = await executeRecaptcha();
@@ -62,121 +63,125 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-2">
-        <div className="space-y-1">
-          <Label htmlFor="name">Name</Label>
-          <Input
-            {...register("name", {
-              required: "Name is required!",
-              minLength: {
-                value: 2,
-                message: "Name should be at least 6 characters!",
-              },
-            })}
-            id="name"
-            type="text"
-            autoFocus
-          />
-          {errors.name && (
-            <p className="font-normal text-red-600">*{errors.name.message}</p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            {...register("email", {
-              required: "Email is required!",
-              pattern: {
-                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Invalid email address!",
-              },
-            })}
-            id="email"
-            type="email"
-          />
-          {errors.email && (
-            <p className="font-normal text-red-600">*{errors.email.message}</p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            {...register("password", {
-              required: "Password is required!",
-              minLength: {
-                value: 8,
-                message: "Password should be at least 8 characters!",
-              },
-              pattern: {
-                value: /^(?=.*\d).*$/,
-                message: "Password must contain at least one number!",
-              },
-            })}
-            id="password"
-            type="password"
-          />
-          {errors.password && (
-            <p className="font-normal text-red-600">
-              *{errors.password.message}
-            </p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="repeatPassword">Repeat Password</Label>
-          <Input
-            {...register("repeatPassword", {
-              required: "Repeat Password is required!",
-              validate: (val: string) => {
-                if (watch("password") != val) {
-                  return "Your passwords do no match!";
-                }
-              },
-            })}
-            id="repeatPassword"
-            type="password"
-          />
-          {errors.repeatPassword && (
-            <p className="font-normal text-red-600">
-              *{errors.repeatPassword.message}
-            </p>
-          )}
-        </div>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        {registrationError ? (
-          <p className="font-normal text-red-600">*{registrationError}</p>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {registrationError ? (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <AlertDescription>{registrationError}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <Field>
+        <FieldLabel htmlFor="register-name">Name</FieldLabel>
+        <Input
+          {...register("name", {
+            required: "Name is required",
+            minLength: {
+              value: 2,
+              message: "Name must be at least 2 characters",
+            },
+          })}
+          id="register-name"
+          type="text"
+          placeholder="Your name"
+          aria-invalid={!!errors.name}
+          autoFocus
+        />
+        {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor="register-email">Email</FieldLabel>
+        <Input
+          {...register("email", {
+            required: "Email is required",
+            pattern: {
+              value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+              message: "Enter a valid email address",
+            },
+          })}
+          id="register-email"
+          type="email"
+          placeholder="you@example.com"
+          aria-invalid={!!errors.email}
+        />
+        {errors.email ? <FieldError>{errors.email.message}</FieldError> : null}
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor="register-password">Password</FieldLabel>
+        <Input
+          {...register("password", {
+            required: "Password is required",
+            minLength: {
+              value: 8,
+              message: "Password must be at least 8 characters",
+            },
+            pattern: {
+              value: /^(?=.*\d).*$/,
+              message: "Password must include at least one number",
+            },
+          })}
+          id="register-password"
+          type="password"
+          aria-invalid={!!errors.password}
+        />
+        {errors.password ? (
+          <FieldError>{errors.password.message}</FieldError>
+        ) : null}
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor="register-repeat-password">
+          Confirm Password
+        </FieldLabel>
+        <Input
+          {...register("repeatPassword", {
+            required: "Please confirm your password",
+            validate: (val: string) => {
+              if (watch("password") !== val) {
+                return "Passwords do not match";
+              }
+            },
+          })}
+          id="register-repeat-password"
+          type="password"
+          aria-invalid={!!errors.repeatPassword}
+        />
+        {errors.repeatPassword ? (
+          <FieldError>{errors.repeatPassword.message}</FieldError>
+        ) : null}
+      </Field>
+
+      <Button type="submit" disabled={isPending} className="w-full">
+        {isPending ? (
+          <Loader2 className="size-4 animate-spin" />
         ) : (
-          <p className="text-center text-xs leading-relaxed text-slate-500">
-            {"This site is protected by reCAPTCHA and the Google "}
-            <a
-              href="https://policies.google.com/privacy"
-              className="text-blue-600 hover:underline"
-            >
-              Privacy Policy
-            </a>
-            {" and "}
-            <a
-              href="https://policies.google.com/terms"
-              className="text-blue-600 hover:underline"
-            >
-              Terms of Service
-            </a>
-            {" apply."}
-          </p>
+          "Create Account"
         )}
-        <Button
-          disabled={isPending}
-          className="w-full"
-          onClick={handleSubmit(onSubmit)}
+      </Button>
+
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        Protected by reCAPTCHA. Google{" "}
+        <a
+          href="https://policies.google.com/privacy"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
         >
-          {isPending ? (
-            <Loader2 className="animate-spin" />
-          ) : (
-            "Create an account"
-          )}
-        </Button>
-      </CardFooter>
-    </Card>
+          Privacy Policy
+        </a>{" "}
+        and{" "}
+        <a
+          href="https://policies.google.com/terms"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          Terms of Service
+        </a>{" "}
+        apply.
+      </p>
+    </form>
   );
 }

@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { Transaction } from "./transaction-card";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
@@ -13,16 +13,13 @@ export default function TransactionCardInputs({
   errors,
 }: TransactionCardInputsProps) {
   return (
-    <div className="flex gap-2">
-      <div className="w-1/2">
-        <Label htmlFor="amount" className="text-right">
-          Quantity
-        </Label>
-
+    <div className="grid grid-cols-2 gap-3">
+      <Field>
+        <FieldLabel htmlFor="amount">Quantity</FieldLabel>
         <Input
           {...register("amount", {
-            required: "Quantity is required!",
-            validate: (value) => value > 0 || "Quantity must be greater than 0",
+            required: "Quantity is required",
+            validate: (value) => value > 0 || "Must be greater than 0",
             pattern: {
               value: /^(?!0\d)\d{0,9}(\.\d{0,9})?$/,
               message: "Max 9 digits before & after decimal",
@@ -30,24 +27,20 @@ export default function TransactionCardInputs({
           })}
           id="amount"
           type="number"
+          step="any"
           placeholder="0.00"
-          className="col-span-3"
+          className="tabular-nums"
+          aria-invalid={!!errors.amount}
         />
-        {errors.amount && (
-          <p className="font-normal text-red-600">
-            *{errors.amount.message}
-          </p>
-        )}
-      </div>
-      <div className="w-1/2">
-        <Label htmlFor="name" className="text-right">
-          Price Per Coin
-        </Label>
+        {errors.amount ? <FieldError>{errors.amount.message}</FieldError> : null}
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor="pricePerCoin">Price Per Coin (USD)</FieldLabel>
         <Input
           {...register("pricePerCoin", {
-            required: "Price Per Coin is required!",
-            validate: (value) =>
-              value > 0 || "Price Per Coin must be greater than 0",
+            required: "Price is required",
+            validate: (value) => value > 0 || "Must be greater than 0",
             pattern: {
               value: /^(?!0\d)\d{0,9}(\.\d{0,9})?$/,
               message: "Max 9 digits before & after decimal",
@@ -55,15 +48,15 @@ export default function TransactionCardInputs({
           })}
           id="pricePerCoin"
           type="number"
+          step="any"
           placeholder="0.00"
-          className="col-span-3"
+          className="tabular-nums"
+          aria-invalid={!!errors.pricePerCoin}
         />
-        {errors.pricePerCoin && (
-          <p className="font-normal text-red-600">
-            *{errors.pricePerCoin.message}
-          </p>
-        )}
-      </div>
+        {errors.pricePerCoin ? (
+          <FieldError>{errors.pricePerCoin.message}</FieldError>
+        ) : null}
+      </Field>
     </div>
   );
 }

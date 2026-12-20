@@ -3,11 +3,15 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../../ui/dialog";
+} from "@/components/ui/dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useContext, useEffect, useState } from "react";
-import { Loader2, Trash2, TriangleAlert } from "lucide-react";
+import { AlertCircle, Loader2, Trash2 } from "lucide-react";
 import { PORTFOLIO_URL } from "@/lib/api";
 import { GlobalContext } from "@/pages/portfolio";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,9 +28,7 @@ const removeAsset = async (portfolioId: number, assetTicker: string) => {
   );
   if (!response.ok) {
     const { message }: ErrorResponse = await response.json();
-    const errorMessage = message ? message : "Something went wrong!";
-    console.error("Failed to remove asset!");
-    throw Error(errorMessage);
+    throw Error(message || "Failed to remove asset");
   }
 };
 
@@ -47,7 +49,7 @@ export default function RemoveAssetDialog({
     mutationFn: () => removeAsset(portfolio?.id as number, assetTicker),
     onSuccess: () => {
       handleOpenChange(false);
-      toast.warning("Asset has been removed");
+      toast.success(`${assetTicker} removed from portfolio`);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["portfolio"] });
@@ -57,62 +59,68 @@ export default function RemoveAssetDialog({
 
   useEffect(() => {
     return reset;
-  }, [isDialogOpen]);
+  }, [isDialogOpen, reset]);
 
   const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      setIsDialogOpen(false);
-      if (onClose) {
-        onClose();
-      }
-    } else {
-      setIsDialogOpen(true);
+    setIsDialogOpen(open);
+    if (!open && onClose) {
+      onClose();
     }
   };
 
   return (
-    <Dialog onOpenChange={(open) => handleOpenChange(open)} open={isDialogOpen}>
+    <Dialog onOpenChange={handleOpenChange} open={isDialogOpen}>
       <DialogTrigger asChild>
         <Button
           size="sm"
           aria-label={`Remove Asset ${assetTicker}`}
           {...buttonProps}
         >
-          <Trash2 size={18} className="mr-4" />
+          <Trash2 className="size-4" />
           Remove
         </Button>
       </DialogTrigger>
-      <DialogContent className="flex flex-col items-center gap-4 p-8 pt-12">
-        <DialogTitle className="sr-only">Remove Asset</DialogTitle>
-        <TriangleAlert className="text-destructive" size={40} />
+      <DialogContent className="sm:max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>Remove {assetTicker}?</DialogTitle>
+          <DialogDescription>
+            All transactions associated with {assetTicker} in this portfolio
+            will be permanently deleted.
+          </DialogDescription>
+        </DialogHeader>
 
-        <p className="text-xl">{`Remove ${assetTicker}?`}</p>
-        <p className="mb-4 text-center text-sm text-muted-foreground">
-          All transactions associated with this coin will be removed.
-        </p>
-        <Button
-          disabled={isPending}
-          variant="destructive"
-          className="w-full"
-          aria-label={`Remove Asset ${assetTicker}`}
-          onClick={() => mutate()}
-        >
-          {isPending ? <Loader2 className="animate-spin" /> : "Remove"}
-        </Button>
-        <DialogClose asChild>
+        {isError ? (
+          <Alert variant="destructive">
+            <AlertCircle className="size-4" />
+            <AlertDescription>{error.message}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button
+              type="button"
+              variant="outline"
+              aria-label={`Cancel Asset ${assetTicker} removal`}
+              onClick={() => handleOpenChange(false)}
+            >
+              Cancel
+            </Button>
+          </DialogClose>
           <Button
-            variant="secondary"
-            className="w-full"
-            aria-label={`Cancel Asset ${assetTicker} removal`}
-            onClick={() => handleOpenChange(false)}
+            type="button"
+            disabled={isPending}
+            variant="destructive"
+            aria-label={`Remove Asset ${assetTicker}`}
+            onClick={() => mutate()}
           >
-            Cancel
+            {isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              "Remove Asset"
+            )}
           </Button>
-        </DialogClose>
-
-        {isError && (
-          <p className="text-xs text-destructive">{error.message}</p>
-        )}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

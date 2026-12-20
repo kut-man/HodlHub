@@ -1,6 +1,7 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -39,11 +40,17 @@ export default function PortfolioDialog({
 
   const changeProfileAvatar = (avatarProperties: AvatarValues) => {
     setPortfolioIcon(avatarProperties);
-    changeCurrentDialogPage();
+    setIsAvatarDialogPage(false);
   };
 
   const toggleDialog = (open: boolean) => {
-    if (open) setIsAvatarDialogPage(!open);
+    if (open) {
+      setIsAvatarDialogPage(false);
+      if (editPortfolio && portfolio) {
+        setPortfolioName(portfolio.name);
+        setPortfolioIcon({ color: portfolio.color, avatar: portfolio.avatar });
+      }
+    }
     if (!open && onClose) onClose();
     setIsDialogOpen(open);
   };
@@ -61,27 +68,31 @@ export default function PortfolioDialog({
         >
           {editPortfolio ? (
             <>
-              <Pencil size={18} className="mr-4" />
+              <Pencil className="size-4" />
               Edit Portfolio
             </>
           ) : (
             <>
-              <Plus size={18} className="mr-2" />
+              <Plus className="size-4" />
               Create Portfolio
             </>
           )}
         </Button>
       </DialogTrigger>
-      <DialogContent className={"duration-500 sm:max-w-[425px]"}>
+      <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle className="flex gap-4">
+          <DialogTitle className="flex items-center gap-2">
             {isAvatarDialogPage ? (
               <>
-                <ArrowLeft
-                  className="cursor-pointer"
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="Back"
                   onClick={changeCurrentDialogPage}
-                  size={18}
-                />
+                >
+                  <ArrowLeft className="size-4" />
+                </Button>
                 Change Avatar
               </>
             ) : editPortfolio ? (
@@ -90,6 +101,13 @@ export default function PortfolioDialog({
               "Create Portfolio"
             )}
           </DialogTitle>
+          <DialogDescription>
+            {isAvatarDialogPage
+              ? "Pick an accent color and icon for this portfolio."
+              : editPortfolio
+                ? "Update your portfolio name or icon."
+                : "Organize a separate set of crypto holdings and transactions."}
+          </DialogDescription>
         </DialogHeader>
         {isAvatarDialogPage ? (
           <ChangeAvatar

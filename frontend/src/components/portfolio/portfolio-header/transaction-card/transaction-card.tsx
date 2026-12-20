@@ -1,17 +1,11 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { type Coin, CoinSelect } from "./coin-select";
 import { DateTimePicker } from "./time-picker/date-time-picker";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useContext, useState } from "react";
 import TransactionCardInputs from "./transaction-card-inputs";
 import TransactionTypes from "../transaction-types-enum";
@@ -48,9 +42,7 @@ const addTransaction = async (data: Transaction) => {
   });
   if (!response.ok) {
     const { message }: ErrorResponse = await response.json();
-    const errorMessage = message ? message : "Something went wrong!";
-    console.error("Failed to add transaction!");
-    throw Error(errorMessage);
+    throw Error(message || "Failed to add transaction");
   }
 };
 
@@ -75,7 +67,7 @@ export default function TransactionCard({
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: (data: Transaction) => addTransaction(data),
     onSuccess: () => {
-      toast.success("Transaction was added");
+      toast.success("Transaction added");
       onSuccess();
     },
     onSettled: () => {
@@ -87,20 +79,16 @@ export default function TransactionCard({
   const calculateTotalValue = () => {
     const amount = watch("amount");
     const pricePerCoin = watch("pricePerCoin");
-
-    if (amount && pricePerCoin) {
-      return amount * pricePerCoin;
-    }
-    return 0;
+    return amount && pricePerCoin ? amount * pricePerCoin : 0;
   };
 
   const handleAddTransaction = handleSubmit((data) => {
     const totalValue = calculateTotalValue();
 
     if (totalValue > MAX_TRANSACTION_VALUE) {
-      toast.error("Amount beyond the limit", {
+      toast.error("Amount exceeds maximum limit", {
         description:
-          "Oh uh! This number looks way too large. Are you sure you've entered it correctly?",
+          "Double-check the quantity and price per coin before saving.",
       });
       return;
     }
@@ -109,7 +97,7 @@ export default function TransactionCard({
       mutate({
         ...data,
         portfolioId: portfolio.id,
-        coin: selectedCoin?.ticker,
+        coin: selectedCoin.ticker,
         transactionType: type,
         date: selectedTime.toString(),
       });
@@ -117,51 +105,55 @@ export default function TransactionCard({
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Add Transaction</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
+    <form onSubmit={handleAddTransaction} className="space-y-4">
+      {isError ? (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <AlertDescription>{error.message}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <Field>
+        <FieldLabel>Asset</FieldLabel>
         <CoinSelect
           defaultSelectedCoinTicker={defaultSelectedCoinTicker}
           onSelectedChange={(coin) => {
-            (setSelectedCoin(coin),
-              setValue("pricePerCoin", coin.currentPrice));
+            setSelectedCoin(coin);
+            setValue("pricePerCoin", coin.currentPrice);
           }}
         />
-        <TransactionCardInputs register={register} errors={errors} />
-        <DateTimePicker
-          date={selectedTime}
-          setDate={(date) => {
-            if (date) setSelectedTime(date);
-          }}
-        />
-        <Card>
-          <CardHeader className="py-4">
-            <CardDescription>
-              Total {type === "buy" ? "Spent" : "Received"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CardTitle className="font-bold">
-              ${calculateTotalValue().toFixed(2)}
-            </CardTitle>
-          </CardContent>
-        </Card>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        {isError && (
-          <p className="font-normal text-red-600">*{error.message}</p>
+      </Field>
+
+      <TransactionCardInputs register={register} errors={errors} />
+
+      <DateTimePicker
+        date={selectedTime}
+        setDate={(date) => {
+          if (date) setSelectedTime(date);
+        }}
+      />
+
+      <div className="flex items-center justify-between rounded-lg border border-border bg-muted/50 px-4 py-3">
+        <span className="text-xs font-medium text-muted-foreground">
+          Total {type === "buy" ? "Spent" : "Received"}
+        </span>
+        <span className="text-base font-semibold tabular-nums">
+          {calculateTotalValue().toLocaleString(undefined, {
+            style: "currency",
+            currency: "USD",
+          })}
+        </span>
+      </div>
+
+      <Button type="submit" className="w-full" disabled={isPending}>
+        {isPending ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : type === "buy" ? (
+          "Add Buy Transaction"
+        ) : (
+          "Add Sell Transaction"
         )}
-        <Button
-          onClick={handleAddTransaction}
-          className="w-full"
-          size="lg"
-          disabled={isPending}
-        >
-          {isPending ? <Loader2 className="animate-spin" /> : "Add Transaction"}
-        </Button>
-      </CardFooter>
-    </Card>
+      </Button>
+    </form>
   );
 }

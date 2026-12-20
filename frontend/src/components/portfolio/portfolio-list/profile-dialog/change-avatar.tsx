@@ -3,7 +3,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { useState } from "react";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { avatarUrls } from "./avatar-assets";
-import { CloudUpload } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export function ChangeAvatar({
   changeProfileAvatar,
@@ -13,55 +13,51 @@ export function ChangeAvatar({
   avatarUrl: string;
 }) {
   const [avatar, setAvatar] = useState(avatarUrl);
-  return (
-    <>
-      <p className="text-gray-500">
-        Let's face it, we're all good lookin' people 😎 so upload your best
-        profile photo. You can also redeem avatars from our Rewards page.
-      </p>
-      <p>Custom Avatar</p>
-      <div className="flex w-full flex-col gap-8">
-        <div className="flex w-full items-center justify-start gap-4">
-          <AvatarWithSkeleton
-            className="h-16 w-16"
-            alt="Profile Avatar"
-            src={avatar}
-          />
-          <Button>
-            <CloudUpload size={18} className="mr-2" />
-            Upload
-          </Button>
-        </div>
 
-        <div className="flex flex-wrap justify-between gap-y-6">
-          {avatarUrls.map((url) => (
-            <button
-              key={url}
-              type="button"
-              onClick={() => setAvatar(url)}
-              className="rounded-full"
-            >
-              <AvatarWithSkeleton
-                className={`h-14 w-14 border-2 ${
-                  avatar === url ? "border-primary" : "border-transparent"
-                }`}
-                alt="Your Avatar"
-                src={url}
-              />
-            </button>
-          ))}
-        </div>
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-muted-foreground">
+        Select an avatar for your HodlHub profile.
+      </p>
+
+      <div className="flex justify-center">
+        <AvatarWithSkeleton
+          className="size-16"
+          alt="Selected Profile Avatar"
+          src={avatar}
+        />
       </div>
+
+      <div className="grid grid-cols-5 justify-items-center gap-3">
+        {avatarUrls.map((url) => (
+          <button
+            key={url}
+            type="button"
+            onClick={() => setAvatar(url)}
+            className={cn(
+              "rounded-full p-0.5 transition-transform hover:scale-105",
+              avatar === url &&
+                "ring-2 ring-primary ring-offset-2 ring-offset-background"
+            )}
+          >
+            <AvatarWithSkeleton
+              className="size-12"
+              alt="Avatar option"
+              src={url}
+            />
+          </button>
+        ))}
+      </div>
+
       <DialogFooter>
         <Button
+          type="button"
           onClick={() => changeProfileAvatar(avatar)}
           className="w-full"
-          size="lg"
-          type="submit"
         >
-          Save
+          Apply Avatar
         </Button>
       </DialogFooter>
-    </>
+    </div>
   );
 }

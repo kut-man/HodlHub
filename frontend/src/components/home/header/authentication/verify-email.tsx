@@ -1,11 +1,3 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -14,11 +6,12 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import type { LoginFields, VerifyEmailFields } from "../header-types";
 import { verifyEmail } from "./authentication-functions";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 export default function VerifyEmail({
   email,
@@ -30,34 +23,33 @@ export default function VerifyEmail({
   const [verificationError, setVerificationError] = useState("");
 
   const onVerifyEmail = () => {
-    toast.success("Registration successful!", {
-      description:
-        "Your email has been verified, and you have been logged in automatically.",
+    toast.success("Email verified", {
+      description: "Your account is active and you have been signed in.",
     });
     onVerify();
   };
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (data: VerifyEmailFields) => {
-      return verifyEmail(data, onVerifyEmail, setVerificationError);
-    },
+    mutationFn: (data: VerifyEmailFields) =>
+      verifyEmail(data, onVerifyEmail, setVerificationError),
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Verify Your Email</CardTitle>
-        <CardDescription>
-          {`We already send a code to `}
-          <b>{email}</b>
-          {` , please check your inbox and insert the code in form below to verify your email.`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex items-center justify-center space-y-2">
+    <div className="space-y-5 py-2 text-center">
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold">Verify your email</h3>
+        <p className="text-xs text-muted-foreground">
+          Enter the 6-digit code sent to{" "}
+          <span className="font-medium text-foreground">{email}</span>.
+        </p>
+      </div>
+
+      <div className="flex justify-center">
         <InputOTP
           pattern={REGEXP_ONLY_DIGITS}
           disabled={isPending}
           onComplete={(code) => {
+            setVerificationError("");
             mutate({ email, code, password });
           }}
           maxLength={6}
@@ -74,13 +66,20 @@ export default function VerifyEmail({
             <InputOTPSlot index={5} />
           </InputOTPGroup>
         </InputOTP>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        {verificationError && (
-          <p className="font-normal text-red-600">*{verificationError}</p>
-        )}
-        {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-      </CardFooter>
-    </Card>
+      </div>
+
+      {verificationError ? (
+        <Alert variant="destructive" className="text-left">
+          <AlertCircle className="size-4" />
+          <AlertDescription>{verificationError}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      {isPending ? (
+        <div className="flex justify-center">
+          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+        </div>
+      ) : null}
+    </div>
   );
 }

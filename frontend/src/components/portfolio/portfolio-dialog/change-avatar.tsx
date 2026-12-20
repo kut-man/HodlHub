@@ -9,6 +9,7 @@ import {
   type State,
 } from "./portfolio-dialog-interfaces";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
+import { cn } from "@/lib/utils";
 
 const reducer = (state: State, action: Action): State => {
   switch (action.type) {
@@ -37,14 +38,22 @@ export function ChangeAvatar({
   };
 
   const [state, dispatch] = useReducer(reducer, initialState);
+
   return (
-    <>
-      <div className="flex w-full flex-col items-center justify-between gap-2">
-        <PortfolioIcon color={state.hoveredColor} avatar={state.hoveredLogo} />
-        <div className="flex w-full max-w-72 items-center justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-col items-center gap-4">
+        <PortfolioIcon
+          size="large"
+          color={state.hoveredColor}
+          avatar={state.hoveredLogo}
+        />
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
           {avatarBackground.map((color) => (
-            <div
+            <button
               key={color}
+              type="button"
+              aria-label={`Select color ${color}`}
               onClick={() =>
                 dispatch({ type: ACTIONS.SELECTED_COLOR, payload: color })
               }
@@ -57,42 +66,51 @@ export function ChangeAvatar({
                   payload: state.selectedColor,
                 })
               }
-              data-selected={state.selectedColor === color}
-              className={`h-5 w-5 rounded-full border-white hover:border-2 hover:outline-blue-500 hover:outline-solid data-[selected=true]:border-2 data-[selected=true]:outline-blue-500 data-[selected=true]:outline-solid`}
+              className={cn(
+                "size-6 rounded-full transition-transform hover:scale-110",
+                state.selectedColor === color &&
+                  "ring-2 ring-primary ring-offset-2 ring-offset-background"
+              )}
               style={{ backgroundColor: color }}
-            ></div>
+            />
           ))}
         </div>
-        <div className="mt-6 w-full">
-          <p className="text-muted-foreground">
-            How are you feeling about this portfolio?
-          </p>
-          <div className="flex flex-wrap justify-between gap-y-6">
-            {emojis.map((emoji) => (
-              <span
-                onClick={() =>
-                  dispatch({ type: ACTIONS.SELECTED_LOGO, payload: emoji })
-                }
-                onMouseEnter={() =>
-                  dispatch({ type: ACTIONS.HOVERED_LOGO, payload: emoji })
-                }
-                onMouseLeave={() =>
-                  dispatch({
-                    type: ACTIONS.HOVERED_LOGO,
-                    payload: state.selectedLogo,
-                  })
-                }
-                key={emoji}
-                className="cursor-pointer text-4xl hover:scale-110"
-              >
-                {emoji}
-              </span>
-            ))}
-          </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-medium text-muted-foreground">Icon</p>
+        <div className="grid grid-cols-6 gap-2">
+          {emojis.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() =>
+                dispatch({ type: ACTIONS.SELECTED_LOGO, payload: emoji })
+              }
+              onMouseEnter={() =>
+                dispatch({ type: ACTIONS.HOVERED_LOGO, payload: emoji })
+              }
+              onMouseLeave={() =>
+                dispatch({
+                  type: ACTIONS.HOVERED_LOGO,
+                  payload: state.selectedLogo,
+                })
+              }
+              className={cn(
+                "flex size-10 items-center justify-center rounded-lg text-2xl transition-colors hover:bg-muted",
+                state.selectedLogo === emoji &&
+                  "bg-muted ring-2 ring-primary/60"
+              )}
+            >
+              {emoji}
+            </button>
+          ))}
         </div>
       </div>
+
       <DialogFooter>
         <Button
+          type="button"
           onClick={() =>
             changeProfileAvatar({
               color: state.selectedColor,
@@ -100,12 +118,10 @@ export function ChangeAvatar({
             })
           }
           className="w-full"
-          size="lg"
-          type="submit"
         >
-          Save
+          Apply Icon
         </Button>
       </DialogFooter>
-    </>
+    </div>
   );
 }

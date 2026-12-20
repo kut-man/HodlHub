@@ -41,7 +41,6 @@ export function DateTimePicker({
     if (!timeString) return;
 
     const [hours, minutes] = timeString.split(":").map(Number);
-
     const baseDate = date || new Date();
 
     const updatedDate = set(baseDate, {
@@ -59,45 +58,49 @@ export function DateTimePicker({
     : format(new Date(), "HH:mm");
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant={"outline"}
-          className={cn(
-            "w-[280px] justify-start text-left font-normal",
-            !date && "text-muted-foreground"
-          )}
-        >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {date ? format(date, "PPP HH:mm") : <span>Pick a date</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent sideOffset={-250} side="right" className="w-auto">
-        <Calendar
-          mode="single"
-          selected={date}
-          onSelect={(d) => handleSelect(d)}
-          disabled={{ after: new Date() }}
-          className="p-0"
-        />
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="time-from">Time</FieldLabel>
-            <InputGroup>
-              <InputGroupInput
-                onChange={handleTimeChange}
-                value={timeInputValue}
-                id="time-from"
-                type="time"
-                className="appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-              />
-              <InputGroupAddon>
-                <Clock2Icon className="text-muted-foreground" />
-              </InputGroupAddon>
-            </InputGroup>
-          </Field>
-        </FieldGroup>
-      </PopoverContent>
-    </Popover>
+    <Field>
+      <FieldLabel>Date &amp; Time</FieldLabel>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            className={cn(
+              "w-full justify-start text-left font-normal tabular-nums",
+              !date && "text-muted-foreground"
+            )}
+          >
+            <CalendarIcon className="size-4 text-muted-foreground" />
+            {date ? format(date, "PPP · HH:mm") : <span>Pick a date</span>}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto space-y-3 p-3">
+          <Calendar
+            mode="single"
+            selected={date}
+            onSelect={(d) => handleSelect(d)}
+            disabled={{ after: new Date() }}
+            className="p-0"
+          />
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="time-from">Time</FieldLabel>
+              <InputGroup>
+                <InputGroupInput
+                  onChange={handleTimeChange}
+                  value={timeInputValue}
+                  id="time-from"
+                  type="time"
+                  className="appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                />
+                <InputGroupAddon>
+                  <Clock2Icon className="text-muted-foreground" />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          </FieldGroup>
+        </PopoverContent>
+      </Popover>
+    </Field>
   );
 }
