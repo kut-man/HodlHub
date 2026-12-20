@@ -1,0 +1,78 @@
+import { useContext, useState } from "react";
+import { Ellipsis, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { apiFetch, PORTFOLIO_URL } from "@/lib/api";
+import { GlobalContext } from "@/lib/portfolio-context";
+import AddTransactionDialog from "../portfolio-header/add-transaction-dialog";
+import { ConfirmDestructiveDialog } from "@/components/shared/confirm-destructive-dialog";
+import type { Coin } from "./data-table-interfaces";
+
+export function AssetActionsCell({ coin }: { coin: Coin }) {
+  const { portfolio } = useContext(GlobalContext);
+  const [txOpen, setTxOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
+
+  return (
+    <div className="flex justify-end">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            data-testid="asset-actions-menu-trigger"
+            size="icon-sm"
+            variant="ghost"
+            aria-label={`Actions for ${coin.name}`}
+          >
+            <Ellipsis className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuItem onSelect={() => setTxOpen(true)}>
+            <Plus className="size-4" />
+            Add Transaction
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={() => setRemoveOpen(true)}
+          >
+            <Trash2 className="size-4" />
+            Remove Asset
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AddTransactionDialog
+        open={txOpen}
+        onOpenChange={setTxOpen}
+        defaultSelectedCoinTicker={coin.ticker}
+      />
+
+      <ConfirmDestructiveDialog
+        open={removeOpen}
+        onOpenChange={setRemoveOpen}
+        title={`Remove ${coin.ticker}?`}
+        description={`All transactions associated with ${coin.ticker} in this portfolio will be permanently deleted.`}
+        confirmLabel="Remove Asset"
+        successMessage={`${coin.ticker} removed from portfolio`}
+        invalidateKeys={[["portfolio"], ["historyChart"]]}
+        onConfirm={() => {
+          if (!portfolio?.id) {
+            return Promise.reject(new Error("No active portfolio selected"));
+          }
+          return apiFetch(`${PORTFOLIO_URL}/${portfolio.id}/${coin.ticker}`, {
+            method: "DELETE",
+            fallbackError: "Failed to remove asset",
+          });
+        }}
+      />
+    </div>
+  );
+}

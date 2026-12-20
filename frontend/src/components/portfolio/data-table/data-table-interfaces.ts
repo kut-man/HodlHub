@@ -1,15 +1,11 @@
 import {
-  columnVisibilityFeature,
   createSortedRowModel,
-  rowSelectionFeature,
   rowSortingFeature,
   sortFns,
   tableFeatures,
 } from "@tanstack/react-table";
 
 export const dataTableFeatures = tableFeatures({
-  columnVisibilityFeature,
-  rowSelectionFeature,
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   sortFns,

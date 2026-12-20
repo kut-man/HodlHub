@@ -1,18 +1,20 @@
 import { type Coin, CoinSelect } from "./coin-select";
 import { DateTimePicker } from "./time-picker/date-time-picker";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useContext, useState } from "react";
 import TransactionCardInputs from "./transaction-card-inputs";
 import TransactionTypes from "../transaction-types-enum";
-import { GlobalContext } from "@/pages/portfolio";
-import { TRANSACTION_URL } from "@/lib/api";
+import { GlobalContext } from "@/lib/portfolio-context";
+import { apiFetch, TRANSACTION_URL } from "@/lib/api";
 import { toast } from "sonner";
-import type { ErrorResponse } from "@/components/home/header/header-types.ts";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { formatUsd } from "@/lib/format";
 
 type TransactionCardProps = {
   type: TransactionTypes;
@@ -29,22 +31,7 @@ export type Transaction = {
   date: string;
 };
 
-const MAX_TRANSACTION_VALUE = 1000000000;
-
-const addTransaction = async (data: Transaction) => {
-  const response = await fetch(TRANSACTION_URL, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    const { message }: ErrorResponse = await response.json();
-    throw Error(message || "Failed to add transaction");
-  }
-};
+const MAX_TRANSACTION_VALUE = 1_000_000_000;
 
 export default function TransactionCard({
   type,
@@ -52,7 +39,7 @@ export default function TransactionCard({
   defaultSelectedCoinTicker,
 }: TransactionCardProps) {
   const {
-    watch,
+    control,
     setValue,
     register,
     handleSubmit,
@@ -60,12 +47,18 @@ export default function TransactionCard({
   } = useForm<Transaction>();
   const [selectedCoin, setSelectedCoin] = useState<Coin>();
   const [selectedTime, setSelectedTime] = useState(new Date());
+  const [validationError, setValidationError] = useState<string | null>(null);
   const { portfolio } = useContext(GlobalContext);
 
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error, isError } = useMutation({
-    mutationFn: (data: Transaction) => addTransaction(data),
+    mutationFn: (data: Transaction) =>
+      apiFetch(TRANSACTION_URL, {
+        method: "POST",
+        body: JSON.stringify(data),
+        fallbackError: "Failed to add transaction",
+      }),
     onSuccess: () => {
       toast.success("Transaction added");
       onSuccess();
@@ -76,24 +69,28 @@ export default function TransactionCard({
     },
   });
 
-  const calculateTotalValue = () => {
-    const amount = watch("amount");
-    const pricePerCoin = watch("pricePerCoin");
-    return amount && pricePerCoin ? amount * pricePerCoin : 0;
-  };
+  const [amount, pricePerCoin] = useWatch({
+    control,
+    name: ["amount", "pricePerCoin"],
+  });
+  const totalValue = amount && pricePerCoin ? amount * pricePerCoin : 0;
 
   const handleAddTransaction = handleSubmit((data) => {
-    const totalValue = calculateTotalValue();
+    setValidationError(null);
 
     if (totalValue > MAX_TRANSACTION_VALUE) {
-      toast.error("Amount exceeds maximum limit", {
-        description:
-          "Double-check the quantity and price per coin before saving.",
-      });
+      setValidationError(
+        "Transaction total exceeds the maximum supported limit. Double-check the quantity and price per coin."
+      );
       return;
     }
 
-    if (selectedCoin?.ticker && portfolio) {
+    if (!selectedCoin?.ticker) {
+      setValidationError("Please select an asset before submitting.");
+      return;
+    }
+
+    if (portfolio) {
       mutate({
         ...data,
         portfolioId: portfolio.id,
@@ -105,13 +102,10 @@ export default function TransactionCard({
   });
 
   return (
-    <form onSubmit={handleAddTransaction} className="space-y-4">
-      {isError ? (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{error.message}</AlertDescription>
-        </Alert>
-      ) : null}
+    <form onSubmit={handleAddTransaction} noValidate className="space-y-4">
+      <FormErrorAlert
+        message={validationError || (isError ? error.message : null)}
+      />
 
       <Field>
         <FieldLabel>Asset</FieldLabel>
@@ -133,27 +127,28 @@ export default function TransactionCard({
         }}
       />
 
-      <div className="flex items-center justify-between rounded-lg border border-border bg-muted/50 px-4 py-3">
-        <span className="text-xs font-medium text-muted-foreground">
-          Total {type === "buy" ? "Spent" : "Received"}
-        </span>
-        <span className="text-base font-semibold tabular-nums">
-          {calculateTotalValue().toLocaleString(undefined, {
-            style: "currency",
-            currency: "USD",
-          })}
-        </span>
-      </div>
+      <Card size="sm" className="bg-muted/50 py-3 shadow-none">
+        <CardContent className="flex items-center justify-between px-4">
+          <span className="text-xs font-medium text-muted-foreground">
+            Total {type === "buy" ? "Spent" : "Received"}
+          </span>
+          <span className="text-base font-semibold tabular-nums">
+            {formatUsd(totalValue)}
+          </span>
+        </CardContent>
+      </Card>
 
-      <Button type="submit" className="w-full" disabled={isPending}>
-        {isPending ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : type === "buy" ? (
-          "Add Buy Transaction"
-        ) : (
-          "Add Sell Transaction"
-        )}
-      </Button>
+      <DialogFooter>
+        <Button type="submit" className="w-full" disabled={isPending}>
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : type === "buy" ? (
+            "Add Buy Transaction"
+          ) : (
+            "Add Sell Transaction"
+          )}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

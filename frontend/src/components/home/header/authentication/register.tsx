@@ -1,56 +1,54 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
-import { AlertCircle, Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
 import type { RegisterFields } from "../header-types";
 import { registerUser } from "./authentication-functions";
 import VerifyEmail from "./verify-email";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
 
 export default function Register({ onRegister }: { onRegister: () => void }) {
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
     getValues,
   } = useForm<RegisterFields>();
 
-  const [registrationError, setRegistrationError] = useState("");
+  const [recaptchaError, setRecaptchaError] = useState<string | null>(null);
+  const [isGettingToken, setIsGettingToken] = useState(false);
   const [showEmailVerification, setShowEmailVerification] = useState(false);
   const { executeRecaptcha } = useGoogleReCaptcha();
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: RegisterFields) => {
-      delete (data as { repeatPassword?: string }).repeatPassword;
-      return registerUser(
-        data,
-        () => setShowEmailVerification(true),
-        setRegistrationError
-      );
-    },
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: registerUser,
+    onSuccess: () => setShowEmailVerification(true),
   });
 
   const onSubmit: SubmitHandler<RegisterFields> = async (data) => {
-    setRegistrationError("");
+    setRecaptchaError(null);
     if (!executeRecaptcha) {
-      setRegistrationError("reCAPTCHA is still loading. Please try again.");
+      setRecaptchaError("reCAPTCHA is still loading. Please try again.");
       return;
     }
-    const recaptchaToken = await executeRecaptcha();
-    mutate({ ...data, recaptchaToken });
-  };
 
-  useEffect(() => {
-    document.body.classList.add("pointer-events-auto!");
-    return () => {
-      document.body.classList.remove("pointer-events-auto");
-    };
-  }, []);
+    try {
+      setIsGettingToken(true);
+      const recaptchaToken = await executeRecaptcha();
+      const { repeatPassword: _, ...payload } = data;
+      void _;
+      mutate({ ...payload, recaptchaToken });
+    } catch {
+      setRecaptchaError("reCAPTCHA verification failed. Please try again.");
+    } finally {
+      setIsGettingToken(false);
+    }
+  };
 
   if (showEmailVerification) {
     return (
@@ -62,16 +60,15 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
     );
   }
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      {registrationError ? (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{registrationError}</AlertDescription>
-        </Alert>
-      ) : null}
+  const busy = isPending || isGettingToken;
 
-      <Field>
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <FormErrorAlert
+        message={recaptchaError || (isError ? error.message : null)}
+      />
+
+      <Field data-invalid={!!errors.name || undefined}>
         <FieldLabel htmlFor="register-name">Name</FieldLabel>
         <Input
           {...register("name", {
@@ -90,7 +87,7 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
         {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
       </Field>
 
-      <Field>
+      <Field data-invalid={!!errors.email || undefined}>
         <FieldLabel htmlFor="register-email">Email</FieldLabel>
         <Input
           {...register("email", {
@@ -108,7 +105,7 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
         {errors.email ? <FieldError>{errors.email.message}</FieldError> : null}
       </Field>
 
-      <Field>
+      <Field data-invalid={!!errors.password || undefined}>
         <FieldLabel htmlFor="register-password">Password</FieldLabel>
         <Input
           {...register("password", {
@@ -124,6 +121,7 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
           })}
           id="register-password"
           type="password"
+          placeholder="At least 8 characters & 1 number"
           aria-invalid={!!errors.password}
         />
         {errors.password ? (
@@ -131,7 +129,7 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
         ) : null}
       </Field>
 
-      <Field>
+      <Field data-invalid={!!errors.repeatPassword || undefined}>
         <FieldLabel htmlFor="register-repeat-password">
           Confirm Password
         </FieldLabel>
@@ -139,13 +137,14 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
           {...register("repeatPassword", {
             required: "Please confirm your password",
             validate: (val: string) => {
-              if (watch("password") !== val) {
+              if (getValues("password") !== val) {
                 return "Passwords do not match";
               }
             },
           })}
           id="register-repeat-password"
           type="password"
+          placeholder="Re-enter your password"
           aria-invalid={!!errors.repeatPassword}
         />
         {errors.repeatPassword ? (
@@ -153,20 +152,22 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
         ) : null}
       </Field>
 
-      <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          "Create Account"
-        )}
-      </Button>
+      <DialogFooter>
+        <Button type="submit" disabled={busy} className="w-full">
+          {busy ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            "Create Account"
+          )}
+        </Button>
+      </DialogFooter>
 
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
         Protected by reCAPTCHA. Google{" "}
         <a
           href="https://policies.google.com/privacy"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="underline underline-offset-2 hover:text-foreground"
         >
           Privacy Policy
@@ -175,7 +176,7 @@ export default function Register({ onRegister }: { onRegister: () => void }) {
         <a
           href="https://policies.google.com/terms"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="underline underline-offset-2 hover:text-foreground"
         >
           Terms of Service

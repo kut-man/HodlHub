@@ -1,9 +1,9 @@
-import { GlobalContext } from "@/pages/portfolio";
+import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
-import type { ApiResponse } from "@/lib/auth-context-provider";
-import { useQuery } from "@tanstack/react-query";
-import { PORTFOLIO_URL } from "@/lib/api";
+import type { ApiResponse } from "@/lib/auth-context";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { apiFetch, PORTFOLIO_URL } from "@/lib/api";
 import type { ChartTimeIntervals } from "./chart";
 import {
   ChartContainer,
@@ -12,30 +12,18 @@ import {
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
+import { formatChartTimestamp, formatUsd } from "@/lib/format";
 
-export function formatTimestamp(
-  timestamp: string,
-  interval: ChartTimeIntervals
-): string {
-  const date = new Date(timestamp);
-  if (interval.endsWith("m")) {
-    return date.toLocaleString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-  }
-  const day = date.getDate();
-  const month = date.toLocaleString("en-US", { month: "short" });
-  return `${day} ${month}`;
-}
-
-export type HistoryChart = {
+type HistoryChartPoint = {
   date: string;
   value: number;
 };
 
-const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
+export default function HistoryChart({
+  interval,
+}: {
+  interval: ChartTimeIntervals;
+}) {
   const { privacy, portfolio } = useContext(GlobalContext);
   const [yTickSize, setYTickSize] = useState<undefined | "auto">();
 
@@ -44,22 +32,15 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
     isPending,
     isError,
     refetch,
-  } = useQuery<ApiResponse<HistoryChart[]>>({
+  } = useQuery<ApiResponse<HistoryChartPoint[]>>({
     queryKey: ["historyChart", portfolio?.id, interval],
-    queryFn: async () => {
-      if (!portfolio?.id) return;
-      const response = await fetch(
-        `${PORTFOLIO_URL}/${portfolio.id}/chart/${interval}`,
-        {
-          method: "GET",
-          credentials: "include",
-        }
-      );
-      if (!response.ok)
-        throw new Error("Failed to fetch historical chart data!");
-      return await response.json();
-    },
-    enabled: !!portfolio,
+    queryFn: portfolio?.id
+      ? () =>
+          apiFetch<ApiResponse<HistoryChartPoint[]>>(
+            `${PORTFOLIO_URL}/${portfolio.id}/chart/${interval}`,
+            { fallbackError: "Failed to fetch historical chart data" }
+          )
+      : skipToken,
   });
 
   if (isPending) {
@@ -79,7 +60,7 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
 
   const chartData = portfolioData?.data
     ? portfolioData.data.map((item) => ({
-        date: formatTimestamp(item.date, interval),
+        date: formatChartTimestamp(item.date, interval),
         value: item.value,
       }))
     : [];
@@ -87,7 +68,11 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
   const isPositive =
     chartData.length === 0 ||
     chartData[chartData.length - 1].value >= chartData[0].value;
-  const areaChartColor = isPositive ? "var(--positive)" : "var(--negative)";
+  const areaChartColor = !privacy
+    ? "var(--muted-foreground)"
+    : isPositive
+      ? "var(--positive)"
+      : "var(--negative)";
 
   return (
     <ChartContainer
@@ -119,12 +104,7 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
                 <div className="flex flex-1 items-center justify-between gap-4">
                   <span className="text-muted-foreground">Total Value</span>
                   <span className="font-medium tabular-nums">
-                    {privacy
-                      ? Number(value).toLocaleString(undefined, {
-                          style: "currency",
-                          currency: "USD",
-                        })
-                      : "••••••"}
+                    {formatUsd(Number(value), privacy)}
                   </span>
                 </div>
               )}
@@ -132,7 +112,7 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
           }
         />
         <XAxis
-          tick={{ className: "text-[11px]" }}
+          tick={{ className: "text-[11px] tabular-nums" }}
           tickMargin={6}
           tickSize={5}
           minTickGap={40}
@@ -148,12 +128,7 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
           axisLine={false}
           tickLine={false}
           hide={!privacy}
-          tickFormatter={(value) =>
-            value.toLocaleString(undefined, {
-              style: "currency",
-              currency: "USD",
-            })
-          }
+          tickFormatter={(value) => formatUsd(Number(value), true)}
         />
         <Area
           onAnimationStart={() => setYTickSize("auto")}
@@ -166,6 +141,4 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
       </AreaChart>
     </ChartContainer>
   );
-};
-
-export default HistoryChart;
+}

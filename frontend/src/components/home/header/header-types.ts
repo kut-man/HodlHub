@@ -13,11 +13,6 @@ export type LoginFields = {
 
 export type VerifyEmailFields = LoginFields & { code: string };
 
-export type LoginResponse = {
-  status: string;
-  message: string;
-};
-
 export type ErrorResponse = {
   errors?: FieldError[];
   timestamp: string;
@@ -36,16 +31,3 @@ export enum AuthAction {
   LOGIN = "login",
   SIGNUP = "signup",
 }
-
-export type Theme = "dark" | "light" | "system";
-
-export type ThemeProviderProps = {
-  children: React.ReactNode;
-  defaultTheme?: Theme;
-  storageKey?: string;
-};
-
-export type ThemeProviderState = {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-};

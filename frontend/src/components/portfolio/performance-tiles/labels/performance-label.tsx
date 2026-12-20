@@ -1,6 +1,7 @@
-import { GlobalContext } from "@/pages/portfolio";
+import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext } from "react";
 import { DeltaBadge } from "@/components/shared/delta-badge";
+import { formatPercent } from "@/lib/format";
 
 interface PerformanceLabelProps {
   performance: number;
@@ -16,13 +17,16 @@ export default function PerformanceLabel({
   variant = "text",
 }: PerformanceLabelProps) {
   const { privacy } = useContext(GlobalContext);
-
-  const formatted =
-    !privacy && hidable ? "••••" : `${Math.abs(performance).toFixed(2)}%`;
+  const visible = privacy || !hidable;
 
   return (
-    <DeltaBadge value={performance} variant={variant} className={className}>
-      {formatted}
+    <DeltaBadge
+      value={performance}
+      variant={variant}
+      masked={!visible}
+      className={className}
+    >
+      {formatPercent(performance, { visible })}
     </DeltaBadge>
   );
 }

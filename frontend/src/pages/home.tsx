@@ -69,13 +69,13 @@ export default function Home() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Button size="lg" onClick={openPrimaryAction}>
+            <Button type="button" onClick={openPrimaryAction}>
               {isLoggedIn ? "Open Portfolio" : "Get Started"}
               <ArrowRight className="size-4" />
             </Button>
             {!isLoggedIn ? (
               <Button
-                size="lg"
+                type="button"
                 variant="outline"
                 onClick={() =>
                   setDialog({ tab: AuthAction.LOGIN, isOpen: true })

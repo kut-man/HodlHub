@@ -14,7 +14,7 @@ export default function TransactionCardInputs({
 }: TransactionCardInputsProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Field>
+      <Field data-invalid={!!errors.amount || undefined}>
         <FieldLabel htmlFor="amount">Quantity</FieldLabel>
         <Input
           {...register("amount", {
@@ -35,7 +35,7 @@ export default function TransactionCardInputs({
         {errors.amount ? <FieldError>{errors.amount.message}</FieldError> : null}
       </Field>
 
-      <Field>
+      <Field data-invalid={!!errors.pricePerCoin || undefined}>
         <FieldLabel htmlFor="pricePerCoin">Price Per Coin (USD)</FieldLabel>
         <Input
           {...register("pricePerCoin", {

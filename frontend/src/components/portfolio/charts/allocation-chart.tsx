@@ -6,52 +6,63 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
-import { cryptoAssets } from "../portfolio-header/transaction-card/coin-icon-url";
-import { GlobalContext } from "@/pages/portfolio";
+import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext, useMemo } from "react";
+import { formatPercent, formatUsd } from "@/lib/format";
+
+const CHART_PALETTE = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 export function AllocationChart({ data }: { data: Holding[] }) {
   const { privacy } = useContext(GlobalContext);
 
-  const chartData = data.map((holding) => ({
+  const sortedHoldings = useMemo(
+    () => [...data].sort((a, b) => b.totalValue - a.totalValue),
+    [data]
+  );
+
+  const chartData = sortedHoldings.map((holding, index) => ({
     name: holding.name,
     totalValue: holding.totalValue,
-    fill: cryptoAssets[holding.ticker]?.color || "var(--chart-2)",
+    fill: CHART_PALETTE[index % CHART_PALETTE.length],
   }));
 
-  const chartConfig = data.reduce((acc: ChartConfig, holding) => {
-    acc[holding.name] = {
-      label: holding.name,
-      color: cryptoAssets[holding.ticker]?.color || "var(--chart-2)",
-    };
-    return acc;
-  }, {} satisfies ChartConfig);
+  const chartConfig = sortedHoldings.reduce(
+    (acc: ChartConfig, holding, index) => {
+      acc[holding.name] = {
+        label: holding.name,
+        color: CHART_PALETTE[index % CHART_PALETTE.length],
+      };
+      return acc;
+    },
+    {} satisfies ChartConfig
+  );
 
   const legendItems = useMemo(() => {
-    const totalValue = data.reduce(
+    const totalValue = sortedHoldings.reduce(
       (sum, holding) => sum + holding.totalValue,
       0
     );
 
-    const sorted = data
-      .map((holding) => {
-        const percentage =
-          totalValue > 0 ? (holding.totalValue / totalValue) * 100 : 0;
-        return {
-          label: holding.name,
-          color: cryptoAssets[holding.ticker]?.color || "var(--chart-2)",
-          value: `${percentage.toFixed(1)}%`,
-          percentage,
-        };
-      })
-      .sort((a, b) => b.percentage - a.percentage);
+    const mapped = sortedHoldings.map((holding, index) => {
+      const percentage =
+        totalValue > 0 ? (holding.totalValue / totalValue) * 100 : 0;
+      return {
+        label: holding.name,
+        color: CHART_PALETTE[index % CHART_PALETTE.length],
+        percentage,
+      };
+    });
 
-    if (sorted.length <= 7) {
-      return sorted;
-    }
+    if (mapped.length <= 7) return mapped;
 
-    const top7 = sorted.slice(0, 7);
-    const otherPercentage = sorted
+    const top7 = mapped.slice(0, 7);
+    const otherPercentage = mapped
       .slice(7)
       .reduce((sum, item) => sum + item.percentage, 0);
 
@@ -60,20 +71,19 @@ export function AllocationChart({ data }: { data: Holding[] }) {
       {
         label: "Other",
         color: "var(--muted-foreground)",
-        value: `${otherPercentage.toFixed(1)}%`,
         percentage: otherPercentage,
       },
     ];
-  }, [data]);
+  }, [sortedHoldings]);
 
   return (
-    <div className="flex w-full items-center gap-4">
+    <div className="flex w-full flex-col items-center gap-4 xl:flex-row">
       <ChartContainer
         config={{
           ...chartConfig,
           Other: { label: "Other", color: "var(--muted-foreground)" },
         }}
-        className="aspect-auto h-64 min-w-0 flex-1"
+        className="aspect-auto h-56 w-full min-w-0 xl:h-64 xl:flex-1"
       >
         <PieChart>
           <ChartTooltip
@@ -84,12 +94,7 @@ export function AllocationChart({ data }: { data: Holding[] }) {
                   <div className="flex flex-1 items-center justify-between gap-4">
                     <span className="text-muted-foreground">{name}</span>
                     <span className="font-medium tabular-nums">
-                      {privacy
-                        ? Number(value).toLocaleString(undefined, {
-                            style: "currency",
-                            currency: "USD",
-                          })
-                        : "••••••"}
+                      {formatUsd(Number(value), privacy)}
                     </span>
                   </div>
                 )}
@@ -107,7 +112,7 @@ export function AllocationChart({ data }: { data: Holding[] }) {
         </PieChart>
       </ChartContainer>
 
-      <ul className="flex w-40 shrink-0 flex-col gap-2.5 text-xs">
+      <ul className="flex w-full shrink-0 flex-col gap-2 text-xs xl:w-36">
         {legendItems.map((item) => (
           <li
             key={item.label}
@@ -123,7 +128,7 @@ export function AllocationChart({ data }: { data: Holding[] }) {
               </span>
             </span>
             <span className="shrink-0 text-muted-foreground tabular-nums">
-              {privacy ? item.value : "•••"}
+              {formatPercent(item.percentage, { visible: privacy, decimals: 1 })}
             </span>
           </li>
         ))}

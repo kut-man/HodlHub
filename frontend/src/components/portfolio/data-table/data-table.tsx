@@ -1,8 +1,6 @@
 import { useState, useMemo } from "react";
 import { columns } from "./data-table-columns";
 import {
-  type ColumnVisibilityState,
-  type RowSelectionState,
   type SortingState,
   flexRender,
   useTable,
@@ -22,9 +20,6 @@ import { mapHoldingsToAssetsInfo } from "./map-holdings-to-assets-info";
 
 export function DataTable({ data }: { data: Holding[] }) {
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnVisibility, setColumnVisibility] =
-    useState<ColumnVisibilityState>({});
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const tableData = useMemo(() => mapHoldingsToAssetsInfo(data), [data]);
 
   const table = useTable({
@@ -32,12 +27,8 @@ export function DataTable({ data }: { data: Holding[] }) {
     data: tableData,
     columns,
     onSortingChange: setSorting,
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
-      columnVisibility,
-      rowSelection,
     },
   });
 
@@ -77,11 +68,8 @@ export function DataTable({ data }: { data: Holding[] }) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
+                <TableRow key={row.id}>
+                  {row.getAllCells().map((cell) => (
                     <TableCell
                       key={cell.id}
                       className="py-3.5 first:pl-5 last:pr-5"

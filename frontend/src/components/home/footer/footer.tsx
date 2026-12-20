@@ -1,4 +1,4 @@
-import Logo from "../header/logo";
+import { BrandLogo } from "@/components/shared/brand-logo";
 
 const socialLinks = [
   {
@@ -16,7 +16,7 @@ export default function Footer() {
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
         <div className="flex items-center gap-3">
-          <Logo />
+          <BrandLogo />
           <span className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} HodlHub
           </span>
@@ -27,7 +27,7 @@ export default function Footer() {
               key={link.label}
               href={link.href}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}

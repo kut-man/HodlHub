@@ -13,11 +13,7 @@ import { ThemeProvider } from "next-themes";
 const router = createBrowserRouter([
   {
     path: "/",
-    element: (
-      <>
-        <Home />
-      </>
-    ),
+    element: <Home />,
   },
   {
     path: "portfolio",

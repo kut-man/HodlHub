@@ -1,19 +1,21 @@
 import { useContext } from "react";
 import { Eye, EyeOff, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import AddTransactionDialog from "./add-transaction-dialog";
 import ProfitLossLabel from "../performance-tiles/labels/profit-loss-label";
 import BalanceLabel from "../performance-tiles/labels/balance-label";
-import { GlobalContext } from "@/pages/portfolio";
+import { GlobalContext } from "@/lib/portfolio-context";
 import { PortfolioActions } from "./portfolio-actions";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import type { AvatarValues } from "../portfolio-dialog/avatar-assets";
 import { DeltaBadge } from "@/components/shared/delta-badge";
+import { formatPercent } from "@/lib/format";
 
 interface PortfolioHeaderProps {
   isEmptyPortfolio?: boolean;
+  showCharts?: boolean;
   setShowCharts?: React.Dispatch<React.SetStateAction<boolean>>;
   changeVisibility: () => void;
   totalAmount: number;
@@ -23,6 +25,7 @@ interface PortfolioHeaderProps {
 
 export default function PortfolioHeader({
   isEmptyPortfolio,
+  showCharts,
   setShowCharts,
   changeVisibility,
   totalAmount,
@@ -43,15 +46,15 @@ export default function PortfolioHeader({
           <Button
             type="button"
             variant="ghost"
-            size="icon-xs"
+            size="icon-sm"
             aria-label={privacy ? "Hide balances" : "Show balances"}
             onClick={changeVisibility}
             className="text-muted-foreground hover:text-foreground"
           >
             {privacy ? (
-              <Eye className="size-3.5" />
+              <Eye className="size-4" />
             ) : (
-              <EyeOff className="size-3.5" />
+              <EyeOff className="size-4" />
             )}
           </Button>
         </div>
@@ -62,14 +65,18 @@ export default function PortfolioHeader({
             className="text-3xl leading-none font-semibold tracking-tight sm:text-4xl"
           />
           {!isEmptyPortfolio ? (
-            <DeltaBadge value={valueChange24h} variant="pill">
+            <DeltaBadge
+              value={valueChange24h}
+              variant="pill"
+              masked={!privacy}
+            >
               <ProfitLossLabel
                 profitLoss={valueChange24h}
                 className="text-xs"
               />
               {valueChangePercentage24h !== 0 ? (
                 <span className="tabular-nums">
-                  ({!privacy ? "••••" : `${Math.abs(valueChangePercentage24h).toFixed(2)}%`})
+                  ({formatPercent(valueChangePercentage24h, { visible: privacy })})
                 </span>
               ) : null}
               <span className="opacity-70">24h</span>
@@ -79,20 +86,23 @@ export default function PortfolioHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        {setShowCharts ? (
-          <div className="mr-1 hidden items-center gap-2 xl:inline-flex">
+        {setShowCharts && showCharts !== undefined ? (
+          <Field
+            orientation="horizontal"
+            className="mr-1 hidden w-auto items-center gap-2 md:inline-flex"
+          >
             <Switch
-              defaultChecked={true}
-              onCheckedChange={() => setShowCharts((prev: boolean) => !prev)}
+              checked={showCharts}
+              onCheckedChange={setShowCharts}
               id="show-charts"
             />
-            <Label
+            <FieldLabel
               htmlFor="show-charts"
               className="text-xs font-medium text-muted-foreground"
             >
               Charts
-            </Label>
-          </div>
+            </FieldLabel>
+          </Field>
         ) : null}
 
         <AddTransactionDialog

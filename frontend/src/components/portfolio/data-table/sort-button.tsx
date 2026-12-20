@@ -8,8 +8,9 @@ export default function sortableHeaderHOF(label: string) {
     const sorted = column.getIsSorted();
     return (
       <Button
+        type="button"
         variant="ghost"
-        size="xs"
+        size="sm"
         className="h-auto gap-1 px-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"
         onClick={() => column.toggleSorting(sorted === "asc")}
       >
@@ -19,7 +20,7 @@ export default function sortableHeaderHOF(label: string) {
         ) : sorted === "desc" ? (
           <ArrowDown className="size-3.5" />
         ) : (
-          <ArrowUpDown className="size-3 opacity-50" />
+          <ArrowUpDown className="size-3.5 opacity-50" />
         )}
       </Button>
     );

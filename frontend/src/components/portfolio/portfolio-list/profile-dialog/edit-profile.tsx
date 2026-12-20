@@ -1,15 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { editProfileAsync } from "./profile-dialog-functions";
 import { useAuthContext } from "@/lib/use-auth-context";
-import type { Holder } from "@/lib/auth-context-provider";
+import type { Holder } from "@/lib/auth-context";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
+import { toast } from "sonner";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { AvatarSettingRow } from "@/components/shared/avatar-setting-row";
 
 type FormValues = {
   name: string;
@@ -33,8 +36,13 @@ export function EditProfile({
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<FormValues>({ defaultValues: { name: formData.profileName } });
+
+  useEffect(() => {
+    reset({ name: formData.profileName });
+  }, [formData.profileName, reset]);
 
   const queryClient = useQueryClient();
 
@@ -43,7 +51,10 @@ export function EditProfile({
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["user"] });
     },
-    onSuccess: onProfileEdit,
+    onSuccess: () => {
+      toast.success("Profile updated");
+      onProfileEdit();
+    },
   });
 
   const onSubmit: SubmitHandler<FormValues> = ({ name }) =>
@@ -62,43 +73,28 @@ export function EditProfile({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {isError ? (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{error.message}</AlertDescription>
-        </Alert>
-      ) : null}
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+      <FormErrorAlert message={isError ? error.message : null} />
 
-      <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
-        <div className="flex items-center gap-3">
+      <AvatarSettingRow
+        avatar={
           <AvatarWithSkeleton
             className="size-12"
             alt="Profile Avatar"
             src={formData.profileUrl}
           />
-          <div>
-            <p className="text-sm font-medium">Profile Avatar</p>
-            <p className="text-xs text-muted-foreground">
-              Shown in your account menu
-            </p>
-          </div>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={changeCurrentDialogPage}
-        >
-          Change
-        </Button>
-      </div>
+        }
+        title="Profile Avatar"
+        description="Shown in your account menu"
+        onChangeClick={changeCurrentDialogPage}
+      />
 
-      <Field>
+      <Field data-invalid={!!errors.name || undefined}>
         <FieldLabel htmlFor="profile-name">Display Name</FieldLabel>
         <Input
           {...nameRegister}
           id="profile-name"
+          placeholder="Your display name"
           aria-invalid={!!errors.name}
           onChange={(e) => {
             nameRegister.onChange(e);
@@ -110,7 +106,11 @@ export function EditProfile({
 
       <DialogFooter>
         <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? <Loader2 className="size-4 animate-spin" /> : "Save"}
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            "Save Changes"
+          )}
         </Button>
       </DialogFooter>
     </form>

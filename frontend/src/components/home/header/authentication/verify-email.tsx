@@ -1,17 +1,16 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import type { LoginFields, VerifyEmailFields } from "../header-types";
+import type { LoginFields } from "../header-types";
 import { verifyEmail } from "./authentication-functions";
 import { toast } from "sonner";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
 
 export default function VerifyEmail({
   email,
@@ -20,18 +19,14 @@ export default function VerifyEmail({
 }: LoginFields & {
   onVerify: () => void;
 }) {
-  const [verificationError, setVerificationError] = useState("");
-
-  const onVerifyEmail = () => {
-    toast.success("Email verified", {
-      description: "Your account is active and you have been signed in.",
-    });
-    onVerify();
-  };
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: VerifyEmailFields) =>
-      verifyEmail(data, onVerifyEmail, setVerificationError),
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: verifyEmail,
+    onSuccess: () => {
+      toast.success("Email verified", {
+        description: "Your account is active and you have been signed in.",
+      });
+      onVerify();
+    },
   });
 
   return (
@@ -49,7 +44,6 @@ export default function VerifyEmail({
           pattern={REGEXP_ONLY_DIGITS}
           disabled={isPending}
           onComplete={(code) => {
-            setVerificationError("");
             mutate({ email, code, password });
           }}
           maxLength={6}
@@ -68,12 +62,7 @@ export default function VerifyEmail({
         </InputOTP>
       </div>
 
-      {verificationError ? (
-        <Alert variant="destructive" className="text-left">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{verificationError}</AlertDescription>
-        </Alert>
-      ) : null}
+      <FormErrorAlert message={isError ? error.message : null} />
 
       {isPending ? (
         <div className="flex justify-center">

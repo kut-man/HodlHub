@@ -1,6 +1,7 @@
-import { GlobalContext } from "@/pages/portfolio";
+import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext } from "react";
 import { cn } from "@/lib/utils";
+import { PRIVACY_MASK } from "@/lib/format";
 
 interface AmountProps {
   amount: string;
@@ -14,10 +15,11 @@ export default function AmountLabel({
   hidable = true,
 }: AmountProps) {
   const { privacy } = useContext(GlobalContext);
+  const visible = privacy || !hidable;
 
   return (
     <span className={cn("tabular-nums", className)}>
-      {!privacy && hidable ? "••••" : amount}
+      {visible ? amount : PRIVACY_MASK}
     </span>
   );
 }

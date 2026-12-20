@@ -8,6 +8,7 @@ export function ThemeToggle() {
 
   return (
     <Button
+      type="button"
       variant="ghost"
       size="icon-sm"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}

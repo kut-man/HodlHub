@@ -15,17 +15,24 @@ import { type ReactNode, useState } from "react";
 export default function AddTransactionDialog({
   label,
   defaultSelectedCoinTicker,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
   onClose,
   ...buttonProps
 }: {
   label?: ReactNode;
   defaultSelectedCoinTicker?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   onClose?: () => void;
 } & React.ComponentProps<typeof Button>) {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const isDialogOpen = isControlled ? controlledOpen : uncontrolledOpen;
 
   const handleOpenChange = (open: boolean) => {
-    setIsDialogOpen(open);
+    if (!isControlled) setUncontrolledOpen(open);
+    controlledOnOpenChange?.(open);
     if (!open && onClose) {
       onClose();
     }
@@ -33,11 +40,13 @@ export default function AddTransactionDialog({
 
   return (
     <Dialog onOpenChange={handleOpenChange} open={isDialogOpen}>
-      <DialogTrigger asChild>
-        <Button aria-label="Add Transaction" {...buttonProps}>
-          {label}
-        </Button>
-      </DialogTrigger>
+      {!isControlled ? (
+        <DialogTrigger asChild>
+          <Button type="button" aria-label="Add Transaction" {...buttonProps}>
+            {label}
+          </Button>
+        </DialogTrigger>
+      ) : null}
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
           <DialogTitle>Add Transaction</DialogTitle>

@@ -1,6 +1,7 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -31,7 +32,9 @@ export default function ProfileDialog({
       setProfileUrl(data.avatar);
       setProfileName(data.name);
     }
-  }, [open, data.avatar, data.name]);
+    // Sync draft only when opening so background user refetches don't clobber edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const changeProfileAvatar = (url: string) => {
     setProfileUrl(url);
@@ -40,7 +43,7 @@ export default function ProfileDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {isAvatarDialogPage ? (
@@ -48,7 +51,7 @@ export default function ProfileDialog({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon-sm"
                   aria-label="Back to profile"
                   onClick={() => setIsAvatarDialogPage(false)}
                 >
@@ -60,6 +63,11 @@ export default function ProfileDialog({
               "Profile Settings"
             )}
           </DialogTitle>
+          <DialogDescription>
+            {isAvatarDialogPage
+              ? "Select an avatar for your HodlHub profile."
+              : "Update your display name and profile avatar."}
+          </DialogDescription>
         </DialogHeader>
         {isAvatarDialogPage ? (
           <ChangeAvatar

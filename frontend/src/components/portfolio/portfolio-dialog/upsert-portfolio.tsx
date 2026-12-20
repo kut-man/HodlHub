@@ -1,19 +1,21 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { PortfolioDialogProps } from "./portfolio-dialog-interfaces";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import { useContext } from "react";
-import { GlobalContext } from "@/pages/portfolio";
+import { useContext, useEffect } from "react";
+import { GlobalContext } from "@/lib/portfolio-context";
 import {
   upsertPortfolioAsync,
   type UpsertPortfolioAsyncProps,
 } from "./portfolio-dialog-functions";
+import { toast } from "sonner";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { AvatarSettingRow } from "@/components/shared/avatar-setting-row";
 
 type FormValues = {
   name: string;
@@ -24,17 +26,20 @@ export function UpsertPortfolio({
   onPortfolioCreate,
   iconProperties,
   editPortfolio,
-  portfolioName,
+  portfolioName = "",
   setPortfolioName,
 }: PortfolioDialogProps) {
   const { portfolio } = useContext(GlobalContext);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
-  } = useForm<FormValues>(
-    portfolioName ? { defaultValues: { name: portfolioName } } : {}
-  );
+  } = useForm<FormValues>({ defaultValues: { name: portfolioName } });
+
+  useEffect(() => {
+    reset({ name: portfolioName });
+  }, [portfolioName, reset]);
 
   const queryClient = useQueryClient();
 
@@ -43,7 +48,10 @@ export function UpsertPortfolio({
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["portfolio"] });
     },
-    onSuccess: onPortfolioCreate,
+    onSuccess: () => {
+      toast.success(editPortfolio ? "Portfolio updated" : "Portfolio created");
+      onPortfolioCreate();
+    },
   });
 
   const onSubmit: SubmitHandler<FormValues> = (values) =>
@@ -64,39 +72,23 @@ export function UpsertPortfolio({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {isError ? (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{error.message}</AlertDescription>
-        </Alert>
-      ) : null}
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+      <FormErrorAlert message={isError ? error.message : null} />
 
-      <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 p-3">
-        <div className="flex items-center gap-3">
+      <AvatarSettingRow
+        avatar={
           <PortfolioIcon
             size="large"
             color={iconProperties.color}
             avatar={iconProperties.avatar}
           />
-          <div>
-            <p className="text-sm font-medium">Portfolio Icon</p>
-            <p className="text-xs text-muted-foreground">
-              Shown in your sidebar switcher
-            </p>
-          </div>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={changeCurrentDialogPage}
-        >
-          Change
-        </Button>
-      </div>
+        }
+        title="Portfolio Icon"
+        description="Shown in your sidebar switcher"
+        onChangeClick={changeCurrentDialogPage}
+      />
 
-      <Field>
+      <Field data-invalid={!!errors.name || undefined}>
         <FieldLabel htmlFor="portfolio-name">Portfolio Name</FieldLabel>
         <Input
           {...nameRegister}

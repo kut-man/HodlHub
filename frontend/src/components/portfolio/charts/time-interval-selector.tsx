@@ -5,7 +5,7 @@ export default function TimeIntervalSelector(
   props: ComponentProps<typeof Tabs>
 ) {
   return (
-    <Tabs {...props} defaultValue="1d">
+    <Tabs {...props}>
       <TabsList className="h-7">
         <TabsTrigger className="px-2 text-xs" value="5m">
           5m

@@ -1,14 +1,14 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import type { LoginFields } from "../header-types";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
 import { loginUser } from "./authentication-functions";
 import { toast } from "sonner";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
 
 export default function Login({ onLogin }: { onLogin: () => void }) {
   const {
@@ -16,33 +16,24 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginFields>();
-  const [loginError, setLoginError] = useState("");
 
-  const onLoginHandler = () => {
-    toast.success("Logged in");
-    onLogin();
-  };
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: LoginFields) =>
-      loginUser(data, onLoginHandler, setLoginError),
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: loginUser,
+    onSuccess: () => {
+      toast.success("Logged in");
+      onLogin();
+    },
   });
 
   const onSubmit: SubmitHandler<LoginFields> = (data) => {
-    setLoginError("");
     mutate(data);
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      {loginError ? (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{loginError}</AlertDescription>
-        </Alert>
-      ) : null}
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <FormErrorAlert message={isError ? error.message : null} />
 
-      <Field>
+      <Field data-invalid={!!errors.email || undefined}>
         <FieldLabel htmlFor="login-email">Email</FieldLabel>
         <Input
           {...register("email", {
@@ -61,7 +52,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
         {errors.email ? <FieldError>{errors.email.message}</FieldError> : null}
       </Field>
 
-      <Field>
+      <Field data-invalid={!!errors.password || undefined}>
         <FieldLabel htmlFor="login-password">Password</FieldLabel>
         <Input
           {...register("password", {
@@ -73,6 +64,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
           })}
           id="login-password"
           type="password"
+          placeholder="Enter your password"
           aria-invalid={!!errors.password}
         />
         {errors.password ? (
@@ -80,14 +72,16 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
         ) : null}
       </Field>
 
-      <Button
-        data-testid="login-button"
-        type="submit"
-        disabled={isPending}
-        className="w-full"
-      >
-        {isPending ? <Loader2 className="size-4 animate-spin" /> : "Log In"}
-      </Button>
+      <DialogFooter>
+        <Button
+          data-testid="login-button"
+          type="submit"
+          disabled={isPending}
+          className="w-full"
+        >
+          {isPending ? <Loader2 className="size-4 animate-spin" /> : "Log In"}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

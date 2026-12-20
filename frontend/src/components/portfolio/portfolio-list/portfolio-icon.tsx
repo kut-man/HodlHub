@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { AvatarValues } from "../portfolio-dialog/avatar-assets";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +10,7 @@ type PortfolioIconProps = AvatarValues & {
 const sizeClasses = {
   small: "size-6 text-xs",
   medium: "size-7 text-sm",
-  large: "size-14 text-2xl",
+  large: "size-12 text-xl",
 };
 
 export default function PortfolioIcon({
@@ -19,15 +20,10 @@ export default function PortfolioIcon({
   className,
 }: PortfolioIconProps) {
   return (
-    <div
-      style={{ backgroundColor: color }}
-      className={cn(
-        "flex aspect-square shrink-0 items-center justify-center rounded-full select-none",
-        sizeClasses[size],
-        className
-      )}
-    >
-      <span>{avatar}</span>
-    </div>
+    <Avatar className={cn("shrink-0 select-none", sizeClasses[size], className)}>
+      <AvatarFallback style={{ backgroundColor: color }}>
+        {avatar}
+      </AvatarFallback>
+    </Avatar>
   );
 }

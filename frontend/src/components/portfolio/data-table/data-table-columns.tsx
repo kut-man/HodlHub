@@ -1,25 +1,16 @@
 import type { CellContext, ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import ProfitLossLabel from "../performance-tiles/labels/profit-loss-label";
 import BalanceLabel from "../performance-tiles/labels/balance-label";
 import PerformanceLabel from "../performance-tiles/labels/performance-label";
 import SortableHeaderHOF from "./sort-button";
-import AddTransactionDialog from "../portfolio-header/add-transaction-dialog";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import type {
   AssetsInfo,
   Coin,
   DataTableFeatures,
 } from "./data-table-interfaces";
-import RemoveAssetDialog from "./remove-asset-dialog";
-import { useState } from "react";
-import { Ellipsis, Plus } from "lucide-react";
 import AmountLabel from "../performance-tiles/labels/amount-label";
+import { AssetActionsCell } from "./asset-actions-cell";
 
 const createChangeColumn = (
   accessorKey: keyof AssetsInfo,
@@ -38,48 +29,6 @@ const createChangeColumn = (
   ),
 });
 
-function AssetActionsCell({ coin }: { coin: Coin }) {
-  const [openPopover, setOpenPopover] = useState(false);
-
-  return (
-    <div className="flex justify-end">
-      <Popover onOpenChange={setOpenPopover} open={openPopover}>
-        <PopoverTrigger asChild>
-          <Button
-            data-testid="asset-actions-menu-trigger"
-            size="icon-sm"
-            variant="ghost"
-            aria-label={`Actions for ${coin.name}`}
-          >
-            <Ellipsis className="size-4" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="flex w-44 flex-col gap-1 p-1">
-          <AddTransactionDialog
-            label={
-              <>
-                <Plus className="size-4" />
-                Add Transaction
-              </>
-            }
-            className="w-full justify-start"
-            variant="ghost"
-            defaultSelectedCoinTicker={coin.ticker}
-            onClose={() => setOpenPopover(false)}
-            size="sm"
-          />
-          <RemoveAssetDialog
-            className="w-full justify-start text-destructive hover:text-destructive"
-            variant="ghost"
-            assetTicker={coin.ticker}
-            onClose={() => setOpenPopover(false)}
-          />
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
-}
-
 export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   {
     accessorKey: "name",
@@ -92,7 +41,7 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
       return (
         <div className="flex items-center gap-2.5">
           <AvatarWithSkeleton
-            className="size-7 shrink-0"
+            className="size-7"
             alt={`${coin.name} icon`}
             src={coin.iconURL}
           />
@@ -156,7 +105,6 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   },
   {
     id: "actions",
-    enableHiding: false,
     header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
       <AssetActionsCell coin={row.getValue("name") as Coin} />

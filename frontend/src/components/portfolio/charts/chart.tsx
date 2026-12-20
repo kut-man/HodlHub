@@ -5,13 +5,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
 import TimeIntervalSelector from "./time-interval-selector";
 import HistoryChart from "./history-chart";
 import { AllocationChart } from "./allocation-chart";
-import useBreakpoint from "@/lib/use-breakpoint";
+import { useMediaQuery } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 interface ChartProps {
@@ -40,11 +40,11 @@ export default function Chart(props: ChartProps) {
   const [chart, setChart] = useState(props.variant);
   const [selectedTimeInterval, setSelectedTimeInterval] =
     useState<ChartTimeIntervals>("1d");
-  const { isDesktop } = useBreakpoint();
+  const isTwoColumn = useMediaQuery("(min-width: 1024px)");
 
   useEffect(() => {
-    if (isDesktop) setChart(props.variant);
-  }, [props.variant, isDesktop]);
+    if (isTwoColumn) setChart(props.variant);
+  }, [props.variant, isTwoColumn]);
 
   return (
     <Card className={cn("w-full", props.className)}>
@@ -58,23 +58,20 @@ export default function Chart(props: ChartProps) {
           </CardDescription>
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-0.5 lg:hidden">
-          {(Object.keys(meta) as ChartProps["variant"][]).map((key) => (
-            <Button
-              key={key}
-              type="button"
-              onClick={() => setChart(key)}
-              variant={chart === key ? "secondary" : "ghost"}
-              size="xs"
-              className={cn(
-                "px-2.5",
-                chart === key && "bg-background shadow-2xs"
-              )}
-            >
-              {meta[key].title}
-            </Button>
-          ))}
-        </div>
+        <Tabs
+          value={chart}
+          onValueChange={(value) => setChart(value as ChartProps["variant"])}
+          className="lg:hidden"
+        >
+          <TabsList className="h-7">
+            <TabsTrigger className="px-2.5 text-xs" value="area">
+              {meta.area.title}
+            </TabsTrigger>
+            <TabsTrigger className="px-2.5 text-xs" value="donut">
+              {meta.donut.title}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {chart === "area" ? (
           <TimeIntervalSelector

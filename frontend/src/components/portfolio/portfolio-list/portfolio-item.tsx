@@ -2,10 +2,14 @@ import BalanceLabel from "../performance-tiles/labels/balance-label";
 import PortfolioIcon from "./portfolio-icon";
 import type { PortfolioListFields } from "../portfolio-dialog/portfolio-dialog-interfaces";
 import { useContext } from "react";
-import { GlobalContext } from "@/pages/portfolio";
+import {
+  GlobalContext,
+  type GlobalContextValue,
+} from "@/lib/portfolio-context";
 import {
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 export default function PortfolioItem({
@@ -16,9 +20,10 @@ export default function PortfolioItem({
   totalAmount,
   onClick,
 }: PortfolioListFields & {
-  onClick: (portfolioValues: GlobalContext["portfolio"]) => void;
+  onClick: (portfolioValues: GlobalContextValue["portfolio"]) => void;
 }) {
   const { portfolio } = useContext(GlobalContext);
+  const { setOpenMobile } = useSidebar();
   const isActive = id === portfolio?.id;
 
   return (
@@ -26,7 +31,10 @@ export default function PortfolioItem({
       <SidebarMenuButton
         isActive={isActive}
         tooltip={name}
-        onClick={() => onClick({ id, color, avatar, name })}
+        onClick={() => {
+          onClick({ id, color, avatar, name });
+          setOpenMobile(false);
+        }}
         className="h-10 gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
       >
         <PortfolioIcon size="small" color={color} avatar={avatar} />

@@ -25,7 +25,9 @@ export default function PortfolioInsights({
 
   const bestPerformer = {
     description: "Best Performer",
-    avatarSrc: cryptoAssets[statistics.bestName]?.logo,
+    avatarSrc:
+      cryptoAssets[statistics.bestTicker]?.logo ??
+      cryptoAssets[statistics.bestName]?.logo,
     title: statistics.bestTicker,
     performance: statistics.bestPlPercentValue,
     profitLoss: statistics.bestPlValue,
@@ -33,7 +35,9 @@ export default function PortfolioInsights({
 
   const worstPerformer = {
     description: "Worst Performer",
-    avatarSrc: cryptoAssets[statistics.worstName]?.logo,
+    avatarSrc:
+      cryptoAssets[statistics.worstTicker]?.logo ??
+      cryptoAssets[statistics.worstName]?.logo,
     title: statistics.worstTicker,
     performance: statistics.worstPlPercentValue,
     profitLoss: statistics.worstPlValue,
@@ -43,6 +47,7 @@ export default function PortfolioInsights({
     <>
       <PortfolioHeader
         changeVisibility={changeVisibility}
+        showCharts={showCharts}
         setShowCharts={setShowCharts}
         {...data}
       />
