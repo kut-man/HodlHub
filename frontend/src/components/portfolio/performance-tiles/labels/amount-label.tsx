@@ -1,5 +1,6 @@
 import { GlobalContext } from "@/pages/portfolio";
 import { useContext } from "react";
+import { cn } from "@/lib/utils";
 
 interface AmountProps {
   amount: string;
@@ -15,8 +16,8 @@ export default function AmountLabel({
   const { privacy } = useContext(GlobalContext);
 
   return (
-    <span className={className}>
-      {!privacy && hidable ? "*****" : amount}
+    <span className={cn("tabular-nums", className)}>
+      {!privacy && hidable ? "••••" : amount}
     </span>
   );
 }

@@ -31,63 +31,102 @@ const createChangeColumn = (
     <div className="flex items-center justify-end">
       <PerformanceLabel
         hidable={false}
+        className="text-xs"
         performance={row.getValue(accessorKey)}
       />
     </div>
   ),
 });
 
+function AssetActionsCell({ coin }: { coin: Coin }) {
+  const [openPopover, setOpenPopover] = useState(false);
+
+  return (
+    <div className="flex justify-end">
+      <Popover onOpenChange={setOpenPopover} open={openPopover}>
+        <PopoverTrigger asChild>
+          <Button
+            data-testid="asset-actions-menu-trigger"
+            size="icon-sm"
+            variant="ghost"
+            aria-label={`Actions for ${coin.name}`}
+          >
+            <Ellipsis className="size-4" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="flex w-44 flex-col gap-1 p-1">
+          <AddTransactionDialog
+            label={
+              <>
+                <Plus className="size-4" />
+                Add Transaction
+              </>
+            }
+            className="w-full justify-start"
+            variant="ghost"
+            defaultSelectedCoinTicker={coin.ticker}
+            onClose={() => setOpenPopover(false)}
+            size="sm"
+          />
+          <RemoveAssetDialog
+            className="w-full justify-start text-destructive hover:text-destructive"
+            variant="ghost"
+            assetTicker={coin.ticker}
+            onClose={() => setOpenPopover(false)}
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
 export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   {
     accessorKey: "name",
-    header: SortableHeaderHOF("Name"),
+    header: SortableHeaderHOF("Asset"),
     meta: {
       left: true,
     },
-    cell: ({ row }) => (
-      <div className="flex items-center gap-2">
-        <AvatarWithSkeleton
-          className="h-6 w-6"
-          alt={`${(row.getValue("name") as Coin).name}'s Icon`}
-          src={(row.getValue("name") as Coin).iconURL}
-        />
-        <div className="flex gap-2 max-md:flex-col md:items-center">
-          <span className="font-semibold">
-            {(row.getValue("name") as Coin).name}
-          </span>
-          <span className="text-gray-500">
-            {(row.getValue("name") as Coin).ticker}
-          </span>
-        </div>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "price",
-    header: SortableHeaderHOF("Price"),
     cell: ({ row }) => {
+      const coin = row.getValue("name") as Coin;
       return (
-        <div className="text-right lowercase">
-          <BalanceLabel hidable={false} balance={row.getValue("price")} />
+        <div className="flex items-center gap-2.5">
+          <AvatarWithSkeleton
+            className="size-7 shrink-0"
+            alt={`${coin.name} icon`}
+            src={coin.iconURL}
+          />
+          <div className="flex flex-col leading-tight">
+            <span className="font-medium text-foreground">{coin.name}</span>
+            <span className="text-xs text-muted-foreground">{coin.ticker}</span>
+          </div>
         </div>
       );
     },
   },
-  createChangeColumn("hourChange", "1h%"),
-  createChangeColumn("dayChange", "24h%"),
-  createChangeColumn("weekChange", "7d%"),
+  {
+    accessorKey: "price",
+    header: SortableHeaderHOF("Price"),
+    cell: ({ row }) => (
+      <div className="text-right font-medium">
+        <BalanceLabel hidable={false} balance={row.getValue("price")} />
+      </div>
+    ),
+  },
+  createChangeColumn("hourChange", "1h"),
+  createChangeColumn("dayChange", "24h"),
+  createChangeColumn("weekChange", "7d"),
   {
     accessorKey: "holdings",
     header: SortableHeaderHOF("Holdings"),
     cell: ({ row }) => {
+      const holdings = row.getValue("holdings") as AssetsInfo["holdings"];
       return (
-        <div className="flex flex-col items-end gap-1 text-right font-medium">
-          <BalanceLabel
-            balance={(row.getValue("holdings") as AssetsInfo["holdings"]).value}
-          />
+        <div className="flex flex-col items-end gap-0.5 text-right leading-tight">
+          <BalanceLabel className="font-medium" balance={holdings.value} />
           <AmountLabel
-            className="text-xs text-slate-500"
-            amount={(row.getValue("holdings") as AssetsInfo["holdings"]).amount}
+            className="text-xs text-muted-foreground"
+            amount={holdings.amount}
           />
         </div>
       );
@@ -95,33 +134,22 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   },
   {
     accessorKey: "averageBuyPrice",
-    header: SortableHeaderHOF("Avg.Buy Price"),
-    cell: ({ row }) => {
-      return (
-        <div className="text-right font-medium">
-          <BalanceLabel balance={row.getValue("averageBuyPrice")} />
-        </div>
-      );
-    },
+    header: SortableHeaderHOF("Avg Buy"),
+    cell: ({ row }) => (
+      <div className="text-right text-muted-foreground">
+        <BalanceLabel balance={row.getValue("averageBuyPrice")} />
+      </div>
+    ),
   },
   {
     accessorKey: "profitLoss",
-    header: SortableHeaderHOF("Profit/Loss"),
+    header: SortableHeaderHOF("Profit / Loss"),
     cell: ({ row }) => {
+      const pl = row.getValue("profitLoss") as AssetsInfo["profitLoss"];
       return (
-        <div className="flex flex-col items-end gap-1 text-right font-medium">
-          <ProfitLossLabel
-            className="text-black-500 text-right"
-            profitLoss={
-              (row.getValue("profitLoss") as AssetsInfo["profitLoss"]).value
-            }
-          />
-          <PerformanceLabel
-            className="text-xs"
-            performance={
-              (row.getValue("profitLoss") as AssetsInfo["profitLoss"]).percent
-            }
-          />
+        <div className="flex flex-col items-end gap-0.5 text-right leading-tight">
+          <ProfitLossLabel className="font-medium" profitLoss={pl.value} />
+          <PerformanceLabel className="text-xs" performance={pl.percent} />
         </div>
       );
     },
@@ -129,50 +157,9 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   {
     id: "actions",
     enableHiding: false,
-    header: () => <div className="text-left">Actions</div>,
-    cell: ({ row }) => {
-      const [openPopover, setOpenPopover] = useState(false);
-      return (
-        <Popover
-          onOpenChange={(open) => setOpenPopover(open)}
-          open={openPopover}
-        >
-          <PopoverTrigger asChild>
-            <Button
-              data-testid="asset-actions-menu-trigger"
-              className="h-10 w-10 rounded-full p-0"
-              variant="ghost"
-            >
-              <Ellipsis size={18} />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="flex w-auto flex-col gap-1 p-1">
-            <AddTransactionDialog
-              label={
-                <>
-                  <Plus size={18} className="mr-4" />
-                  Add Transaction
-                </>
-              }
-              className="justify-start"
-              variant="ghost"
-              defaultSelectedCoinTicker={(row.getValue("name") as Coin).ticker}
-              onClose={() => setOpenPopover(false)}
-              size="sm"
-            />
-            {/* <Button size="sm" className="justify-start" variant="ghost">
-              <File size={18} className="mr-4" />
-              View Transactions
-            </Button> */}
-            <RemoveAssetDialog
-              className="justify-start"
-              variant="ghost"
-              assetTicker={(row.getValue("name") as Coin).ticker}
-              onClose={() => setOpenPopover(false)}
-            />
-          </PopoverContent>
-        </Popover>
-      );
-    },
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => (
+      <AssetActionsCell coin={row.getValue("name") as Coin} />
+    ),
   },
 ];

@@ -6,17 +6,17 @@ export default function TimeIntervalSelector(
 ) {
   return (
     <Tabs {...props} defaultValue="1d">
-      <TabsList className="grid h-fit w-full grid-cols-4 p-[2px]">
-        <TabsTrigger className="h-[28px]" value="5m">
+      <TabsList className="h-7">
+        <TabsTrigger className="px-2 text-xs" value="5m">
           5m
         </TabsTrigger>
-        <TabsTrigger className="h-[28px]" value="1h">
+        <TabsTrigger className="px-2 text-xs" value="1h">
           1h
         </TabsTrigger>
-        <TabsTrigger className="h-[28px]" value="6h">
+        <TabsTrigger className="px-2 text-xs" value="6h">
           6h
         </TabsTrigger>
-        <TabsTrigger className="h-[28px]" value="1d">
+        <TabsTrigger className="px-2 text-xs" value="1d">
           1d
         </TabsTrigger>
       </TabsList>

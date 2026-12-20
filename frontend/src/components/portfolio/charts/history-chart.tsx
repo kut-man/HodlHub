@@ -10,6 +10,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
 
 export function formatTimestamp(
   timestamp: string,
@@ -37,7 +39,12 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
   const { privacy, portfolio } = useContext(GlobalContext);
   const [yTickSize, setYTickSize] = useState<undefined | "auto">();
 
-  const { data: portfolioData } = useQuery<ApiResponse<HistoryChart[]>>({
+  const {
+    data: portfolioData,
+    isPending,
+    isError,
+    refetch,
+  } = useQuery<ApiResponse<HistoryChart[]>>({
     queryKey: ["historyChart", portfolio?.id, interval],
     queryFn: async () => {
       if (!portfolio?.id) return;
@@ -54,6 +61,21 @@ const HistoryChart = ({ interval }: { interval: ChartTimeIntervals }) => {
     },
     enabled: !!portfolio,
   });
+
+  if (isPending) {
+    return <Skeleton className="h-64 w-full rounded-lg" />;
+  }
+
+  if (isError) {
+    return (
+      <ErrorState
+        className="h-64 border-none py-6"
+        title="Couldn't load chart history"
+        message="Unable to fetch historical valuation data right now."
+        onRetry={() => refetch()}
+      />
+    );
+  }
 
   const chartData = portfolioData?.data
     ? portfolioData.data.map((item) => ({

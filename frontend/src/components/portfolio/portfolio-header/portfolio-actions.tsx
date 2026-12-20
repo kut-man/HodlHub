@@ -11,23 +11,29 @@ import { Ellipsis } from "lucide-react";
 
 export function PortfolioActions() {
   const [openPopover, setOpenPopover] = useState(false);
+
   return (
-    <Popover onOpenChange={(open) => setOpenPopover(open)} open={openPopover}>
+    <Popover onOpenChange={setOpenPopover} open={openPopover}>
       <PopoverTrigger asChild>
-        <Button data-testid="portfolio-actions-menu-trigger" variant="outline">
-          <Ellipsis size={18} />
+        <Button
+          data-testid="portfolio-actions-menu-trigger"
+          variant="outline"
+          size="icon-sm"
+          aria-label="Portfolio actions"
+        >
+          <Ellipsis className="size-4" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="flex w-auto flex-col gap-1 p-1">
+      <PopoverContent align="end" className="flex w-44 flex-col gap-1 p-1">
         <PortfolioDialog
           editPortfolio
           size="sm"
-          className="justify-start"
+          className="w-full justify-start"
           variant="ghost"
           onClose={() => setOpenPopover(false)}
         />
         <RemovePortfolioDialog
-          className="justify-start"
+          className="w-full justify-start text-destructive hover:text-destructive"
           variant="ghost"
           onClose={() => setOpenPopover(false)}
         />

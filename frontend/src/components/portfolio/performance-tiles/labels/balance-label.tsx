@@ -1,5 +1,6 @@
 import { GlobalContext } from "@/pages/portfolio";
 import { useContext } from "react";
+import { cn } from "@/lib/utils";
 
 interface BalanceProps {
   balance: number;
@@ -13,14 +14,14 @@ export default function BalanceLabel({
   hidable = true,
 }: BalanceProps) {
   const { privacy } = useContext(GlobalContext);
-  function formatCurrency(number = balance): string {
-    if (!privacy && hidable) return "*********";
-    const formattedNumber = number.toLocaleString(undefined, {
-      style: "currency",
-      currency: "USD",
-    });
 
-    return formattedNumber;
-  }
-  return <span className={className}>{formatCurrency()}</span>;
+  const formatted =
+    !privacy && hidable
+      ? "••••••"
+      : balance.toLocaleString(undefined, {
+          style: "currency",
+          currency: "USD",
+        });
+
+  return <span className={cn("tabular-nums", className)}>{formatted}</span>;
 }

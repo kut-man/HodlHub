@@ -18,7 +18,7 @@ export default function PortfolioInsights({
 
   const { statistics } = data;
   const allTimeProfit = {
-    description: "All-time profit",
+    description: "All-Time Profit",
     title: statistics.totalPlValue,
     performance: statistics.totalPlPercentValue,
   };
@@ -46,7 +46,7 @@ export default function PortfolioInsights({
         setShowCharts={setShowCharts}
         {...data}
       />
-      <div className="flex w-full flex-col items-center justify-start md:flex-row md:gap-6">
+      <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
         <Tile {...allTimeProfit} />
         <Tile {...bestPerformer} />
         <Tile {...worstPerformer} />

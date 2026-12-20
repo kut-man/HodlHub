@@ -1,12 +1,18 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
 import TimeIntervalSelector from "./time-interval-selector";
 import HistoryChart from "./history-chart";
 import { AllocationChart } from "./allocation-chart";
 import useBreakpoint from "@/lib/use-breakpoint";
+import { cn } from "@/lib/utils";
 
 interface ChartProps {
   variant: "area" | "donut";
@@ -14,9 +20,18 @@ interface ChartProps {
   data: Holding[];
 }
 
-const titles: Record<ChartProps["variant"], string> = {
-  area: "History",
-  donut: "Allocation",
+const meta: Record<
+  ChartProps["variant"],
+  { title: string; subtitle: string }
+> = {
+  area: {
+    title: "Portfolio History",
+    subtitle: "Net worth over selected period",
+  },
+  donut: {
+    title: "Allocation",
+    subtitle: "Breakdown by asset value",
+  },
 };
 
 export type ChartTimeIntervals = "5m" | "1h" | "6h" | "1d";
@@ -32,40 +47,46 @@ export default function Chart(props: ChartProps) {
   }, [props.variant, isDesktop]);
 
   return (
-    <Card
-      className={
-        "shadow-charts! w-full border-none dark:bg-white/20 " + props?.className
-      }
-    >
-      <CardHeader>
-        <CardTitle className="h-8 max-md:hidden">
-          <div className="flex w-full items-center justify-between">
-            {titles[chart]}{" "}
-            {chart === "area" ? (
-              <TimeIntervalSelector
-                value={selectedTimeInterval}
-                onValueChange={(value) =>
-                  setSelectedTimeInterval(value as ChartTimeIntervals)
-                }
-              />
-            ) : null}
-          </div>
-        </CardTitle>
-        <Card className="flex-row p-1 md:hidden gap-0">
-          {Object.keys(titles).map((title) => (
+    <Card className={cn("w-full", props.className)}>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <div className="space-y-0.5 max-lg:hidden">
+          <CardTitle className="text-sm font-semibold">
+            {meta[chart].title}
+          </CardTitle>
+          <CardDescription className="text-xs">
+            {meta[chart].subtitle}
+          </CardDescription>
+        </div>
+
+        <div className="flex w-full items-center gap-1 rounded-lg bg-muted p-1 lg:hidden">
+          {(Object.keys(meta) as ChartProps["variant"][]).map((key) => (
             <Button
-              key={title}
-              onClick={() => setChart(title as ChartProps["variant"])}
-              variant={chart === title ? "secondary" : "ghost"}
-              size="sm"
-              className="w-1/2"
+              key={key}
+              type="button"
+              onClick={() => setChart(key)}
+              variant={chart === key ? "secondary" : "ghost"}
+              size="xs"
+              className={cn(
+                "flex-1",
+                chart === key && "bg-background shadow-xs"
+              )}
             >
-              {titles[title as ChartProps["variant"]]}
+              {meta[key].title}
             </Button>
           ))}
-        </Card>
+        </div>
+
+        {chart === "area" ? (
+          <TimeIntervalSelector
+            value={selectedTimeInterval}
+            onValueChange={(value) =>
+              setSelectedTimeInterval(value as ChartTimeIntervals)
+            }
+          />
+        ) : null}
       </CardHeader>
-      <CardContent className="flex flex-row items-end text-green-500">
+
+      <CardContent className="pt-2">
         {chart === "area" ? (
           <HistoryChart interval={selectedTimeInterval} />
         ) : (
