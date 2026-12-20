@@ -1,12 +1,11 @@
 import { useState, useMemo } from "react";
 import { columns } from "./data-table-columns";
 import {
+  type ColumnVisibilityState,
+  type RowSelectionState,
   type SortingState,
-  type VisibilityState,
   flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table";
 import {
   Table,
@@ -18,20 +17,21 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
+import { dataTableFeatures } from "./data-table-interfaces";
 import { mapHoldingsToAssetsInfo } from "./map-holdings-to-assets-info";
 
 export function DataTable({ data }: { data: Holding[] }) {
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = useState({});
+  const [columnVisibility, setColumnVisibility] =
+    useState<ColumnVisibilityState>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const tableData = useMemo(() => mapHoldingsToAssetsInfo(data), [data]);
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: tableData,
     columns,
     onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     state: {

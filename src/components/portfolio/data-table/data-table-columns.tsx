@@ -11,7 +11,11 @@ import PerformanceLabel from "../performance-tiles/labels/performance-label";
 import SortableHeaderHOF from "./sort-button";
 import AddTransactionDialog from "../portfolio-header/add-transaction-dialog";
 import AvatarWithSkeleton from "@/components/ui/avatar-with-skeleton";
-import type { AssetsInfo, Coin } from "./data-table-interfaces";
+import type {
+  AssetsInfo,
+  Coin,
+  DataTableFeatures,
+} from "./data-table-interfaces";
 import RemoveAssetDialog from "./remove-asset-dialog";
 import { useState } from "react";
 import { Ellipsis, Plus } from "lucide-react";
@@ -20,10 +24,10 @@ import AmountLabel from "../performance-tiles/labels/amount-label";
 const createChangeColumn = (
   accessorKey: keyof AssetsInfo,
   label: string
-): ColumnDef<AssetsInfo> => ({
+): ColumnDef<DataTableFeatures, AssetsInfo> => ({
   accessorKey,
   header: SortableHeaderHOF(label),
-  cell: ({ row }: CellContext<AssetsInfo, unknown>) => (
+  cell: ({ row }: CellContext<DataTableFeatures, AssetsInfo, unknown>) => (
     <div className="flex items-center justify-end">
       <PerformanceLabel
         hidable={false}
@@ -33,7 +37,7 @@ const createChangeColumn = (
   ),
 });
 
-export const columns: ColumnDef<AssetsInfo>[] = [
+export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
   {
     accessorKey: "name",
     header: SortableHeaderHOF("Name"),

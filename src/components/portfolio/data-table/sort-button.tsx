@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import type { HeaderContext } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
-import type { AssetsInfo } from "./data-table-interfaces";
+import type { AssetsInfo, DataTableFeatures } from "./data-table-interfaces";
 
 export default function sortableHeaderHOF(label: string) {
-  return ({ column }: HeaderContext<AssetsInfo, unknown>) => (
+  return ({ column }: HeaderContext<DataTableFeatures, AssetsInfo, unknown>) => (
     <Button
       variant="ghost"
       size="sm"
