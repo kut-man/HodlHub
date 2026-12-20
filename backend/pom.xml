@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.example</groupId>
-    <artifactId>HodlHub</artifactId>
-    <version>0.0.1 </version>
-    <name>HodlHub</name>
-    <description>HodlHub</description>
+    <artifactId>hodlhub-backend</artifactId>
+    <version>0.0.1</version>
+    <name>hodlhub-backend</name>
+    <description>HodlHub Backend</description>
     <properties>
         <!--Change it to 22-->
         <java.version>17</java.version>
@@ -84,7 +84,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <image>
-                        <name>hodlhub</name>
+                        <name>hodlhub-backend</name>
                     </image>
                 </configuration>
             </plugin>
