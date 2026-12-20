@@ -1,6 +1,7 @@
 import PortfolioList from "@/components/portfolio/portfolio-list/portfolio-list";
 import { DataTable } from "@/components/portfolio/data-table/data-table";
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import PortfolioInsights from "@/components/portfolio/portfolio-insights";
 import type { ApiResponse } from "@/lib/auth-context";
 import type {
@@ -20,7 +21,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
-import { AppHeader } from "@/components/shared/app-header";
+import { AppHeader, AppHeaderGroup } from "@/components/shared/app-header";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import {
   GlobalContext,
   type GlobalContextValue,
@@ -174,20 +177,21 @@ export default function Portfolio() {
             />
 
             <SidebarInset className="min-w-0">
-              <AppHeader
-                left={
-                  <>
-                    <SidebarTrigger />
-                    <Separator
-                      orientation="vertical"
-                      className="h-4 data-vertical:self-center"
-                    />
-                    <span className="truncate text-sm font-medium text-muted-foreground">
-                      {portfolio?.name ?? "Portfolio"}
-                    </span>
-                  </>
-                }
-              />
+              <AppHeader>
+                <AppHeaderGroup>
+                  <SidebarTrigger />
+                  <Separator
+                    orientation="vertical"
+                    className="h-4 data-vertical:self-center"
+                  />
+                  <span className="truncate text-sm font-medium text-muted-foreground">
+                    {portfolio?.name ?? "Portfolio"}
+                  </span>
+                </AppHeaderGroup>
+                <AppHeaderGroup>
+                  <ThemeToggle />
+                </AppHeaderGroup>
+              </AppHeader>
               <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
                 {isPortfolioError ? (
                   <ErrorState
@@ -222,7 +226,15 @@ export default function Portfolio() {
           </SidebarProvider>
         ) : (
           <div className="flex min-h-screen flex-col">
-            <AppHeader right={<AccountActions compact />} />
+            <AppHeader>
+              <Link to="/" aria-label="HodlHub" className="flex items-center">
+                <BrandLogo />
+              </Link>
+              <AppHeaderGroup>
+                <ThemeToggle />
+                <AccountActions compact />
+              </AppHeaderGroup>
+            </AppHeader>
             <div className="flex flex-1 items-center justify-center p-4 sm:p-6">
               <EmptyDashboard />
             </div>

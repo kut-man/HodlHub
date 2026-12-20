@@ -1,6 +1,19 @@
+import { Link } from "react-router-dom";
 import Authentication from "./authentication/authentication";
-import { AppHeader } from "@/components/shared/app-header";
+import { AppHeader, AppHeaderGroup } from "@/components/shared/app-header";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export default function Header() {
-  return <AppHeader contained right={<Authentication />} />;
+  return (
+    <AppHeader>
+      <Link to="/" aria-label="HodlHub" className="flex items-center">
+        <BrandLogo />
+      </Link>
+      <AppHeaderGroup>
+        <ThemeToggle />
+        <Authentication />
+      </AppHeaderGroup>
+    </AppHeader>
+  );
 }

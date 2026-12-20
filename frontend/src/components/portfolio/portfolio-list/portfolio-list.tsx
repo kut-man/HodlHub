@@ -34,7 +34,7 @@ export default function PortfolioList({
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border p-2">
+      <SidebarHeader className="h-12 justify-center border-b border-sidebar-border p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
