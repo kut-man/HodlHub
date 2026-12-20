@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import AddTransactionDialog from "./add-transaction-dialog";
-import PerformanceLabel from "../performance-tiles/labels/performance-label";
 import ProfitLossLabel from "../performance-tiles/labels/profit-loss-label";
 import BalanceLabel from "../performance-tiles/labels/balance-label";
 import { GlobalContext } from "@/pages/portfolio";
@@ -57,36 +56,31 @@ export default function PortfolioHeader({
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-baseline gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <BalanceLabel
             balance={totalAmount}
-            className="text-3xl font-semibold tracking-tight sm:text-4xl"
+            className="text-3xl leading-none font-semibold tracking-tight sm:text-4xl"
           />
           {!isEmptyPortfolio ? (
-            <DeltaBadge value={valueChange24h} variant="pill" showIcon={false}>
+            <DeltaBadge value={valueChange24h} variant="pill">
               <ProfitLossLabel
                 profitLoss={valueChange24h}
                 className="text-xs"
               />
               {valueChangePercentage24h !== 0 ? (
-                <span className="ml-1 inline-flex items-center">
-                  (
-                  <PerformanceLabel
-                    className="text-xs"
-                    performance={valueChangePercentage24h}
-                  />
-                  )
+                <span className="tabular-nums">
+                  ({!privacy ? "••••" : `${Math.abs(valueChangePercentage24h).toFixed(2)}%`})
                 </span>
               ) : null}
-              <span className="ml-1 opacity-75">24h</span>
+              <span className="opacity-70">24h</span>
             </DeltaBadge>
           ) : null}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {setShowCharts ? (
-          <div className="mr-2 hidden items-center gap-2 sm:inline-flex">
+          <div className="mr-1 hidden items-center gap-2 xl:inline-flex">
             <Switch
               defaultChecked={true}
               onCheckedChange={() => setShowCharts((prev: boolean) => !prev)}

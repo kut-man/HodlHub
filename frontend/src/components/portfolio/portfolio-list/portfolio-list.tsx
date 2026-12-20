@@ -29,15 +29,19 @@ export default function PortfolioList({
 }: PortfolioListProps) {
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-12 justify-center border-b border-sidebar-border px-3">
+      <SidebarHeader className="h-12 justify-center border-b border-sidebar-border p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild className="h-8 gap-2.5 px-1.5">
+            <SidebarMenuButton
+              asChild
+              tooltip="HodlHub"
+              className="h-8 gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+            >
               <Link to="/">
                 <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
                   H
                 </div>
-                <span className="truncate text-sm font-semibold tracking-tight">
+                <span className="truncate text-sm font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
                   HodlHub
                 </span>
               </Link>

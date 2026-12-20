@@ -186,7 +186,10 @@ export default function Portfolio() {
               <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur">
                 <div className="flex min-w-0 items-center gap-2">
                   <SidebarTrigger />
-                  <Separator orientation="vertical" className="h-4" />
+                  <Separator
+                    orientation="vertical"
+                    className="h-4 data-vertical:self-center"
+                  />
                   <span className="truncate text-sm font-medium text-muted-foreground">
                     {portfolio?.name ?? "Portfolio"}
                   </span>

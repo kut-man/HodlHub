@@ -10,7 +10,7 @@ export default function sortableHeaderHOF(label: string) {
       <Button
         variant="ghost"
         size="xs"
-        className="-mx-2 gap-1 font-medium text-muted-foreground hover:text-foreground"
+        className="h-auto gap-1 px-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"
         onClick={() => column.toggleSorting(sorted === "asc")}
       >
         {label}

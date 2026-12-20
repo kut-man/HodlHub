@@ -58,7 +58,7 @@ export default function Chart(props: ChartProps) {
           </CardDescription>
         </div>
 
-        <div className="flex w-full items-center gap-1 rounded-lg bg-muted p-1 lg:hidden">
+        <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-0.5 lg:hidden">
           {(Object.keys(meta) as ChartProps["variant"][]).map((key) => (
             <Button
               key={key}
@@ -67,8 +67,8 @@ export default function Chart(props: ChartProps) {
               variant={chart === key ? "secondary" : "ghost"}
               size="xs"
               className={cn(
-                "flex-1",
-                chart === key && "bg-background shadow-xs"
+                "px-2.5",
+                chart === key && "bg-background shadow-2xs"
               )}
             >
               {meta[key].title}

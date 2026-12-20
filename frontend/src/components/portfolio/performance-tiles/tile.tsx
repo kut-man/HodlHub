@@ -24,37 +24,35 @@ export default function Tile({
         <span className="text-xs font-medium text-muted-foreground">
           {description}
         </span>
-        <div className="flex items-baseline justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            {avatarSrc ? (
-              <AvatarWithSkeleton
-                className="size-6 shrink-0"
-                alt={`${description} icon`}
-                src={avatarSrc}
-              />
-            ) : null}
-            <span className="truncate text-lg font-semibold tracking-tight">
-              {typeof title === "number" ? (
-                <ProfitLossLabel
-                  neutral
-                  className="text-lg font-semibold text-foreground"
-                  profitLoss={title}
-                />
-              ) : (
-                title
-              )}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 text-xs">
-            {profitLoss !== undefined ? (
+        <div className="flex items-center gap-2">
+          {avatarSrc ? (
+            <AvatarWithSkeleton
+              className="size-5 shrink-0"
+              alt={`${description} icon`}
+              src={avatarSrc}
+            />
+          ) : null}
+          <span className="truncate text-lg leading-tight font-semibold tracking-tight">
+            {typeof title === "number" ? (
               <ProfitLossLabel
-                className="text-xs text-muted-foreground"
                 neutral
-                profitLoss={profitLoss}
+                className="text-lg font-semibold text-foreground"
+                profitLoss={title}
               />
-            ) : null}
-            <PerformanceLabel className="text-xs" performance={performance} />
-          </div>
+            ) : (
+              title
+            )}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 text-xs">
+          {profitLoss !== undefined ? (
+            <ProfitLossLabel
+              className="text-xs text-muted-foreground"
+              neutral
+              profitLoss={profitLoss}
+            />
+          ) : null}
+          <PerformanceLabel className="text-xs" performance={performance} />
         </div>
       </CardContent>
     </Card>

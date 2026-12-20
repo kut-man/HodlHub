@@ -43,19 +43,22 @@ export default function AccountActions() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <SidebarMenuButton size="lg" className="w-full gap-2.5">
+          <SidebarMenuButton
+            size="lg"
+            className="w-full gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+          >
             <AvatarWithSkeleton
-              className="size-8 shrink-0"
+              className="size-7 shrink-0"
               alt={data.name}
               src={data.avatar}
             />
-            <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+            <div className="grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
               <span className="truncate font-medium">{data.name}</span>
               <span className="truncate text-xs text-muted-foreground">
                 {data.email}
               </span>
             </div>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
