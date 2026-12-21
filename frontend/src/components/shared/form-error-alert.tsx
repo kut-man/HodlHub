@@ -1,6 +1,6 @@
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 export function FormErrorAlert({
   message,

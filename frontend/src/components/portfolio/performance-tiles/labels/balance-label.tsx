@@ -1,6 +1,6 @@
 import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { formatUsd } from "@/lib/format";
 
 interface BalanceProps {
@@ -14,8 +14,8 @@ export default function BalanceLabel({
   className,
   hidable = true,
 }: BalanceProps) {
-  const { privacy } = useContext(GlobalContext);
-  const visible = privacy || !hidable;
+  const { showBalances } = useContext(GlobalContext);
+  const visible = showBalances || !hidable;
 
   return (
     <span className={cn("tabular-nums", className)}>

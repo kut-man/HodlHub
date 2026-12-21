@@ -2,7 +2,7 @@ import { add, format, set } from "date-fns";
 import { Calendar as CalendarIcon, Clock2Icon } from "lucide-react";
 import React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import {
   Popover,

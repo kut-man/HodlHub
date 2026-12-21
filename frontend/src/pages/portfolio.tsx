@@ -1,6 +1,6 @@
 import PortfolioList from "@/components/portfolio/portfolio-list/portfolio-list";
 import { DataTable } from "@/components/portfolio/data-table/data-table";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import PortfolioInsights from "@/components/portfolio/portfolio-insights";
 import type { ApiResponse } from "@/lib/auth-context";
@@ -8,7 +8,7 @@ import type {
   PortfolioFields,
   PortfolioListFields,
 } from "@/components/portfolio/portfolio-dialog/portfolio-dialog-interfaces";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { apiFetch, PORTFOLIO_URL } from "@/lib/api";
 import EmptyDashboard from "@/components/portfolio/empty-dashboard";
 import PortfolioHeader from "@/components/portfolio/portfolio-header/portfolio-header";
@@ -59,18 +59,21 @@ function PortfolioContentSkeleton() {
 }
 
 export default function Portfolio() {
-  const [visibility, setVisibility] = useState(
+  const [showBalances, setShowBalances] = useState(
     localStorage.getItem("privacyMode")
       ? localStorage.getItem("privacyMode") === "true"
       : true
   );
-  const [portfolio, setPortfolio] = useState<GlobalContextValue["portfolio"]>();
-  const [activePortfolio, setActivePortfolio] = useState<PortfolioFields>();
-
-  const queryClient = useQueryClient();
+  const [selectedPortfolioId, setSelectedPortfolioId] = useState<number | null>(
+    () => {
+      const saved = sessionStorage.getItem("selectedPortfolio");
+      const parsed = saved ? Number.parseInt(saved, 10) : Number.NaN;
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+  );
 
   function changeVisibility() {
-    setVisibility((prev) => {
+    setShowBalances((prev) => {
       localStorage.setItem("privacyMode", (!prev).toString());
       return !prev;
     });
@@ -90,23 +93,20 @@ export default function Portfolio() {
     refetchOnWindowFocus: false,
   });
 
-  useEffect(() => {
-    if (portfolioListData?.data && portfolioListData.data.length > 0) {
-      const selectedPortfolioId = sessionStorage.getItem("selectedPortfolio");
-      const selectedPortfolio = selectedPortfolioId
-        ? (portfolioListData.data.find(
-            (p) => p.id === parseInt(selectedPortfolioId, 10)
-          ) ?? portfolioListData.data[0])
-        : portfolioListData.data[0];
+  const portfolios = portfolioListData?.data;
+  const selectedPortfolio =
+    (selectedPortfolioId !== null
+      ? portfolios?.find((p) => p.id === selectedPortfolioId)
+      : undefined) ?? portfolios?.[0];
 
-      setPortfolio({
+  const portfolio: GlobalContextValue["portfolio"] = selectedPortfolio
+    ? {
         id: selectedPortfolio.id,
         name: selectedPortfolio.name,
         color: selectedPortfolio.color,
         avatar: selectedPortfolio.avatar,
-      });
-    }
-  }, [portfolioListData]);
+      }
+    : undefined;
 
   const {
     data: portfolioData,
@@ -123,39 +123,26 @@ export default function Portfolio() {
       : skipToken,
   });
 
-  useEffect(() => {
-    if (portfolioData?.data) {
-      const latest = portfolioData.data;
-      setActivePortfolio(latest);
-
-      queryClient.setQueryData(
-        ["portfolio"],
-        (oldData: ApiResponse<PortfolioListFields[]> | undefined) => {
-          if (!oldData?.data) return oldData;
-          return {
-            ...oldData,
-            data: oldData.data.map((p) =>
-              p.id === latest.id
-                ? { ...p, totalAmount: latest.totalAmount }
-                : p
-            ),
-          };
-        }
-      );
-    }
-  }, [portfolioData, queryClient]);
+  const activePortfolio = portfolioData?.data;
+  const sidebarPortfolios =
+    portfolios && activePortfolio
+      ? portfolios.map((p) =>
+          p.id === activePortfolio.id
+            ? { ...p, totalAmount: activePortfolio.totalAmount }
+            : p
+        )
+      : portfolios;
 
   const switchPortfolio = (
     portfolioValues: GlobalContextValue["portfolio"]
   ) => {
-    if (!portfolioValues || (portfolio && portfolio.id === portfolioValues.id))
-      return;
-    setPortfolio(portfolioValues);
+    if (!portfolioValues || portfolio?.id === portfolioValues.id) return;
+    setSelectedPortfolioId(portfolioValues.id);
     sessionStorage.setItem("selectedPortfolio", portfolioValues.id.toString());
   };
 
   return (
-    <GlobalContext.Provider value={{ privacy: visibility, portfolio }}>
+    <GlobalContext.Provider value={{ showBalances, portfolio }}>
       <div className="min-h-screen w-full bg-background">
         {isPortfolioListPending ? (
           <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
@@ -169,10 +156,10 @@ export default function Portfolio() {
               onRetry={() => refetchPortfolioList()}
             />
           </div>
-        ) : portfolioListData?.data?.length ? (
+        ) : sidebarPortfolios?.length ? (
           <SidebarProvider>
             <PortfolioList
-              data={portfolioListData.data}
+              data={sidebarPortfolios}
               switchPortfolio={switchPortfolio}
             />
 
@@ -198,9 +185,9 @@ export default function Portfolio() {
                     title="Couldn't load portfolio details"
                     onRetry={() => refetchPortfolio()}
                   />
-                ) : !activePortfolio || portfolio?.id !== activePortfolio.id ? (
+                ) : !activePortfolio ? (
                   <PortfolioContentSkeleton />
-                ) : activePortfolio.holdings ? (
+                ) : activePortfolio.holdings?.length ? (
                   <>
                     <PortfolioInsights
                       data={activePortfolio}

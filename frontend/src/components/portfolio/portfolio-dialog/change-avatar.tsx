@@ -4,7 +4,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { emojis, avatarBackground, type AvatarValues } from "./avatar-assets";
 import type { ChangeAvatarProps } from "./portfolio-dialog-interfaces";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 export function ChangeAvatar({
   changeProfileAvatar,

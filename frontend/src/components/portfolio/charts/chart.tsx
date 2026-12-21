@@ -12,7 +12,7 @@ import TimeIntervalSelector from "./time-interval-selector";
 import HistoryChart from "./history-chart";
 import { AllocationChart } from "./allocation-chart";
 import { useMediaQuery } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 interface ChartProps {
   variant: "area" | "donut";

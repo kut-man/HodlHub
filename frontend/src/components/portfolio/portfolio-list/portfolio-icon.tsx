@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { AvatarValues } from "../portfolio-dialog/avatar-assets";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 type PortfolioIconProps = AvatarValues & {
   size?: "small" | "medium" | "large";

@@ -19,7 +19,7 @@ const CHART_PALETTE = [
 ];
 
 export function AllocationChart({ data }: { data: Holding[] }) {
-  const { privacy } = useContext(GlobalContext);
+  const { showBalances } = useContext(GlobalContext);
 
   const sortedHoldings = useMemo(
     () => [...data].sort((a, b) => b.totalValue - a.totalValue),
@@ -94,7 +94,7 @@ export function AllocationChart({ data }: { data: Holding[] }) {
                   <div className="flex flex-1 items-center justify-between gap-4">
                     <span className="text-muted-foreground">{name}</span>
                     <span className="font-medium tabular-nums">
-                      {formatUsd(Number(value), privacy)}
+                      {formatUsd(Number(value), showBalances)}
                     </span>
                   </div>
                 )}
@@ -128,7 +128,7 @@ export function AllocationChart({ data }: { data: Holding[] }) {
               </span>
             </span>
             <span className="shrink-0 text-muted-foreground tabular-nums">
-              {formatPercent(item.percentage, { visible: privacy, decimals: 1 })}
+              {formatPercent(item.percentage, { visible: showBalances, decimals: 1 })}
             </span>
           </li>
         ))}
