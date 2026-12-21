@@ -6,8 +6,8 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
-import { GlobalContext } from "@/lib/portfolio-context";
-import { useContext, useMemo } from "react";
+import { usePortfolioContext } from "@/lib/portfolio-context";
+import { useMemo } from "react";
 import { formatPercent, formatUsd } from "@/lib/format";
 
 const CHART_PALETTE = [
@@ -19,7 +19,7 @@ const CHART_PALETTE = [
 ];
 
 export function AllocationChart({ data }: { data: Holding[] }) {
-  const { showBalances } = useContext(GlobalContext);
+  const { showBalances } = usePortfolioContext();
 
   const sortedHoldings = useMemo(
     () => [...data].sort((a, b) => b.totalValue - a.totalValue),

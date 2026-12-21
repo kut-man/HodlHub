@@ -1,5 +1,4 @@
-import { GlobalContext } from "@/lib/portfolio-context";
-import { useContext } from "react";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import { cn } from "cn";
 import { PRIVACY_MASK } from "@/lib/format";
 
@@ -14,7 +13,7 @@ export default function AmountLabel({
   className,
   hidable = true,
 }: AmountProps) {
-  const { showBalances } = useContext(GlobalContext);
+  const { showBalances } = usePortfolioContext();
   const visible = showBalances || !hidable;
 
   return (

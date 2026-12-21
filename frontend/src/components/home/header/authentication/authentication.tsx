@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { AuthAction } from "../header-types";
 import AuthenticationDialog from "./authentication-dialog";
-import { useAuthContext } from "@/lib/use-auth-context";
+import { useAuthContext } from "@/lib/auth-context";
 
 export default function Authentication() {
   const { isLoggedIn } = useAuthContext();

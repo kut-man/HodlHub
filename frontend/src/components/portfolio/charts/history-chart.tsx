@@ -1,5 +1,4 @@
-import { GlobalContext } from "@/lib/portfolio-context";
-import { useContext } from "react";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
 import type { ApiResponse } from "@/lib/auth-context";
 import { skipToken, useQuery } from "@tanstack/react-query";
@@ -24,7 +23,7 @@ export default function HistoryChart({
 }: {
   interval: ChartTimeIntervals;
 }) {
-  const { showBalances, portfolio } = useContext(GlobalContext);
+  const { showBalances, portfolio } = usePortfolioContext();
 
   const {
     data: portfolioData,

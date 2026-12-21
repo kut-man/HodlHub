@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Ellipsis, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,12 +10,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { apiFetch, PORTFOLIO_URL } from "@/lib/api";
-import { GlobalContext } from "@/lib/portfolio-context";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import PortfolioDialog from "../portfolio-dialog/portfolio-dialog";
 import { ConfirmDestructiveDialog } from "@/components/shared/confirm-destructive-dialog";
 
 export function PortfolioActions() {
-  const { portfolio } = useContext(GlobalContext);
+  const { portfolio } = usePortfolioContext();
   const [editOpen, setEditOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
 

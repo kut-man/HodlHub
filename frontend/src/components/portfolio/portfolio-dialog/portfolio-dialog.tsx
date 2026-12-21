@@ -8,11 +8,11 @@ import {
 } from "@/components/ui/dialog";
 import { ChangeAvatar } from "./change-avatar";
 import { UpsertPortfolio } from "./upsert-portfolio";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { avatarBackground, type AvatarValues, emojis } from "./avatar-assets";
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GlobalContext } from "@/lib/portfolio-context";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 
 function createRandomAvatar(): AvatarValues {
   return {
@@ -29,7 +29,7 @@ function PortfolioDialogBody({
   editPortfolio?: boolean;
   onCloseDialog: () => void;
 }) {
-  const { portfolio } = useContext(GlobalContext);
+  const { portfolio } = usePortfolioContext();
   const [isAvatarDialogPage, setIsAvatarDialogPage] = useState(false);
   const [portfolioName, setPortfolioName] = useState(() =>
     editPortfolio && portfolio ? portfolio.name : ""

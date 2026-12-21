@@ -1,7 +1,7 @@
 import { type PropsWithChildren } from "react";
 import { Navigate } from "react-router";
 
-import { useAuthContext } from "./use-auth-context";
+import { useAuthContext } from "./auth-context";
 
 type ProtectedRouteProps = PropsWithChildren;
 

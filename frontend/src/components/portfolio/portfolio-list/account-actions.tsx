@@ -13,7 +13,7 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { apiFetch, LOGOUT_URL } from "@/lib/api";
-import { useAuthContext } from "@/lib/use-auth-context";
+import { useAuthContext } from "@/lib/auth-context";
 import { cn } from "cn";
 import { useQueryClient } from "@tanstack/react-query";
 import ProfileDialog from "./profile-dialog/profile-dialog";

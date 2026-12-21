@@ -25,8 +25,8 @@ import { AppHeader, AppHeaderGroup } from "@/components/shared/app-header";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import {
-  GlobalContext,
-  type GlobalContextValue,
+  PortfolioContext,
+  type PortfolioContextValue,
 } from "@/lib/portfolio-context";
 import AccountActions from "@/components/portfolio/portfolio-list/account-actions";
 
@@ -56,6 +56,13 @@ function PortfolioContentSkeleton() {
       <Skeleton className="h-56 w-full rounded-xl" />
     </div>
   );
+}
+
+function getDefaultSidebarOpen() {
+  const match = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith("sidebar_state="));
+  return match ? match.split("=")[1] === "true" : true;
 }
 
 export default function Portfolio() {
@@ -99,7 +106,7 @@ export default function Portfolio() {
       ? portfolios?.find((p) => p.id === selectedPortfolioId)
       : undefined) ?? portfolios?.[0];
 
-  const portfolio: GlobalContextValue["portfolio"] = selectedPortfolio
+  const portfolio: PortfolioContextValue["portfolio"] = selectedPortfolio
     ? {
         id: selectedPortfolio.id,
         name: selectedPortfolio.name,
@@ -134,7 +141,7 @@ export default function Portfolio() {
       : portfolios;
 
   const switchPortfolio = (
-    portfolioValues: GlobalContextValue["portfolio"]
+    portfolioValues: PortfolioContextValue["portfolio"]
   ) => {
     if (!portfolioValues || portfolio?.id === portfolioValues.id) return;
     setSelectedPortfolioId(portfolioValues.id);
@@ -142,7 +149,7 @@ export default function Portfolio() {
   };
 
   return (
-    <GlobalContext value={{ showBalances, portfolio }}>
+    <PortfolioContext value={{ showBalances, portfolio }}>
       <div className="min-h-screen w-full bg-background">
         {isPortfolioListPending ? (
           <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
@@ -157,7 +164,7 @@ export default function Portfolio() {
             />
           </div>
         ) : sidebarPortfolios?.length ? (
-          <SidebarProvider>
+          <SidebarProvider defaultOpen={getDefaultSidebarOpen()}>
             <PortfolioList
               data={sidebarPortfolios}
               switchPortfolio={switchPortfolio}
@@ -228,6 +235,6 @@ export default function Portfolio() {
           </div>
         )}
       </div>
-    </GlobalContext>
+    </PortfolioContext>
   );
 }

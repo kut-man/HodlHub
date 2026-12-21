@@ -12,8 +12,8 @@ import type { PortfolioDialogProps } from "./portfolio-dialog-interfaces";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import { useContext, useEffect } from "react";
-import { GlobalContext } from "@/lib/portfolio-context";
+import { useEffect } from "react";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import {
   upsertPortfolioAsync,
   type UpsertPortfolioAsyncProps,
@@ -34,7 +34,7 @@ export function UpsertPortfolio({
   portfolioName = "",
   setPortfolioName,
 }: PortfolioDialogProps) {
-  const { portfolio } = useContext(GlobalContext);
+  const { portfolio } = usePortfolioContext();
   const {
     register,
     handleSubmit,

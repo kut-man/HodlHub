@@ -1,4 +1,3 @@
-import { useContext } from "react";
 import { Eye, EyeOff, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -6,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import AddTransactionDialog from "./add-transaction-dialog";
 import ProfitLossLabel from "../performance-tiles/labels/profit-loss-label";
 import BalanceLabel from "../performance-tiles/labels/balance-label";
-import { GlobalContext } from "@/lib/portfolio-context";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import { PortfolioActions } from "./portfolio-actions";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
 import { DeltaBadge } from "@/components/shared/delta-badge";
@@ -31,7 +30,7 @@ export default function PortfolioHeader({
   valueChange24h,
   valueChangePercentage24h,
 }: PortfolioHeaderProps) {
-  const { showBalances, portfolio } = useContext(GlobalContext);
+  const { showBalances, portfolio } = usePortfolioContext();
   if (!portfolio) return null;
   const { color, avatar, name } = portfolio;
 

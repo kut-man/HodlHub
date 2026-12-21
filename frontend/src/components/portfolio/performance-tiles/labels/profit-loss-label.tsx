@@ -1,5 +1,4 @@
-import { GlobalContext } from "@/lib/portfolio-context";
-import { useContext } from "react";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import { cn } from "cn";
 import { formatSignedUsd } from "@/lib/format";
 
@@ -14,7 +13,7 @@ export default function ProfitLossLabel({
   className,
   neutral = false,
 }: ProfitLossLabelProps) {
-  const { showBalances } = useContext(GlobalContext);
+  const { showBalances } = usePortfolioContext();
 
   return (
     <span

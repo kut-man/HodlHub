@@ -1,5 +1,4 @@
-import { GlobalContext } from "@/lib/portfolio-context";
-import { useContext } from "react";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import { DeltaBadge } from "@/components/shared/delta-badge";
 import { formatPercent } from "@/lib/format";
 
@@ -16,7 +15,7 @@ export default function PerformanceLabel({
   hidable = true,
   variant = "text",
 }: PerformanceLabelProps) {
-  const { showBalances } = useContext(GlobalContext);
+  const { showBalances } = usePortfolioContext();
   const visible = showBalances || !hidable;
 
   return (

@@ -1,10 +1,9 @@
 import BalanceLabel from "../performance-tiles/labels/balance-label";
 import PortfolioIcon from "./portfolio-icon";
 import type { PortfolioListFields } from "../portfolio-dialog/portfolio-dialog-interfaces";
-import { useContext } from "react";
 import {
-  GlobalContext,
-  type GlobalContextValue,
+  usePortfolioContext,
+  type PortfolioContextValue,
 } from "@/lib/portfolio-context";
 import {
   SidebarMenuButton,
@@ -20,9 +19,9 @@ export default function PortfolioItem({
   totalAmount,
   onClick,
 }: PortfolioListFields & {
-  onClick: (portfolioValues: GlobalContextValue["portfolio"]) => void;
+  onClick: (portfolioValues: PortfolioContextValue["portfolio"]) => void;
 }) {
-  const { portfolio } = useContext(GlobalContext);
+  const { portfolio } = usePortfolioContext();
   const { setOpenMobile } = useSidebar();
   const isActive = id === portfolio?.id;
 

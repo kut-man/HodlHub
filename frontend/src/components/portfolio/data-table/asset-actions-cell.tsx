@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Ellipsis, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,13 +10,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { apiFetch, PORTFOLIO_URL } from "@/lib/api";
-import { GlobalContext } from "@/lib/portfolio-context";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import AddTransactionDialog from "../portfolio-header/add-transaction-dialog";
 import { ConfirmDestructiveDialog } from "@/components/shared/confirm-destructive-dialog";
 import type { Coin } from "./data-table-interfaces";
 
 export function AssetActionsCell({ coin }: { coin: Coin }) {
-  const { portfolio } = useContext(GlobalContext);
+  const { portfolio } = usePortfolioContext();
   const [txOpen, setTxOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
 

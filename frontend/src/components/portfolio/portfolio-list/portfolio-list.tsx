@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import PortfolioDialog from "../portfolio-dialog/portfolio-dialog";
 import PortfolioItem from "./portfolio-item";
 import type { PortfolioListFields } from "../portfolio-dialog/portfolio-dialog-interfaces";
-import type { GlobalContextValue } from "@/lib/portfolio-context";
+import type { PortfolioContextValue } from "@/lib/portfolio-context";
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +22,9 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import AccountActions from "./account-actions";
 
 export interface PortfolioListProps {
-  switchPortfolio: (portfolioValues: GlobalContextValue["portfolio"]) => void;
+  switchPortfolio: (
+    portfolioValues: PortfolioContextValue["portfolio"]
+  ) => void;
   data: PortfolioListFields[];
 }
 

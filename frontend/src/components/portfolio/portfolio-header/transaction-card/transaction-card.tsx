@@ -7,10 +7,10 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { useForm, useWatch } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import TransactionCardInputs from "./transaction-card-inputs";
 import type TransactionTypes from "../transaction-types";
-import { GlobalContext } from "@/lib/portfolio-context";
+import { usePortfolioContext } from "@/lib/portfolio-context";
 import { apiFetch, TRANSACTION_URL } from "@/lib/api";
 import { toast } from "sonner";
 import { FormErrorAlert } from "@/components/shared/form-error-alert";
@@ -48,7 +48,7 @@ export default function TransactionCard({
   const [selectedCoin, setSelectedCoin] = useState<Coin>();
   const [selectedTime, setSelectedTime] = useState(new Date());
   const [validationError, setValidationError] = useState<string | null>(null);
-  const { portfolio } = useContext(GlobalContext);
+  const { portfolio } = usePortfolioContext();
 
   const queryClient = useQueryClient();
 

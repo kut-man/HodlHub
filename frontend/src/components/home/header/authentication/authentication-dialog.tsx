@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Register from "./register";
 import { AuthAction } from "../header-types";
 import Login from "./login";
-import { useAuthContext } from "@/lib/use-auth-context";
+import { useAuthContext } from "@/lib/auth-context";
 
 interface AuthenticationDialogProps {
   setDialog: React.Dispatch<

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EditProfile } from "./edit-profile";
 import { useState } from "react";
 import { ChangeAvatar } from "./change-avatar";
-import { useAuthContext } from "@/lib/use-auth-context";
+import { useAuthContext } from "@/lib/auth-context";
 import { ArrowLeft } from "lucide-react";
 
 interface ProfileDialogProps {
