@@ -9,7 +9,6 @@ import BalanceLabel from "../performance-tiles/labels/balance-label";
 import { GlobalContext } from "@/lib/portfolio-context";
 import { PortfolioActions } from "./portfolio-actions";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
-import type { AvatarValues } from "../portfolio-dialog/avatar-assets";
 import { DeltaBadge } from "@/components/shared/delta-badge";
 import { formatPercent } from "@/lib/format";
 
@@ -33,7 +32,8 @@ export default function PortfolioHeader({
   valueChangePercentage24h,
 }: PortfolioHeaderProps) {
   const { showBalances, portfolio } = useContext(GlobalContext);
-  const { color, avatar, name } = portfolio as AvatarValues & { name: string };
+  if (!portfolio) return null;
+  const { color, avatar, name } = portfolio;
 
   return (
     <div className="flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">

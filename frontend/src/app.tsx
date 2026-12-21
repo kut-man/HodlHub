@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import Home from "./pages/home";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
@@ -7,8 +8,11 @@ import ProtectedRoute from "./lib/protected-route";
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { ErrorBoundary } from "./components/shared/error-boundary";
+import { PageLoader } from "./components/shared/page-loader";
 import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import { ThemeProvider } from "next-themes";
+
+const Portfolio = lazy(() => import("./pages/portfolio"));
 
 const router = createBrowserRouter([
   {
@@ -17,17 +21,13 @@ const router = createBrowserRouter([
   },
   {
     path: "portfolio",
-    HydrateFallback: () => null,
-    lazy: async () => {
-      const { default: Portfolio } = await import("./pages/portfolio");
-      return {
-        Component: () => (
-          <ProtectedRoute>
-            <Portfolio />
-          </ProtectedRoute>
-        ),
-      };
-    },
+    element: (
+      <ProtectedRoute>
+        <Suspense fallback={<PageLoader />}>
+          <Portfolio />
+        </Suspense>
+      </ProtectedRoute>
+    ),
   },
 ]);
 
