@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import TransactionCard from "./transaction-card/transaction-card";
-import TransactionTypes from "./transaction-types-enum";
+import TransactionTypes from "./transaction-types";
 import { type ReactNode, useState } from "react";
 
 export default function AddTransactionDialog({

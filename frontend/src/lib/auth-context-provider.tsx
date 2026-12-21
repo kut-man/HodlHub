@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { USER_URL } from "./api";
 import { useQuery } from "@tanstack/react-query";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageLoader } from "@/components/shared/page-loader";
 import { ErrorState } from "@/components/shared/error-state";
 import {
   AuthContext,
@@ -59,14 +59,7 @@ export default function AuthContextProvider({
   }
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-background p-6">
-        <div className="flex flex-col items-center gap-3">
-          <Skeleton className="size-8 rounded-md" />
-          <Skeleton className="h-3 w-24" />
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   const userData = data?.data

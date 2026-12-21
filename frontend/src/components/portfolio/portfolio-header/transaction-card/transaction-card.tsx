@@ -9,7 +9,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useContext, useState } from "react";
 import TransactionCardInputs from "./transaction-card-inputs";
-import type TransactionTypes from "../transaction-types-enum";
+import type TransactionTypes from "../transaction-types";
 import { GlobalContext } from "@/lib/portfolio-context";
 import { apiFetch, TRANSACTION_URL } from "@/lib/api";
 import { toast } from "sonner";

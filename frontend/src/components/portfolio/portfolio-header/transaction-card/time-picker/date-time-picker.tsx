@@ -1,4 +1,4 @@
-import { add, format, set } from "date-fns";
+import { format, set } from "date-fns";
 import { Calendar as CalendarIcon, Clock2Icon } from "lucide-react";
 import React from "react";
 
@@ -30,10 +30,14 @@ export function DateTimePicker({
       setDate(newDay);
       return;
     }
-    const diff = newDay.getTime() - date.getTime();
-    const diffInDays = diff / (1000 * 60 * 60 * 24);
-    const newDateFull = add(date, { days: Math.ceil(diffInDays) });
-    setDate(newDateFull);
+    setDate(
+      set(newDay, {
+        hours: date.getHours(),
+        minutes: date.getMinutes(),
+        seconds: 0,
+        milliseconds: 0,
+      })
+    );
   };
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
