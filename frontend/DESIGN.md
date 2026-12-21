@@ -12,7 +12,7 @@ Strict separation keeps shadcn/ui effortlessly updatable:
 | Directory | Ownership | Rule |
 | --- | --- | --- |
 | `src/components/ui/` | **100% pure shadcn/ui** | **Never** add custom files here and avoid custom edits. Re-sync anytime with `npm run ui:update`. |
-| `src/components/shared/` | **HodlHub reusable primitives** | App-owned UI building blocks composed *from* `components/ui/` (e.g. `BrandLogo`, `ErrorBoundary`, `ErrorState`, `EmptyState`, `AvatarWithSkeleton`, `DeltaBadge`, `FormErrorAlert`, `ConfirmDestructiveDialog`, `AvatarSettingRow`, `ThemeToggle`). |
+| `src/components/shared/` | **HodlHub reusable primitives** | App-owned UI building blocks composed *from* `components/ui/` (e.g. `AppHeader`, `BrandLogo`, `ErrorBoundary`, `ErrorState`, `EmptyState`, `AvatarWithSkeleton`, `DeltaBadge`, `FormErrorAlert`, `ConfirmDestructiveDialog`, `AvatarSettingRow`, `ThemeToggle`). |
 | `src/components/<domain>/` | **Feature components** | Domain UI (`home/`, `portfolio/`), built strictly from `components/ui/` + `components/shared/` + Tailwind tokens. |
 
 ### Updating shadcn/ui components

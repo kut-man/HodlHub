@@ -21,8 +21,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { AppHeader, AppHeaderGroup } from "@/components/shared/app-header";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import {
   GlobalContext,
   type GlobalContextValue,
@@ -176,8 +177,8 @@ export default function Portfolio() {
             />
 
             <SidebarInset className="min-w-0">
-              <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
-                <div className="flex min-w-0 items-center gap-2">
+              <AppHeader>
+                <AppHeaderGroup>
                   <SidebarTrigger />
                   <Separator
                     orientation="vertical"
@@ -186,9 +187,11 @@ export default function Portfolio() {
                   <span className="truncate text-sm font-medium text-muted-foreground">
                     {portfolio?.name ?? "Portfolio"}
                   </span>
-                </div>
-                <ThemeToggle />
-              </header>
+                </AppHeaderGroup>
+                <AppHeaderGroup>
+                  <ThemeToggle />
+                </AppHeaderGroup>
+              </AppHeader>
               <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
                 {isPortfolioError ? (
                   <ErrorState
@@ -223,15 +226,15 @@ export default function Portfolio() {
           </SidebarProvider>
         ) : (
           <div className="flex min-h-screen flex-col">
-            <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
-              <Link to="/" aria-label="HodlHub">
+            <AppHeader>
+              <Link to="/" aria-label="HodlHub" className="flex items-center">
                 <BrandLogo />
               </Link>
-              <div className="flex items-center gap-2">
+              <AppHeaderGroup>
                 <ThemeToggle />
                 <AccountActions compact />
-              </div>
-            </header>
+              </AppHeaderGroup>
+            </AppHeader>
             <div className="flex flex-1 items-center justify-center p-4 sm:p-6">
               <EmptyDashboard />
             </div>

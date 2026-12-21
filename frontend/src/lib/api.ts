@@ -37,7 +37,9 @@ export async function apiFetch<T = void>(
     credentials: "include",
     ...rest,
     headers: {
-      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(body && !(body instanceof URLSearchParams)
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...headers,
     },
     body,
