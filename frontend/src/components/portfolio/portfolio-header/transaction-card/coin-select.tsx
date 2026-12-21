@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -48,20 +48,23 @@ export function CoinSelect({
     refetchOnWindowFocus: false,
   });
 
-  React.useEffect(() => {
-    if (data?.data?.length && !selectedCoin) {
-      const initialCoin = defaultSelectedCoinTicker
-        ? data.data.find((coin) => coin.ticker === defaultSelectedCoinTicker)
-        : data.data[0];
+  const defaultCoin = data?.data?.length
+    ? defaultSelectedCoinTicker
+      ? data.data.find((coin) => coin.ticker === defaultSelectedCoinTicker)
+      : data.data[0]
+    : undefined;
+  const activeCoin = selectedCoin ?? defaultCoin;
+  const hasInitialized = React.useRef(false);
 
-      if (initialCoin) {
-        setSelectedCoin(initialCoin);
-        onSelectedChange(initialCoin);
-      }
+  React.useEffect(() => {
+    if (!hasInitialized.current && defaultCoin) {
+      hasInitialized.current = true;
+      onSelectedChange(defaultCoin);
     }
-  }, [data, defaultSelectedCoinTicker, onSelectedChange, selectedCoin]);
+  }, [defaultCoin, onSelectedChange]);
 
   const handleSelect = (coin: Coin) => {
+    hasInitialized.current = true;
     setSelectedCoin(coin);
     onSelectedChange(coin);
     setOpen(false);
@@ -91,15 +94,15 @@ export function CoinSelect({
       aria-expanded={open}
       className="w-full justify-between"
     >
-      {selectedCoin ? (
+      {activeCoin ? (
         <div className="flex items-center gap-2">
           <AvatarWithSkeleton
             className="size-5"
-            alt={`${selectedCoin.name} icon`}
-            src={cryptoAssets[selectedCoin.ticker]?.logo}
+            alt={`${activeCoin.name} icon`}
+            src={cryptoAssets[activeCoin.ticker]?.logo}
           />
-          <span>{selectedCoin.name}</span>
-          <span className="text-muted-foreground">{selectedCoin.ticker}</span>
+          <span>{activeCoin.name}</span>
+          <span className="text-muted-foreground">{activeCoin.ticker}</span>
         </div>
       ) : isPending ? (
         <Skeleton className="h-4 w-28" />
@@ -141,7 +144,7 @@ export function CoinSelect({
                   <Check
                     className={cn(
                       "ml-auto",
-                      selectedCoin?.ticker === coin.ticker
+                      activeCoin?.ticker === coin.ticker
                         ? "opacity-100"
                         : "opacity-0"
                     )}

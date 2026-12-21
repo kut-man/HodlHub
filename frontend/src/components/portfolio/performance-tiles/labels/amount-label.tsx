@@ -1,6 +1,6 @@
 import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { PRIVACY_MASK } from "@/lib/format";
 
 interface AmountProps {
@@ -14,8 +14,8 @@ export default function AmountLabel({
   className,
   hidable = true,
 }: AmountProps) {
-  const { privacy } = useContext(GlobalContext);
-  const visible = privacy || !hidable;
+  const { showBalances } = useContext(GlobalContext);
+  const visible = showBalances || !hidable;
 
   return (
     <span className={cn("tabular-nums", className)}>

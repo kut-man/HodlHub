@@ -1,6 +1,6 @@
 import { GlobalContext } from "@/lib/portfolio-context";
 import { useContext } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { formatSignedUsd } from "@/lib/format";
 
 interface ProfitLossLabelProps {
@@ -14,19 +14,19 @@ export default function ProfitLossLabel({
   className,
   neutral = false,
 }: ProfitLossLabelProps) {
-  const { privacy } = useContext(GlobalContext);
+  const { showBalances } = useContext(GlobalContext);
 
   return (
     <span
       className={cn(
         "tabular-nums",
-        !privacy
+        !showBalances
           ? "text-muted-foreground"
           : !neutral && (profitLoss < 0 ? "text-negative" : "text-positive"),
         className
       )}
     >
-      {formatSignedUsd(profitLoss, privacy)}
+      {formatSignedUsd(profitLoss, showBalances)}
     </span>
   );
 }

@@ -6,13 +6,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Holding } from "../portfolio-dialog/portfolio-dialog-interfaces";
 import TimeIntervalSelector from "./time-interval-selector";
 import HistoryChart from "./history-chart";
 import { AllocationChart } from "./allocation-chart";
 import { useMediaQuery } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 interface ChartProps {
   variant: "area" | "donut";
@@ -41,20 +41,17 @@ export default function Chart(props: ChartProps) {
   const [selectedTimeInterval, setSelectedTimeInterval] =
     useState<ChartTimeIntervals>("1d");
   const isTwoColumn = useMediaQuery("(min-width: 1024px)");
-
-  useEffect(() => {
-    if (isTwoColumn) setChart(props.variant);
-  }, [props.variant, isTwoColumn]);
+  const activeChart = isTwoColumn ? props.variant : chart;
 
   return (
     <Card className={cn("w-full", props.className)}>
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
         <div className="flex flex-col gap-0.5 max-lg:hidden">
           <CardTitle className="text-sm font-semibold">
-            {meta[chart].title}
+            {meta[activeChart].title}
           </CardTitle>
           <CardDescription className="text-xs">
-            {meta[chart].subtitle}
+            {meta[activeChart].subtitle}
           </CardDescription>
         </div>
 
@@ -64,7 +61,7 @@ export default function Chart(props: ChartProps) {
           size="sm"
           spacing={0}
           aria-label="Chart view"
-          value={chart}
+          value={activeChart}
           onValueChange={(value) => {
             if (value) setChart(value as ChartProps["variant"]);
           }}
@@ -78,7 +75,7 @@ export default function Chart(props: ChartProps) {
           </ToggleGroupItem>
         </ToggleGroup>
 
-        {chart === "area" ? (
+        {activeChart === "area" ? (
           <TimeIntervalSelector
             value={selectedTimeInterval}
             onValueChange={setSelectedTimeInterval}
@@ -87,7 +84,7 @@ export default function Chart(props: ChartProps) {
       </CardHeader>
 
       <CardContent className="pt-2">
-        {chart === "area" ? (
+        {activeChart === "area" ? (
           <HistoryChart interval={selectedTimeInterval} />
         ) : (
           <AllocationChart data={props.data} />

@@ -16,8 +16,8 @@ export default function PerformanceLabel({
   hidable = true,
   variant = "text",
 }: PerformanceLabelProps) {
-  const { privacy } = useContext(GlobalContext);
-  const visible = privacy || !hidable;
+  const { showBalances } = useContext(GlobalContext);
+  const visible = showBalances || !hidable;
 
   return (
     <DeltaBadge

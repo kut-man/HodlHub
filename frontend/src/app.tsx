@@ -1,6 +1,6 @@
 import Home from "./pages/home";
-import Portfolio from "./pages/portfolio";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthProvider from "./lib/auth-context-provider";
 import ProtectedRoute from "./lib/protected-route";
@@ -17,11 +17,17 @@ const router = createBrowserRouter([
   },
   {
     path: "portfolio",
-    element: (
-      <ProtectedRoute>
-        <Portfolio />
-      </ProtectedRoute>
-    ),
+    HydrateFallback: () => null,
+    lazy: async () => {
+      const { default: Portfolio } = await import("./pages/portfolio");
+      return {
+        Component: () => (
+          <ProtectedRoute>
+            <Portfolio />
+          </ProtectedRoute>
+        ),
+      };
+    },
   },
 ]);
 

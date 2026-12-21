@@ -8,12 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
-  },
-  define: {
-    "process.env.VITE_RECAPTCHA_SITE_KEY": JSON.stringify(
-      process.env.VITE_RECAPTCHA_SITE_KEY
-    ),
   },
 });

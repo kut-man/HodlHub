@@ -1,11 +1,10 @@
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 interface BrandLogoProps {
-  iconOnly?: boolean;
   className?: string;
 }
 
-export function BrandLogo({ iconOnly = false, className }: BrandLogoProps) {
+export function BrandLogo({ className }: BrandLogoProps) {
   return (
     <span
       className={cn(
@@ -19,11 +18,9 @@ export function BrandLogo({ iconOnly = false, className }: BrandLogoProps) {
       >
         H
       </span>
-      {!iconOnly ? (
-        <span className="truncate text-sm font-semibold tracking-tight text-foreground">
-          HodlHub
-        </span>
-      ) : null}
+      <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+        HodlHub
+      </span>
     </span>
   );
 }

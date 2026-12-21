@@ -32,7 +32,7 @@ export default function PortfolioHeader({
   valueChange24h,
   valueChangePercentage24h,
 }: PortfolioHeaderProps) {
-  const { privacy, portfolio } = useContext(GlobalContext);
+  const { showBalances, portfolio } = useContext(GlobalContext);
   const { color, avatar, name } = portfolio as AvatarValues & { name: string };
 
   return (
@@ -47,11 +47,11 @@ export default function PortfolioHeader({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={privacy ? "Hide balances" : "Show balances"}
+            aria-label={showBalances ? "Hide balances" : "Show balances"}
             onClick={changeVisibility}
             className="text-muted-foreground hover:text-foreground"
           >
-            {privacy ? <Eye /> : <EyeOff />}
+            {showBalances ? <Eye /> : <EyeOff />}
           </Button>
         </div>
 
@@ -64,7 +64,7 @@ export default function PortfolioHeader({
             <DeltaBadge
               value={valueChange24h}
               variant="pill"
-              masked={!privacy}
+              masked={!showBalances}
             >
               <ProfitLossLabel
                 profitLoss={valueChange24h}
@@ -72,7 +72,7 @@ export default function PortfolioHeader({
               />
               {valueChangePercentage24h !== 0 ? (
                 <span className="tabular-nums">
-                  ({formatPercent(valueChangePercentage24h, { visible: privacy })})
+                  ({formatPercent(valueChangePercentage24h, { visible: showBalances })})
                 </span>
               ) : null}
               <span className="opacity-70">24h</span>

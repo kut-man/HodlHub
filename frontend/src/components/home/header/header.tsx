@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import Authentication from "./authentication/authentication";
 import { AppHeader, AppHeaderGroup } from "@/components/shared/app-header";
 import { BrandLogo } from "@/components/shared/brand-logo";

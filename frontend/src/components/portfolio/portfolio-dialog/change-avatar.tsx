@@ -4,7 +4,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { emojis, avatarBackground, type AvatarValues } from "./avatar-assets";
 import type { ChangeAvatarProps } from "./portfolio-dialog-interfaces";
 import PortfolioIcon from "../portfolio-list/portfolio-icon";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 export function ChangeAvatar({
   changeProfileAvatar,
@@ -34,14 +34,14 @@ export function ChangeAvatar({
               key={color}
               type="button"
               variant="ghost"
-              size="icon-sm"
+              size="icon-xs"
               aria-label={`Select color ${color}`}
               aria-pressed={selectedColor === color}
               onClick={() => setSelectedColor(color)}
               onMouseEnter={() => setHoveredColor(color)}
               onMouseLeave={() => setHoveredColor(null)}
               className={cn(
-                "size-6 rounded-full p-0 transition-transform hover:scale-110",
+                "rounded-full transition-transform hover:scale-110",
                 selectedColor === color &&
                   "ring-2 ring-primary ring-offset-2 ring-offset-background"
               )}

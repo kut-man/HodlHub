@@ -3,7 +3,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { useState } from "react";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { avatarUrls } from "./avatar-assets";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 export function ChangeAvatar({
   changeProfileAvatar,

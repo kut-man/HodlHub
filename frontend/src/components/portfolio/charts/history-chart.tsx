@@ -1,5 +1,5 @@
 import { GlobalContext } from "@/lib/portfolio-context";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
 import type { ApiResponse } from "@/lib/auth-context";
 import { skipToken, useQuery } from "@tanstack/react-query";
@@ -24,8 +24,7 @@ export default function HistoryChart({
 }: {
   interval: ChartTimeIntervals;
 }) {
-  const { privacy, portfolio } = useContext(GlobalContext);
-  const [yTickSize, setYTickSize] = useState<undefined | "auto">();
+  const { showBalances, portfolio } = useContext(GlobalContext);
 
   const {
     data: portfolioData,
@@ -68,7 +67,7 @@ export default function HistoryChart({
   const isPositive =
     chartData.length === 0 ||
     chartData[chartData.length - 1].value >= chartData[0].value;
-  const areaChartColor = !privacy
+  const areaChartColor = !showBalances
     ? "var(--muted-foreground)"
     : isPositive
       ? "var(--positive)"
@@ -104,7 +103,7 @@ export default function HistoryChart({
                 <div className="flex flex-1 items-center justify-between gap-4">
                   <span className="text-muted-foreground">Total Value</span>
                   <span className="font-medium tabular-nums">
-                    {formatUsd(Number(value), privacy)}
+                    {formatUsd(Number(value), showBalances)}
                   </span>
                 </div>
               )}
@@ -118,20 +117,19 @@ export default function HistoryChart({
           minTickGap={40}
           dataKey="date"
           axisLine={false}
-          hide={!privacy}
+          hide={!showBalances}
         />
         <YAxis
           tick={{ className: "text-[11px] tabular-nums" }}
           tickCount={6}
           orientation="right"
-          width={yTickSize}
+          width="auto"
           axisLine={false}
           tickLine={false}
-          hide={!privacy}
+          hide={!showBalances}
           tickFormatter={(value) => formatUsd(Number(value), true)}
         />
         <Area
-          onAnimationStart={() => setYTickSize("auto")}
           type="monotone"
           dataKey="value"
           stroke={areaChartColor}
