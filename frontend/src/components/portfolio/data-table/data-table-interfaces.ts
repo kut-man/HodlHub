@@ -1,5 +1,6 @@
 import {
   createSortedRowModel,
+  metaHelper,
   rowSortingFeature,
   sortFns,
   tableFeatures,
@@ -9,6 +10,7 @@ export const dataTableFeatures = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   sortFns,
+  columnMeta: metaHelper<{ left?: boolean }>(),
 });
 
 export type DataTableFeatures = typeof dataTableFeatures;

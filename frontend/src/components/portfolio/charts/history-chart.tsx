@@ -1,5 +1,5 @@
 import { GlobalContext } from "@/lib/portfolio-context";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
 import type { ApiResponse } from "@/lib/auth-context";
 import { skipToken, useQuery } from "@tanstack/react-query";
@@ -25,7 +25,6 @@ export default function HistoryChart({
   interval: ChartTimeIntervals;
 }) {
   const { showBalances, portfolio } = useContext(GlobalContext);
-  const [yTickSize, setYTickSize] = useState<undefined | "auto">();
 
   const {
     data: portfolioData,
@@ -124,14 +123,13 @@ export default function HistoryChart({
           tick={{ className: "text-[11px] tabular-nums" }}
           tickCount={6}
           orientation="right"
-          width={yTickSize}
+          width="auto"
           axisLine={false}
           tickLine={false}
           hide={!showBalances}
           tickFormatter={(value) => formatUsd(Number(value), true)}
         />
         <Area
-          onAnimationStart={() => setYTickSize("auto")}
           type="monotone"
           dataKey="value"
           stroke={areaChartColor}

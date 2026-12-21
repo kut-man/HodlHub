@@ -48,7 +48,7 @@ export function DataTable({ data }: { data: Holding[] }) {
                 {headerGroup.headers.map((header) => (
                   <TableHead
                     className={
-                      (header.column.columnDef.meta as { left?: boolean })?.left
+                      header.column.columnDef.meta?.left
                         ? "pl-5 text-left"
                         : "text-right last:pr-5"
                     }

@@ -142,7 +142,7 @@ export default function Portfolio() {
   };
 
   return (
-    <GlobalContext.Provider value={{ showBalances, portfolio }}>
+    <GlobalContext value={{ showBalances, portfolio }}>
       <div className="min-h-screen w-full bg-background">
         {isPortfolioListPending ? (
           <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
@@ -228,6 +228,6 @@ export default function Portfolio() {
           </div>
         )}
       </div>
-    </GlobalContext.Provider>
+    </GlobalContext>
   );
 }

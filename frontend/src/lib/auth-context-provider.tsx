@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode } from "react";
 import { USER_URL } from "./api";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,15 +39,11 @@ export default function AuthContextProvider({
     },
   });
 
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean | undefined>();
-
-  useEffect(() => {
-    if (isSuccess && data && data.status === 200) {
-      setIsLoggedIn(true);
-    } else if ((isSuccess && data) || isError) {
-      setIsLoggedIn(false);
-    }
-  }, [data, isError, isSuccess]);
+  const isLoggedIn = isSuccess
+    ? data?.status === 200
+    : isError
+      ? false
+      : undefined;
 
   if (isError) {
     return (
@@ -81,10 +77,10 @@ export default function AuthContextProvider({
     : { name: "", email: "", avatar: "" };
 
   return (
-    <AuthContext.Provider
+    <AuthContext
       value={{ isLoggedIn, refetchUser: refetch, isPending, data: userData }}
     >
       {children}
-    </AuthContext.Provider>
+    </AuthContext>
   );
 }

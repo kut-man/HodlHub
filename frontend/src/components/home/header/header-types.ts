@@ -27,7 +27,9 @@ export type FieldError = {
   message: string;
 };
 
-export enum AuthAction {
-  LOGIN = "login",
-  SIGNUP = "signup",
-}
+export const AuthAction = {
+  LOGIN: "login",
+  SIGNUP: "signup",
+} as const;
+
+export type AuthAction = (typeof AuthAction)[keyof typeof AuthAction];
