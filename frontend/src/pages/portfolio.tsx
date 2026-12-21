@@ -1,7 +1,7 @@
 import PortfolioList from "@/components/portfolio/portfolio-list/portfolio-list";
 import { DataTable } from "@/components/portfolio/data-table/data-table";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import PortfolioInsights from "@/components/portfolio/portfolio-insights";
 import type { ApiResponse } from "@/lib/auth-context";
 import type {

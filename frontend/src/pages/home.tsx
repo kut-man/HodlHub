@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuthContext } from "@/lib/use-auth-context";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { AuthAction } from "@/components/home/header/header-types";
 import AuthenticationDialog from "@/components/home/header/authentication/authentication-dialog";
 import Header from "@/components/home/header/header";
