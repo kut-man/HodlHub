@@ -77,7 +77,7 @@ export default function HistoryChart({
       config={{
         value: { label: "Total Value", color: areaChartColor },
       }}
-      className="aspect-auto h-64 w-full"
+      className="aspect-auto h-64 w-full animate-in fade-in-0 duration-200"
     >
       <AreaChart
         data={chartData}
