@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { CrashFallback } from "@/components/shared/error-state";
 
 interface Props {
   children: ReactNode;
@@ -22,17 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="flex min-h-screen w-full items-center justify-center bg-background p-6">
-          <ErrorState
-            className="max-w-md"
-            title="Something went wrong"
-            message="An unexpected error interrupted this page. Reload to get back to your portfolio."
-            retryLabel="Reload Page"
-            onRetry={() => window.location.reload()}
-          />
-        </div>
-      );
+      return <CrashFallback />;
     }
 
     return this.props.children;
