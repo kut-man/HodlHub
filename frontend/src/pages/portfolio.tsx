@@ -1,6 +1,7 @@
 import PortfolioList from "@/components/portfolio/portfolio-list/portfolio-list";
 import { DataTable } from "@/components/portfolio/data-table/data-table";
 import { useState } from "react";
+import { cn } from "cn";
 import PortfolioInsights from "@/components/portfolio/portfolio-insights";
 import type { ApiResponse } from "@/lib/auth-context";
 import type {
@@ -118,6 +119,11 @@ export default function Portfolio() {
     sessionStorage.setItem("selectedPortfolio", portfolioValues.id.toString());
   };
 
+  const isLoading =
+    isPortfolioListPending || (!isPortfolioError && !activePortfolio);
+  const [showSkeleton, setShowSkeleton] = useState(isLoading);
+  if (isLoading && !showSkeleton) setShowSkeleton(true);
+
   return (
     <PortfolioContext value={{ showBalances, portfolio }}>
       <SidebarProvider defaultOpen={getDefaultSidebarOpen()}>
@@ -149,9 +155,7 @@ export default function Portfolio() {
           </AppHeader>
 
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
-            {isPortfolioListPending ? (
-              <PortfolioContentSkeleton />
-            ) : isPortfolioListError ? (
+            {isPortfolioListError ? (
               <div className="flex flex-1 items-center justify-center">
                 <ErrorState
                   className="max-w-md"
@@ -159,37 +163,58 @@ export default function Portfolio() {
                   onRetry={() => refetchPortfolioList()}
                 />
               </div>
-            ) : !sidebarPortfolios?.length ? (
+            ) : !isPortfolioListPending && !sidebarPortfolios?.length ? (
               <div className="flex flex-1 items-center justify-center">
                 <EmptyDashboard />
               </div>
-            ) : isPortfolioError ? (
-              <ErrorState
-                title="Couldn't load portfolio details"
-                onRetry={() => refetchPortfolio()}
-              />
-            ) : !activePortfolio ? (
-              <PortfolioContentSkeleton />
-            ) : activePortfolio.holdings?.length ? (
-              <>
-                <PortfolioInsights
-                  data={activePortfolio}
-                  changeVisibility={changeVisibility}
-                />
-                <DataTable data={activePortfolio.holdings} />
-              </>
             ) : (
-              <>
-                <PortfolioHeader
-                  isEmptyPortfolio={true}
-                  changeVisibility={changeVisibility}
-                  totalAmount={0}
-                  valueChange24h={0}
-                  valueChangePercentage24h={0}
-                />
-
-                <EmptyTransaction />
-              </>
+              <div className="grid w-full">
+                {showSkeleton ? (
+                  <div
+                    aria-hidden={!isLoading}
+                    onTransitionEnd={(e) => {
+                      if (e.target === e.currentTarget && !isLoading) {
+                        setShowSkeleton(false);
+                      }
+                    }}
+                    className={cn(
+                      "col-start-1 row-start-1 transition-opacity duration-200",
+                      isLoading ? "opacity-100" : "pointer-events-none opacity-0"
+                    )}
+                  >
+                    <PortfolioContentSkeleton />
+                  </div>
+                ) : null}
+                {!isLoading ? (
+                  <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-6 animate-in fade-in-0 duration-200">
+                    {isPortfolioError ? (
+                      <ErrorState
+                        title="Couldn't load portfolio details"
+                        onRetry={() => refetchPortfolio()}
+                      />
+                    ) : activePortfolio?.holdings?.length ? (
+                      <>
+                        <PortfolioInsights
+                          data={activePortfolio}
+                          changeVisibility={changeVisibility}
+                        />
+                        <DataTable data={activePortfolio.holdings} />
+                      </>
+                    ) : activePortfolio ? (
+                      <>
+                        <PortfolioHeader
+                          isEmptyPortfolio={true}
+                          changeVisibility={changeVisibility}
+                          totalAmount={0}
+                          valueChange24h={0}
+                          valueChangePercentage24h={0}
+                        />
+                        <EmptyTransaction />
+                      </>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
             )}
           </div>
         </SidebarInset>
