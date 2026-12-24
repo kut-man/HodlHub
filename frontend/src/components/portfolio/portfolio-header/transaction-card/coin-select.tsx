@@ -1,6 +1,7 @@
 import * as React from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { AlertCircle, Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "cn";
+import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -72,17 +73,24 @@ export function CoinSelect({
 
   if (isError) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-        <span>Couldn&apos;t load assets.</span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-        >
-          Retry
-        </Button>
-      </div>
+      <Alert
+        variant="destructive"
+        className="items-center *:[svg]:row-span-1 *:[svg]:translate-y-0"
+      >
+        <AlertCircle />
+        <AlertDescription>Couldn&apos;t load assets.</AlertDescription>
+        <AlertAction className="top-1/2 -translate-y-1/2">
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className="text-foreground"
+            onClick={() => refetch()}
+          >
+            Retry
+          </Button>
+        </AlertAction>
+      </Alert>
     );
   }
 

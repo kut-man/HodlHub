@@ -10,7 +10,6 @@ import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { ErrorBoundary } from "./components/shared/error-boundary";
 import { PageLoader } from "./components/shared/page-loader";
-import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import { ThemeProvider } from "next-themes";
 
 const Portfolio = lazy(() => import("./pages/portfolio"));
@@ -42,27 +41,23 @@ const queryClient = new QueryClient();
 
 function App() {
   return (
-    <ErrorBoundary>
-      <GoogleReCaptchaProvider
-        reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <TooltipProvider>
-            <QueryClientProvider client={queryClient}>
-              <AuthProvider>
-                <RouterProvider router={router} />
-                <Toaster position="bottom-left" />
-              </AuthProvider>
-            </QueryClientProvider>
-          </TooltipProvider>
-        </ThemeProvider>
-      </GoogleReCaptchaProvider>
-    </ErrorBoundary>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <ErrorBoundary>
+        <TooltipProvider>
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+              <RouterProvider router={router} />
+            </AuthProvider>
+            <Toaster position="bottom-left" />
+          </QueryClientProvider>
+        </TooltipProvider>
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 }
 
