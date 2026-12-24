@@ -121,8 +121,6 @@ export default function Portfolio() {
 
   const isLoading =
     isPortfolioListPending || (!isPortfolioError && !activePortfolio);
-  const [showSkeleton, setShowSkeleton] = useState(isLoading);
-  if (isLoading && !showSkeleton) setShowSkeleton(true);
 
   return (
     <PortfolioContext value={{ showBalances, portfolio }}>
@@ -169,22 +167,17 @@ export default function Portfolio() {
               </div>
             ) : (
               <div className="grid w-full">
-                {showSkeleton ? (
-                  <div
-                    aria-hidden={!isLoading}
-                    onTransitionEnd={(e) => {
-                      if (e.target === e.currentTarget && !isLoading) {
-                        setShowSkeleton(false);
-                      }
-                    }}
-                    className={cn(
-                      "col-start-1 row-start-1 transition-opacity duration-200",
-                      isLoading ? "opacity-100" : "pointer-events-none opacity-0"
-                    )}
-                  >
-                    <PortfolioContentSkeleton />
-                  </div>
-                ) : null}
+                <div
+                  aria-hidden={!isLoading}
+                  className={cn(
+                    "col-start-1 row-start-1 transition-[opacity,display] transition-discrete duration-200",
+                    isLoading
+                      ? "opacity-100"
+                      : "pointer-events-none hidden opacity-0"
+                  )}
+                >
+                  <PortfolioContentSkeleton />
+                </div>
                 {!isLoading ? (
                   <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-6 animate-in fade-in-0 duration-200">
                     {isPortfolioError ? (

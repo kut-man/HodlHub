@@ -72,7 +72,7 @@ export default function AccountActions() {
             size="lg"
             tooltip={data.name || "Account"}
             aria-label="Account menu"
-            className="w-full gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+            className="gap-2.5 group-data-[collapsible=icon]:justify-center"
           >
             <UserIdentity
               name={data.name}
@@ -83,7 +83,7 @@ export default function AccountActions() {
             <ChevronsUpDown className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" className="w-56">
+        <DropdownMenuContent side="top" className="w-56">
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
               <UserIdentity
