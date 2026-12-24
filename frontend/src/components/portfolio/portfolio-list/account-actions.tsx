@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,7 +45,7 @@ function UserIdentity({
   );
 }
 
-export default function AccountActions({ compact = false }: { compact?: boolean }) {
+export default function AccountActions() {
   const { refetchUser, data } = useAuthContext();
   const queryClient = useQueryClient();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -69,41 +68,22 @@ export default function AccountActions({ compact = false }: { compact?: boolean 
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          {compact ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Account menu"
-            >
-              <AvatarWithSkeleton
-                className="size-7"
-                alt={data.name || "User"}
-                src={data.avatar}
-              />
-            </Button>
-          ) : (
-            <SidebarMenuButton
-              size="lg"
-              tooltip={data.name || "Account"}
-              aria-label="Account menu"
-              className="w-full gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
-            >
-              <UserIdentity
-                name={data.name}
-                email={data.email}
-                avatar={data.avatar}
-                hideTextOnCollapse
-              />
-              <ChevronsUpDown className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-            </SidebarMenuButton>
-          )}
+          <SidebarMenuButton
+            size="lg"
+            tooltip={data.name || "Account"}
+            aria-label="Account menu"
+            className="w-full gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+          >
+            <UserIdentity
+              name={data.name}
+              email={data.email}
+              avatar={data.avatar}
+              hideTextOnCollapse
+            />
+            <ChevronsUpDown className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+          </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          side={compact ? "bottom" : "top"}
-          align={compact ? "end" : "start"}
-          className="w-56"
-        >
+        <DropdownMenuContent side="top" align="start" className="w-56">
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
               <UserIdentity

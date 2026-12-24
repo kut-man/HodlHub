@@ -16,6 +16,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -26,11 +27,13 @@ export interface PortfolioListProps {
     portfolioValues: PortfolioContextValue["portfolio"]
   ) => void;
   data: PortfolioListFields[];
+  isLoading?: boolean;
 }
 
 export default function PortfolioList({
   switchPortfolio,
   data,
+  isLoading = false,
 }: PortfolioListProps) {
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -57,25 +60,38 @@ export default function PortfolioList({
           <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {data.map((portfolio) => (
-                <PortfolioItem
-                  onClick={switchPortfolio}
-                  key={portfolio.id}
-                  {...portfolio}
-                />
-              ))}
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip="Create Portfolio"
-                  onClick={() => setCreateOpen(true)}
-                  className="h-9 gap-2.5 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
-                >
-                  <Plus />
-                  <span className="truncate text-sm group-data-[collapsible=icon]:hidden">
-                    Create Portfolio
-                  </span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {isLoading ? (
+                [1, 2, 3].map((item) => (
+                  <SidebarMenuItem key={item}>
+                    <SidebarMenuSkeleton
+                      showIcon
+                      className="h-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 [&_[data-sidebar=menu-skeleton-text]]:group-data-[collapsible=icon]:hidden"
+                    />
+                  </SidebarMenuItem>
+                ))
+              ) : (
+                <>
+                  {data.map((portfolio) => (
+                    <PortfolioItem
+                      onClick={switchPortfolio}
+                      key={portfolio.id}
+                      {...portfolio}
+                    />
+                  ))}
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      tooltip="Create Portfolio"
+                      onClick={() => setCreateOpen(true)}
+                      className="h-9 gap-2.5 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+                    >
+                      <Plus />
+                      <span className="truncate text-sm group-data-[collapsible=icon]:hidden">
+                        Create Portfolio
+                      </span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
