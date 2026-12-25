@@ -1,9 +1,9 @@
-import type { ChangeEvent } from "react";
+import { type ChangeEvent, useState } from "react";
 import { format, set } from "date-fns";
 import { Calendar as CalendarIcon, Clock2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
@@ -18,10 +18,19 @@ import {
 interface DateTimePickerProps {
   value: Date;
   onValueChange: (value: Date) => void;
+  errorMessage?: string;
 }
 
-export function DateTimePicker({ value, onValueChange }: DateTimePickerProps) {
+export function DateTimePicker({
+  value,
+  onValueChange,
+  errorMessage,
+}: DateTimePickerProps) {
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const isInvalid = Boolean(errorMessage);
+
   const handleDaySelect = (day: Date | undefined) => {
+    setIsCalendarOpen(false);
     if (!day) return;
     onValueChange(
       set(day, {
@@ -40,53 +49,57 @@ export function DateTimePicker({ value, onValueChange }: DateTimePickerProps) {
   };
 
   return (
-    <Field>
-      <FieldLabel>Date &amp; Time</FieldLabel>
-      <Popover>
-        <PopoverTrigger
-          render={
-            <Button
-              variant="outline"
-              className="w-full justify-start text-left font-normal tabular-nums"
+    <div className="grid grid-cols-2 gap-3">
+      <Field>
+        <FieldLabel id="date-label" htmlFor="date">
+          Date
+        </FieldLabel>
+        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+          <PopoverTrigger
+            id="date"
+            aria-labelledby="date-label date"
+            render={
+              <Button
+                variant="outline"
+                className="w-full justify-start bg-transparent text-base font-normal tabular-nums md:text-sm"
+              />
+            }
+          >
+            <CalendarIcon
+              data-icon="inline-start"
+              className="text-muted-foreground"
             />
-          }
-        >
-          <CalendarIcon
-            data-icon="inline-start"
-            className="text-muted-foreground"
+            {format(value, "PP")}
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto p-0">
+            <Calendar
+              mode="single"
+              defaultMonth={value}
+              selected={value}
+              onSelect={handleDaySelect}
+              disabled={{ after: new Date() }}
+            />
+          </PopoverContent>
+        </Popover>
+      </Field>
+
+      <Field data-invalid={isInvalid || undefined}>
+        <FieldLabel htmlFor="time">Time</FieldLabel>
+        <InputGroup>
+          <InputGroupInput
+            id="time"
+            type="time"
+            value={format(value, "HH:mm")}
+            onChange={handleTimeChange}
+            aria-invalid={isInvalid}
+            className="appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
           />
-          {format(value, "PPP · HH:mm")}
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          className="flex w-auto flex-col gap-3 p-3"
-        >
-          <Calendar
-            mode="single"
-            selected={value}
-            onSelect={handleDaySelect}
-            disabled={{ after: new Date() }}
-            className="p-0"
-          />
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="time-from">Time</FieldLabel>
-              <InputGroup>
-                <InputGroupInput
-                  onChange={handleTimeChange}
-                  value={format(value, "HH:mm")}
-                  id="time-from"
-                  type="time"
-                  className="appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-                />
-                <InputGroupAddon>
-                  <Clock2 className="text-muted-foreground" />
-                </InputGroupAddon>
-              </InputGroup>
-            </Field>
-          </FieldGroup>
-        </PopoverContent>
-      </Popover>
-    </Field>
+          <InputGroupAddon>
+            <Clock2 />
+          </InputGroupAddon>
+        </InputGroup>
+        {isInvalid ? <FieldError>{errorMessage}</FieldError> : null}
+      </Field>
+    </div>
   );
 }
