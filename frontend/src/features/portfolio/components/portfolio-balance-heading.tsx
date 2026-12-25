@@ -49,27 +49,27 @@ export function PortfolioBalanceHeading({
           className="text-3xl leading-none font-semibold tracking-tight sm:text-4xl"
         />
         {valueChange ? (
-          <DeltaBadge
-            value={valueChange.amount}
-            variant="pill"
-            isMasked={!isBalanceVisible}
-          >
-            <PortfolioProfitLossLabel
-              profitLoss={valueChange.amount}
-              className="text-xs"
-            />
-            {valueChange.percentage !== 0 ? (
-              <span className="tabular-nums">
-                (
-                {maskValue(
-                  formatPercent(valueChange.percentage),
-                  isBalanceVisible
-                )}
-                )
-              </span>
-            ) : null}
-            <span className="opacity-70">24h</span>
-          </DeltaBadge>
+          <div className="flex items-center gap-1.5 text-xs">
+            <DeltaBadge
+              value={valueChange.amount}
+              variant="pill"
+              isMasked={!isBalanceVisible}
+            >
+              <PortfolioProfitLossLabel profitLoss={valueChange.amount} />
+              {valueChange.percentage !== 0 ? (
+                <>
+                  <span>·</span>
+                  <span>
+                    {maskValue(
+                      formatPercent(valueChange.percentage),
+                      isBalanceVisible
+                    )}
+                  </span>
+                </>
+              ) : null}
+            </DeltaBadge>
+            <span className="text-muted-foreground">24h</span>
+          </div>
         ) : null}
       </div>
     </div>

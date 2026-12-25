@@ -14,7 +14,7 @@ export function PortfolioSkeleton() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Skeleton className="h-8 w-44 sm:h-9" />
-            <Skeleton className="h-6 w-32 rounded-full" />
+            <Skeleton className="h-5 w-36 rounded-full" />
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">

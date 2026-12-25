@@ -81,9 +81,12 @@ export function HomePagePreview() {
                 <span className="text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-3xl">
                   $128,450.20
                 </span>
-                <DeltaBadge value={2.48} variant="pill">
-                  +$3,108.40 (2.48%) 24h
-                </DeltaBadge>
+                <div className="flex items-center gap-1.5 text-xs">
+                  <DeltaBadge value={2.48} variant="pill">
+                    +$3,108.40 · 2.48%
+                  </DeltaBadge>
+                  <span className="text-muted-foreground">24h</span>
+                </div>
               </div>
             </div>
             <ToggleGroup
