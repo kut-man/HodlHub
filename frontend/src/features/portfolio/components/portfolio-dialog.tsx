@@ -54,7 +54,6 @@ function PortfolioDialogBody({ portfolio, onClose }: PortfolioDialogBodyProps) {
           {isAvatarPickerOpen ? (
             <>
               <Button
-                type="button"
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Back"

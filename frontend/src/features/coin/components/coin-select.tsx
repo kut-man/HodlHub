@@ -70,7 +70,6 @@ export function CoinSelect({
         <AlertDescription>Couldn&apos;t load assets.</AlertDescription>
         <AlertAction className="top-1/2 -translate-y-1/2">
           <Button
-            type="button"
             variant="outline"
             size="xs"
             className="text-foreground"

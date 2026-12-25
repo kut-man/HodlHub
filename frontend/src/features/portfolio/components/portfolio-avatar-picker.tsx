@@ -36,7 +36,6 @@ export function PortfolioAvatarPicker({
           {PORTFOLIO_COLORS.map((color) => (
             <Button
               key={color}
-              type="button"
               variant="ghost"
               size="icon-xs"
               aria-label={`Select color ${color}`}
@@ -61,7 +60,6 @@ export function PortfolioAvatarPicker({
           {PORTFOLIO_EMOJIS.map((emoji) => (
             <Button
               key={emoji}
-              type="button"
               variant="ghost"
               aria-label={`Select icon ${emoji}`}
               aria-pressed={selection.avatar === emoji}
@@ -80,11 +78,7 @@ export function PortfolioAvatarPicker({
       </div>
 
       <DialogFooter>
-        <Button
-          type="button"
-          onClick={() => onApply(selection)}
-          className="w-full"
-        >
+        <Button onClick={() => onApply(selection)} className="w-full">
           Apply Icon
         </Button>
       </DialogFooter>

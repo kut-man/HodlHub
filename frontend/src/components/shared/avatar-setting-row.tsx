@@ -25,12 +25,7 @@ export function AvatarSettingRow({
             <p className="text-xs text-muted-foreground">{description}</p>
           </div>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onChangeClick}
-        >
+        <Button variant="outline" size="sm" onClick={onChangeClick}>
           Change
         </Button>
       </CardContent>

@@ -22,19 +22,10 @@ export function AuthButtons({ onAuthClick }: AuthButtonsProps) {
 
   return (
     <div className="flex w-fit items-center justify-end gap-2">
-      <Button
-        type="button"
-        onClick={() => onAuthClick("login")}
-        size="sm"
-        variant="outline"
-      >
+      <Button onClick={() => onAuthClick("login")} size="sm" variant="outline">
         Log In
       </Button>
-      <Button
-        type="button"
-        onClick={() => onAuthClick("registration")}
-        size="sm"
-      >
+      <Button onClick={() => onAuthClick("registration")} size="sm">
         Sign Up
       </Button>
     </div>

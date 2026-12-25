@@ -16,7 +16,7 @@ export function PortfolioListEmptyState() {
       action={
         <PortfolioDialog
           trigger={
-            <Button type="button">
+            <Button>
               <Plus data-icon="inline-start" />
               Create Portfolio
             </Button>

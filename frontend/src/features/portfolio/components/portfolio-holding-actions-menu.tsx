@@ -40,7 +40,6 @@ export function PortfolioHoldingActionsMenu({
         <DropdownMenuTrigger
           render={
             <Button
-              type="button"
               data-testid="portfolio-holding-actions-menu-trigger"
               size="icon-sm"
               variant="ghost"

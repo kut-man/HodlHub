@@ -69,7 +69,6 @@ export function HomePage() {
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button
-                type="button"
                 onClick={() =>
                   isLoggedIn
                     ? navigate("/portfolio")
@@ -81,7 +80,6 @@ export function HomePage() {
               </Button>
               {!isLoggedIn ? (
                 <Button
-                  type="button"
                   variant="outline"
                   onClick={() => openAuthDialog("login")}
                 >
