@@ -31,7 +31,11 @@ function UserIdentity({
 }) {
   return (
     <>
-      <AvatarWithSkeleton className="size-8" alt={name || "User"} src={avatar} />
+      <AvatarWithSkeleton
+        className="size-8"
+        alt={name || "User"}
+        src={avatar}
+      />
       <div
         className={cn(
           "grid flex-1 text-left text-sm leading-tight",

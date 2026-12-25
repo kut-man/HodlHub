@@ -17,11 +17,7 @@ interface ProfileDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function ProfileDialogBody({
-  onCloseDialog,
-}: {
-  onCloseDialog: () => void;
-}) {
+function ProfileDialogBody({ onCloseDialog }: { onCloseDialog: () => void }) {
   const { data } = useAuthContext();
   const [isAvatarDialogPage, setIsAvatarDialogPage] = useState(false);
   const [profileUrl, setProfileUrl] = useState(data.avatar);

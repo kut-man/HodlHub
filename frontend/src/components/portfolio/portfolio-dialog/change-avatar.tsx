@@ -12,9 +12,9 @@ export function ChangeAvatar({
 }: ChangeAvatarProps) {
   const [selectedColor, setSelectedColor] = useState(iconProperties.color);
   const [selectedLogo, setSelectedLogo] = useState(iconProperties.avatar);
-  const [hoveredColor, setHoveredColor] = useState<AvatarValues["color"] | null>(
-    null
-  );
+  const [hoveredColor, setHoveredColor] = useState<
+    AvatarValues["color"] | null
+  >(null);
   const [hoveredLogo, setHoveredLogo] = useState<AvatarValues["avatar"] | null>(
     null
   );

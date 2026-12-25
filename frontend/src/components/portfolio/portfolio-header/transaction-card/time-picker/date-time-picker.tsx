@@ -81,7 +81,10 @@ export function DateTimePicker({
             {date ? format(date, "PPP · HH:mm") : <span>Pick a date</span>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="flex w-auto flex-col gap-3 p-3">
+        <PopoverContent
+          align="start"
+          className="flex w-auto flex-col gap-3 p-3"
+        >
           <Calendar
             mode="single"
             selected={date}

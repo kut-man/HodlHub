@@ -68,8 +68,9 @@ export default function Home() {
             </h1>
 
             <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-              Monitor balances, cost basis, allocation, and historical performance
-              across all your portfolios in one fast, distraction-free workspace.
+              Monitor balances, cost basis, allocation, and historical
+              performance across all your portfolios in one fast,
+              distraction-free workspace.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

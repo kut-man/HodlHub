@@ -71,7 +71,11 @@ export default function PortfolioHeader({
               />
               {valueChangePercentage24h !== 0 ? (
                 <span className="tabular-nums">
-                  ({formatPercent(valueChangePercentage24h, { visible: showBalances })})
+                  (
+                  {formatPercent(valueChangePercentage24h, {
+                    visible: showBalances,
+                  })}
+                  )
                 </span>
               ) : null}
               <span className="opacity-70">24h</span>

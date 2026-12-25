@@ -89,7 +89,7 @@ export default function PortfolioList({
                           setOpenMobile(false);
                           setCreateOpen(true);
                         }}
-                        className="text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:p-1!"
+                        className="text-muted-foreground group-data-[collapsible=icon]:p-1! hover:text-foreground"
                       >
                         <span className="flex size-6 shrink-0 items-center justify-center">
                           <Plus />

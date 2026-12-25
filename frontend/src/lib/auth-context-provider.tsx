@@ -3,11 +3,7 @@ import { USER_URL } from "./api";
 import { useQuery } from "@tanstack/react-query";
 import { PageLoader } from "@/components/shared/page-loader";
 import { ErrorState } from "@/components/shared/error-state";
-import {
-  AuthContext,
-  type ApiResponse,
-  type Holder,
-} from "./auth-context";
+import { AuthContext, type ApiResponse, type Holder } from "./auth-context";
 
 export default function AuthContextProvider({
   children,

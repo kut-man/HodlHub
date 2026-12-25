@@ -22,9 +22,7 @@ export async function parseApiError(
   response: Response,
   fallback = "Something went wrong. Please try again."
 ): Promise<string> {
-  const body = (await response
-    .json()
-    .catch(() => null)) as ApiErrorBody | null;
+  const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
   return body?.errors?.[0]?.message || body?.message || fallback;
 }
 

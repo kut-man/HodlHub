@@ -20,19 +20,17 @@ interface ChartProps {
   data: Holding[];
 }
 
-const meta: Record<
-  ChartProps["variant"],
-  { title: string; subtitle: string }
-> = {
-  area: {
-    title: "Portfolio History",
-    subtitle: "Net worth over selected period",
-  },
-  donut: {
-    title: "Allocation",
-    subtitle: "Breakdown by asset value",
-  },
-};
+const meta: Record<ChartProps["variant"], { title: string; subtitle: string }> =
+  {
+    area: {
+      title: "Portfolio History",
+      subtitle: "Net worth over selected period",
+    },
+    donut: {
+      title: "Allocation",
+      subtitle: "Breakdown by asset value",
+    },
+  };
 
 export type ChartTimeIntervals = "5m" | "1h" | "6h" | "1d";
 

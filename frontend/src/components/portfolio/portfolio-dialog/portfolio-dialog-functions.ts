@@ -6,10 +6,7 @@ export type UpsertPortfolioAsyncProps = {
   data: AvatarValues & { name: string };
 };
 
-export const upsertPortfolioAsync = ({
-  data,
-  id,
-}: UpsertPortfolioAsyncProps) =>
+export const upsertPortfolioAsync = ({ data, id }: UpsertPortfolioAsyncProps) =>
   apiFetch(id ? `${PORTFOLIO_URL}/${id}` : PORTFOLIO_URL, {
     method: id ? "PUT" : "POST",
     body: JSON.stringify(data),

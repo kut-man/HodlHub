@@ -145,7 +145,7 @@ function PortfolioBody({
       </div>
 
       {!isLoading && (
-        <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-6 animate-in fade-in-0 duration-200">
+        <div className="col-start-1 row-start-1 flex min-w-0 animate-in flex-col gap-6 duration-200 fade-in-0">
           <PortfolioDetails
             portfolio={activePortfolio}
             isError={isPortfolioError}
@@ -227,9 +227,7 @@ export default function Portfolio() {
         )
       : portfolios;
 
-  const switchPortfolio = (
-    next: PortfolioContextValue["portfolio"]
-  ) => {
+  const switchPortfolio = (next: PortfolioContextValue["portfolio"]) => {
     if (!next || portfolio?.id === next.id) return;
     setSelectedPortfolioId(next.id);
     sessionStorage.setItem("selectedPortfolio", next.id.toString());

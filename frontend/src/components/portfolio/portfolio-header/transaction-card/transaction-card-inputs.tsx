@@ -32,7 +32,9 @@ export default function TransactionCardInputs({
           className="tabular-nums"
           aria-invalid={!!errors.amount}
         />
-        {errors.amount ? <FieldError>{errors.amount.message}</FieldError> : null}
+        {errors.amount ? (
+          <FieldError>{errors.amount.message}</FieldError>
+        ) : null}
       </Field>
 
       <Field data-invalid={!!errors.pricePerCoin || undefined}>

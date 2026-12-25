@@ -1,10 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "cn";
 
-export function AppHeader({
-  className,
-  ...props
-}: ComponentProps<"header">) {
+export function AppHeader({ className, ...props }: ComponentProps<"header">) {
   return (
     <header
       className={cn(
@@ -16,10 +13,7 @@ export function AppHeader({
   );
 }
 
-export function AppHeaderGroup({
-  className,
-  ...props
-}: ComponentProps<"div">) {
+export function AppHeaderGroup({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn("flex min-w-0 items-center gap-2", className)}

@@ -103,7 +103,10 @@ export const columns: ColumnDef<DataTableFeatures, AssetsInfo>[] = [
             className="font-medium"
             profitLoss={profitLoss.value}
           />
-          <PerformanceLabel className="text-xs" performance={profitLoss.percent} />
+          <PerformanceLabel
+            className="text-xs"
+            performance={profitLoss.percent}
+          />
         </div>
       );
     },

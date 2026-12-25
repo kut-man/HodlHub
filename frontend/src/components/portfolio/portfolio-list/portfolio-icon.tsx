@@ -20,7 +20,9 @@ export default function PortfolioIcon({
   className,
 }: PortfolioIconProps) {
   return (
-    <Avatar className={cn("shrink-0 select-none", sizeClasses[size], className)}>
+    <Avatar
+      className={cn("shrink-0 select-none", sizeClasses[size], className)}
+    >
       <AvatarFallback style={{ backgroundColor: color }}>
         {avatar}
       </AvatarFallback>

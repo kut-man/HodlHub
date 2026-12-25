@@ -128,7 +128,10 @@ export function AllocationChart({ data }: { data: Holding[] }) {
               </span>
             </span>
             <span className="shrink-0 text-muted-foreground tabular-nums">
-              {formatPercent(item.percentage, { visible: showBalances, decimals: 1 })}
+              {formatPercent(item.percentage, {
+                visible: showBalances,
+                decimals: 1,
+              })}
             </span>
           </li>
         ))}

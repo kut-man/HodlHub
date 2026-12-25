@@ -4,7 +4,9 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { AssetsInfo, DataTableFeatures } from "./data-table-interfaces";
 
 export default function sortableHeaderHOF(label: string) {
-  return ({ column }: HeaderContext<DataTableFeatures, AssetsInfo, unknown>) => {
+  return ({
+    column,
+  }: HeaderContext<DataTableFeatures, AssetsInfo, unknown>) => {
     const sorted = column.getIsSorted();
     return (
       <Button

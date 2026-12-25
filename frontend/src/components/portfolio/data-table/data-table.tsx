@@ -1,10 +1,6 @@
 import { useState, useMemo } from "react";
 import { columns } from "./data-table-columns";
-import {
-  type SortingState,
-  flexRender,
-  useTable,
-} from "@tanstack/react-table";
+import { type SortingState, flexRender, useTable } from "@tanstack/react-table";
 import {
   Table,
   TableBody,
