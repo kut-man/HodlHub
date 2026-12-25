@@ -1,11 +1,14 @@
 import path from "node:path";
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const FEATURE_FILES = ["api.ts", "constants.ts", "context.ts", "types.ts"];
+const FEATURE_FILES = ["constants.ts", "context.ts", "types.ts"];
 const TYPE_FILES = ["types.ts", "context.ts"];
 const VERBS =
   "Add|Apply|Change|Choose|Confirm|Create|Delete|Edit|Get|Hide|Manage|Open|Pick|Register|Remove|Save|Select|Show|Submit|Toggle|Update|Upsert|Verify|View";
 const VERB_FIRST_COMPONENT = new RegExp(`^(${VERBS})([A-Z]|$)`);
+const UI_ELEMENTS =
+  "Alert|Avatar|Badge|Boundary|Button|Buttons|Card|Chart|Content|Details|Dialog|EmptyState|ErrorState|Fallback|Field|Fields|Footer|Form|Grid|Group|Guard|Header|Label|Loader|Logo|Menu|MenuItem|Page|Picker|Popover|Preview|Provider|Row|Select|Sidebar|Skeleton|Table|Tile|Toggle";
+const UI_ELEMENT_COMPONENT = new RegExp(`(${UI_ELEMENTS})$`);
 
 const ALLOWED_PATHS = [
   /^(main\.tsx|vite-env\.d\.ts)$/,
@@ -21,10 +24,23 @@ const ALLOWED_PATHS = [
   /^features\/[^/]+\/utils\/[^/]+\.ts$/,
 ];
 
+// Every name in a feature or page starts with its owner, so it is clear where it lives.
+const NAME_PATTERNS = [
+  [/^features\/([^/]+)\/components\//, (owner) => `^${owner}(-|$)`],
+  [/^features\/([^/]+)\/hooks\//, (owner) => `^use-${owner}(-|$)`],
+  [/^features\/([^/]+)\/utils\//, (owner) => `^[a-z]+-${owner}(-|$)`],
+  [
+    /^features\/([^/]+)\/(types|constants|context)\.ts$/,
+    (owner) => `^${owner}(-|$)`,
+  ],
+  [/^pages\/([^/]+)\/components\//, (owner) => `^${owner}-page-`],
+];
+
 const toKebabCase = (name) =>
   name
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
+    .replaceAll("_", "-")
     .toLowerCase();
 
 const getSourcePath = (context) =>
@@ -73,13 +89,19 @@ const exportNames = {
       reExport: "Import from the source file instead of re-exporting.",
       mismatch:
         'Export "{{name}}" must match the file name "{{file}}" (or start with it, for compound components).',
+      owner:
+        'Export "{{name}}" must include its feature or page name: expected {{pattern}} in kebab-case.',
       type: 'Move exported type "{{name}}" to types.ts.',
-      verb: 'Component "{{name}}" must be a noun ending in its UI element, e.g. "PortfolioForm".',
+      verb: 'Component "{{name}}" must be a noun ending in a UI element from UI_ELEMENTS, e.g. "PortfolioForm".',
     },
   },
   create(context) {
     const file = path.basename(context.filename);
     const baseName = file.replace(/\.tsx?$/, "");
+    const sourcePath = getSourcePath(context);
+    const [location, getPattern] =
+      NAME_PATTERNS.find(([location]) => location.test(sourcePath)) ?? [];
+    const ownerPattern = location && getPattern(sourcePath.match(location)[1]);
     const canExportAnyName = FEATURE_FILES.includes(file);
 
     return {
@@ -94,6 +116,19 @@ const exportNames = {
         }
 
         const names = getDeclaredNames(node.declaration);
+        for (const name of names) {
+          if (
+            ownerPattern &&
+            !new RegExp(ownerPattern).test(toKebabCase(name))
+          ) {
+            context.report({
+              node,
+              messageId: "owner",
+              data: { name, pattern: ownerPattern },
+            });
+          }
+        }
+
         if (isType(node.declaration)) {
           if (!TYPE_FILES.includes(file)) {
             context.report({
@@ -118,7 +153,12 @@ const exportNames = {
               data: { name, file },
             });
           }
-          if (file.endsWith(".tsx") && VERB_FIRST_COMPONENT.test(name)) {
+          if (
+            file.endsWith(".tsx") &&
+            file !== "app.tsx" &&
+            (VERB_FIRST_COMPONENT.test(name) ||
+              !UI_ELEMENT_COMPONENT.test(name))
+          ) {
             context.report({ node, messageId: "verb", data: { name } });
           }
         }

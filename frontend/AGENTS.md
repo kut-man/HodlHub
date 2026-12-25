@@ -10,9 +10,8 @@ src/
 ├── app/app.tsx            Providers and routes
 ├── pages/<page>/          One folder per route
 │   ├── <page>-page.tsx
-│   └── components/        Used by this page only
+│   └── components/        Used by this page only, named <page>-page-*
 ├── features/<feature>/    One folder per backend resource
-│   ├── api.ts             Request functions
 │   ├── types.ts           Exported types
 │   ├── constants.ts       Exported constants
 │   ├── context.ts         React context object and its value type
@@ -39,21 +38,21 @@ A feature is **one backend resource and everything the UI needs to work with it*
 | Feature | Backend controller | Endpoints |
 | --- | --- | --- |
 | `auth` | `AuthenticationController` and Spring Security | `/auth`, `/login`, `/logout` |
-| `profile` | `ProfileController` | `/user` |
-| `portfolios` | `PortfolioController` | `/portfolio` |
-| `transactions` | `TransactionController` | `/transaction` |
-| `coins` | `CoinController` | `/coin` |
+| `coin` | `CoinController` | `/coin` |
+| `portfolio` | `PortfolioController` | `/portfolio` |
+| `transaction` | `TransactionController` | `/transaction` |
+| `user` | `ProfileController` | `/user` |
 
 If it has no controller, it is not a feature. A screen is a page. A dialog, chart or table is a component of the feature whose data it shows. Dark mode is shared UI.
 
-Feature names are nouns: plural for collections (`portfolios`), singular when there is only one per user (`profile`).
+A feature is named after its endpoint: a singular noun.
 
 ## Where does this code go?
 
 Take the first match:
 
 1. Used by one file: keep it in that file and don't export it.
-2. Calls the backend: `api.ts` of the feature that owns the endpoint.
+2. Calls the backend: a hook in the feature that owns the endpoint.
 3. Knows about a backend resource: that feature.
 4. Composes several features, or belongs to one screen: that page.
 5. Has no domain knowledge: `components/shared/`, `hooks/`, `lib/` or `utils/`.
@@ -75,30 +74,53 @@ app → pages → features → components, hooks, lib, utils
 - Files and folders are `kebab-case`.
 - **The file name is the export name in kebab-case**: `PortfolioForm` lives in `portfolio-form.tsx`, `usePortfolio` in `use-portfolio.ts`, `formatUsd` in `format-usd.ts`.
 - One export per file. Compound parts may share a file if they start with its name: `AppHeader` and `AppHeaderGroup`.
-- `api.ts`, `types.ts`, `constants.ts` and `context.ts` are the only files that group exports freely.
+- `types.ts`, `constants.ts` and `context.ts` are the only files that group exports freely.
 - Named exports only, never `default`.
 - `hooks/use-mobile.ts` keeps its name because shadcn generates it.
 
 ## Naming
 
+**Everything a feature exports carries the feature name, with no exceptions [lint].** Shared code never does. So the name alone tells you where a file lives, and a file without the prefix does not belong in the feature.
+
+| Location | Pattern | Examples |
+| --- | --- | --- |
+| Feature component | `<Feature>[Part]<UIElement>` | `PortfolioForm`, `PortfolioHoldingsTable`, `AuthLoginForm` |
+| Feature query hook | `use<Feature>[Part]` | `usePortfolio`, `usePortfolioList`, `usePortfolioHistory` |
+| Feature mutation hook | `use<Feature>[Part]<Action>` | `usePortfolioDelete`, `useTransactionCreate`, `useAuthLogin` |
+| Feature type | `<Feature>[Part]` | `Portfolio`, `PortfolioHolding`, `PortfolioInput` |
+| Feature constant | `<FEATURE>_<PART>` | `PORTFOLIO_COLORS` |
+| Feature utility | `<verb><Feature>[Part]` | `getCoinIcon` |
+| Page component | `<Page>Page<UIElement>` | `PortfolioPageSidebar`, `HomePageFooter` |
+| Shared component | `[Part]<UIElement>` | `EmptyState`, `FormField` |
+| Shared utility | `<verb>[Part]` | `formatUsd`, `maskValue` |
+
+Use one word per concept, in code:
+
+| Say | Not |
+| --- | --- |
+| `Holding`: a coin inside a portfolio | `Asset`, `Position` |
+| `Coin`: a coin that can be traded | `Token`, `Crypto` |
+| `User` | `Profile`, `Account`, `Holder` |
+| `Delete` | `Remove` |
+| `Create` | `Add` |
+
+User-facing text may use other words ("Remove Asset").
+
 | Thing | Rule | Good | Bad |
 | --- | --- | --- | --- |
-| Component | Noun, ending in its UI element. Never starts with a verb **[lint]** | `PortfolioForm`, `AssetsTable` | `UpsertPortfolio`, `Register` |
-| Function | Starts with a verb | `formatUsd`, `getCoinIcon` | `coinIcon` |
-| Request function | `fetch`, `create`, `update` or `delete` + resource; auth actions use their own verb | `fetchPortfolio`, `loginUser` | `editProfileAsync` |
-| Query hook | `use` + noun | `usePortfolios` | `useFetchPortfolios` |
-| Mutation hook | `use` + verb + noun | `useDeletePortfolio` | `usePortfolioDeletion` |
+| Component | Noun ending in its UI element. Never starts with a verb **[lint]** | `PortfolioForm` | `UpsertPortfolio` |
+| Function | Starts with a verb | `formatUsd` | `usdFormat` |
 | Boolean | Starts with `is`, `has`, `can` or `should` | `isBalanceVisible` | `showBalances` |
 | Callback prop | `on` + event | `onNameChange` | `changeName`, `setName` |
 | Event handler | `handle` + event | `handleTimeChange` | `onTimeChangeHandler` |
 | Type | Noun, without `I`, `Type` or `Interface` | `Portfolio` | `PortfolioFields` |
 | Request body type | Ends in `Input` | `PortfolioInput` | `PortfolioData` |
 | Props type | Component name + `Props` | `PortfolioFormProps` | `Props` |
-| Constant fixed at build time | `SCREAMING_SNAKE_CASE` when a primitive or plain data | `CHART_INTERVALS` | `chartIntervals` |
+| Constant fixed at build time | `SCREAMING_SNAKE_CASE` when a primitive or plain data | `PORTFOLIO_COLORS` | `portfolioColors` |
 
 Dialogs use `open` and `onOpenChange`, because that is the Radix API they wrap.
 
-UI element suffixes: `Page`, `Dialog`, `Form`, `Fields`, `Picker`, `Select`, `Menu`, `MenuItem`, `Table`, `Chart`, `Card`, `Tile`, `Grid`, `Header`, `Footer`, `Sidebar`, `Button`, `Toggle`, `Avatar`, `Badge`, `Label`, `EmptyState`, `ErrorState`, `Skeleton`, `Provider`. Prefer one of these before inventing another.
+Component names must end in a UI element from `UI_ELEMENTS` in `eslint/project-rules.js` **[lint]**. Use an existing one before adding another.
 
 ## Types
 
@@ -115,9 +137,36 @@ Order inside a file: imports, constants, helper functions, props interface, comp
 
 ## Data fetching
 
-- Components never call `apiRequest`, `useQuery` or `useMutation`. They use a hook from the feature's `hooks/`.
-- Every query key comes from `lib/query-keys.ts`.
-- The mutation hook owns cache invalidation and toasts, so they run even if the component has unmounted. The component owns UI reactions such as closing a dialog: `mutate(input, { onSuccess })`.
+One user action or one resource is one hook, and the request is written inside that hook. There is no separate API layer, because each request would have exactly one caller.
+
+- `apiRequest`, `useQuery` and `useApiMutation` are used only in a feature's `hooks/` **[lint]**.
+- Every query key comes from `lib/query-keys.ts`. Keys are nested, so invalidating `portfolioList` also refreshes portfolio details and history.
+- Every request has a `fallbackError`, shown when the backend sends no message.
+
+Every mutation goes through `useApiMutation` **[lint]**, and responsibilities are always split the same way:
+
+| Event | Who handles it | How |
+| --- | --- | --- |
+| Success: refresh data | Hook | `invalidatedKey` |
+| Success: toast | Hook | `successMessage` |
+| Success: close a dialog, go to the next step | Component | `mutate(input, { onSuccess })` |
+| Error | Component | `<FormErrorAlert message={error?.message} />`, or `toast.error` in `mutate(input, { onError })` when there is no form or dialog to show it in |
+
+The hook's part runs even if the component has unmounted. `useApiMutation` also accepts `onSuccess`, only for cache work that `invalidatedKey` can't express, such as clearing the cache on logout.
+
+```ts
+export function usePortfolioDelete() {
+  return useApiMutation({
+    mutationFn: (id: number) =>
+      apiRequest(`/portfolio/${id}`, {
+        method: "DELETE",
+        fallbackError: "Failed to remove portfolio",
+      }),
+    invalidatedKey: queryKeys.portfolioList,
+    successMessage: "Portfolio removed",
+  });
+}
+```
 
 ## Checks
 

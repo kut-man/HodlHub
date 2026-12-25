@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -7,12 +8,17 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import projectRules from "./eslint/project-rules.js";
 
 const FEATURE_DEPENDENCIES = {
-  auth: ["profile"],
-  coins: [],
-  portfolios: ["coins", "transactions"],
-  profile: [],
-  transactions: ["coins"],
+  auth: ["user"],
+  coin: [],
+  portfolio: ["coin", "transaction"],
+  transaction: ["coin"],
+  user: [],
 };
+
+const DATA_FETCHING_FILES = [
+  "src/features/*/hooks/*.ts",
+  "src/hooks/use-api-mutation.ts",
+];
 
 const restrictImports = (files, patterns) => ({
   files,
@@ -63,6 +69,36 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: DATA_FETCHING_FILES,
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "ImportSpecifier[imported.name=/^(apiRequest|useQuery|useMutation|useApiMutation)$/]",
+          message: "Fetch data through a hook in the feature's hooks/ folder.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/*/hooks/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ImportSpecifier[imported.name='useMutation']",
+          message: "Use useApiMutation, so every mutation behaves the same.",
+        },
+        {
+          selector: "ImportSpecifier[imported.name='toast']",
+          message: "Pass successMessage; components show errors.",
+        },
+      ],
+    },
+  },
   restrictImports(["src/**/*.{ts,tsx}"], []),
   restrictImports(SHARED_FILES, [
     {
@@ -95,14 +131,16 @@ export default defineConfig([
       ]
     )
   ),
-  restrictImports(
-    ["src/pages/**/*.{ts,tsx}"],
-    [
-      {
-        regex: "^@/(app|pages)/",
-        message: "Pages must not import from the app or from other pages.",
-      },
-    ]
+  ...readdirSync(new URL("./src/pages", import.meta.url)).map((page) =>
+    restrictImports(
+      [`src/pages/${page}/**/*.{ts,tsx}`],
+      [
+        {
+          regex: `^@/(app/|pages/(?!${page}/))`,
+          message: "Pages must not import from the app or from other pages.",
+        },
+      ]
+    )
   ),
   {
     files: ["src/components/ui/**/*.{ts,tsx}"],
