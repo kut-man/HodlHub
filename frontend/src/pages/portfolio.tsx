@@ -36,21 +36,137 @@ function getDefaultSidebarOpen() {
   return match ? match.split("=")[1] === "true" : true;
 }
 
+function getSavedPortfolioId() {
+  const saved = sessionStorage.getItem("selectedPortfolio");
+  const parsed = saved ? Number.parseInt(saved, 10) : Number.NaN;
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+interface PortfolioDetailsProps {
+  portfolio?: PortfolioFields;
+  isError: boolean;
+  onRetry: () => void;
+  onToggleVisibility: () => void;
+}
+
+function PortfolioDetails({
+  portfolio,
+  isError,
+  onRetry,
+  onToggleVisibility,
+}: PortfolioDetailsProps) {
+  if (isError) {
+    return (
+      <ErrorState title="Couldn't load portfolio details" onRetry={onRetry} />
+    );
+  }
+
+  if (!portfolio) return null;
+
+  if (!portfolio.holdings?.length) {
+    return (
+      <>
+        <PortfolioHeader
+          isEmptyPortfolio
+          changeVisibility={onToggleVisibility}
+          totalAmount={0}
+          valueChange24h={0}
+          valueChangePercentage24h={0}
+        />
+        <EmptyTransaction />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PortfolioInsights
+        data={portfolio}
+        changeVisibility={onToggleVisibility}
+      />
+      <DataTable data={portfolio.holdings} />
+    </>
+  );
+}
+
+interface PortfolioBodyProps {
+  isListPending: boolean;
+  isListError: boolean;
+  hasPortfolios: boolean;
+  isLoading: boolean;
+  isPortfolioError: boolean;
+  activePortfolio?: PortfolioFields;
+  onRetryList: () => void;
+  onRetryPortfolio: () => void;
+  onToggleVisibility: () => void;
+}
+
+function PortfolioBody({
+  isListPending,
+  isListError,
+  hasPortfolios,
+  isLoading,
+  isPortfolioError,
+  activePortfolio,
+  onRetryList,
+  onRetryPortfolio,
+  onToggleVisibility,
+}: PortfolioBodyProps) {
+  if (isListError) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <ErrorState
+          className="max-w-md"
+          title="Couldn't load your portfolios"
+          onRetry={onRetryList}
+        />
+      </div>
+    );
+  }
+
+  if (!isListPending && !hasPortfolios) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <EmptyDashboard />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid w-full items-start">
+      <div
+        aria-hidden={!isLoading}
+        className={cn(
+          "col-start-1 row-start-1 transition-[opacity,display] transition-discrete duration-200",
+          isLoading ? "opacity-100" : "pointer-events-none hidden opacity-0"
+        )}
+      >
+        <PortfolioContentSkeleton />
+      </div>
+
+      {!isLoading && (
+        <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-6 animate-in fade-in-0 duration-200">
+          <PortfolioDetails
+            portfolio={activePortfolio}
+            isError={isPortfolioError}
+            onRetry={onRetryPortfolio}
+            onToggleVisibility={onToggleVisibility}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Portfolio() {
   const [showBalances, setShowBalances] = useState(
-    localStorage.getItem("privacyMode")
-      ? localStorage.getItem("privacyMode") === "true"
-      : true
+    () => localStorage.getItem("privacyMode") !== "false"
   );
   const [selectedPortfolioId, setSelectedPortfolioId] = useState<number | null>(
-    () => {
-      const saved = sessionStorage.getItem("selectedPortfolio");
-      const parsed = saved ? Number.parseInt(saved, 10) : Number.NaN;
-      return Number.isNaN(parsed) ? null : parsed;
-    }
+    getSavedPortfolioId
   );
 
-  function changeVisibility() {
+  function toggleVisibility() {
     setShowBalances((prev) => {
       localStorage.setItem("privacyMode", (!prev).toString());
       return !prev;
@@ -112,11 +228,11 @@ export default function Portfolio() {
       : portfolios;
 
   const switchPortfolio = (
-    portfolioValues: PortfolioContextValue["portfolio"]
+    next: PortfolioContextValue["portfolio"]
   ) => {
-    if (!portfolioValues || portfolio?.id === portfolioValues.id) return;
-    setSelectedPortfolioId(portfolioValues.id);
-    sessionStorage.setItem("selectedPortfolio", portfolioValues.id.toString());
+    if (!next || portfolio?.id === next.id) return;
+    setSelectedPortfolioId(next.id);
+    sessionStorage.setItem("selectedPortfolio", next.id.toString());
   };
 
   const isLoading =
@@ -153,62 +269,17 @@ export default function Portfolio() {
           </AppHeader>
 
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
-            {isPortfolioListError ? (
-              <div className="flex flex-1 items-center justify-center">
-                <ErrorState
-                  className="max-w-md"
-                  title="Couldn't load your portfolios"
-                  onRetry={() => refetchPortfolioList()}
-                />
-              </div>
-            ) : !isPortfolioListPending && !sidebarPortfolios?.length ? (
-              <div className="flex flex-1 items-center justify-center">
-                <EmptyDashboard />
-              </div>
-            ) : (
-              <div className="grid w-full">
-                <div
-                  aria-hidden={!isLoading}
-                  className={cn(
-                    "col-start-1 row-start-1 transition-[opacity,display] transition-discrete duration-200",
-                    isLoading
-                      ? "opacity-100"
-                      : "pointer-events-none hidden opacity-0"
-                  )}
-                >
-                  <PortfolioContentSkeleton />
-                </div>
-                {!isLoading ? (
-                  <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-6 animate-in fade-in-0 duration-200">
-                    {isPortfolioError ? (
-                      <ErrorState
-                        title="Couldn't load portfolio details"
-                        onRetry={() => refetchPortfolio()}
-                      />
-                    ) : activePortfolio?.holdings?.length ? (
-                      <>
-                        <PortfolioInsights
-                          data={activePortfolio}
-                          changeVisibility={changeVisibility}
-                        />
-                        <DataTable data={activePortfolio.holdings} />
-                      </>
-                    ) : activePortfolio ? (
-                      <>
-                        <PortfolioHeader
-                          isEmptyPortfolio={true}
-                          changeVisibility={changeVisibility}
-                          totalAmount={0}
-                          valueChange24h={0}
-                          valueChangePercentage24h={0}
-                        />
-                        <EmptyTransaction />
-                      </>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            )}
+            <PortfolioBody
+              isListPending={isPortfolioListPending}
+              isListError={isPortfolioListError}
+              hasPortfolios={Boolean(sidebarPortfolios?.length)}
+              isLoading={isLoading}
+              isPortfolioError={isPortfolioError}
+              activePortfolio={activePortfolio}
+              onRetryList={() => refetchPortfolioList()}
+              onRetryPortfolio={() => refetchPortfolio()}
+              onToggleVisibility={toggleVisibility}
+            />
           </div>
         </SidebarInset>
       </SidebarProvider>
