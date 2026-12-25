@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, Search } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -10,31 +10,10 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-  ComboboxTrigger,
 } from "@/components/ui/combobox";
-import { InputGroupAddon } from "@/components/ui/input-group";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useCoinList } from "@/features/coin/hooks/use-coin-list";
 import type { Coin } from "@/features/coin/types";
 import { getCoinIcon } from "@/features/coin/utils/get-coin-icon";
-
-interface CoinLabelProps {
-  coin: Coin;
-}
-
-function CoinLabel({ coin }: CoinLabelProps) {
-  return (
-    <span className="flex items-center gap-2">
-      <ImageAvatar
-        className="size-5"
-        alt={`${coin.name} icon`}
-        src={getCoinIcon(coin.ticker)}
-      />
-      <span>{coin.name}</span>
-      <span className="text-muted-foreground">{coin.ticker}</span>
-    </span>
-  );
-}
 
 interface CoinSelectProps {
   id?: string;
@@ -55,6 +34,7 @@ export function CoinSelect({
     : coins?.[0];
   const activeCoin = selectedCoin ?? defaultCoin;
   const hasInitialized = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!hasInitialized.current && defaultCoin) {
@@ -98,38 +78,32 @@ export function CoinSelect({
       items={coins}
       value={activeCoin ?? null}
       onValueChange={handleValueChange}
-      itemToStringLabel={(coin) => `${coin.name} ${coin.ticker}`}
+      onOpenChange={(open, { reason }) => {
+        if (open && reason === "trigger-press") inputRef.current?.select();
+      }}
+      itemToStringLabel={(coin) => `${coin.name} (${coin.ticker})`}
       isItemEqualToValue={(coin, value) => coin.ticker === value.ticker}
     >
-      <ComboboxTrigger
+      <ComboboxInput
+        ref={inputRef}
+        onClick={(event) => event.currentTarget.select()}
         id={id}
+        className="w-full"
         disabled={isPending}
-        render={
-          <Button
-            variant="outline"
-            className="w-full justify-between font-normal"
-          />
-        }
-      >
-        {activeCoin ? (
-          <CoinLabel coin={activeCoin} />
-        ) : isPending ? (
-          <Skeleton className="h-4 w-28" />
-        ) : (
-          "Select asset..."
-        )}
-      </ComboboxTrigger>
-      <ComboboxContent className="min-w-(--anchor-width)">
-        <ComboboxInput showTrigger={false} placeholder="Search asset...">
-          <InputGroupAddon>
-            <Search />
-          </InputGroupAddon>
-        </ComboboxInput>
+        placeholder={isPending ? "Loading assets..." : "Search assets..."}
+      />
+      <ComboboxContent>
         <ComboboxEmpty>No coin found.</ComboboxEmpty>
         <ComboboxList>
           {(coin: Coin) => (
             <ComboboxItem key={coin.ticker} value={coin}>
-              <CoinLabel coin={coin} />
+              <ImageAvatar
+                className="size-5"
+                alt={`${coin.name} icon`}
+                src={getCoinIcon(coin.ticker)}
+              />
+              <span>{coin.name}</span>
+              <span className="text-muted-foreground">{coin.ticker}</span>
             </ComboboxItem>
           )}
         </ComboboxList>
