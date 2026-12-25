@@ -59,6 +59,17 @@ Take the first match:
 
 `utils/` is for pure functions: same input, same output. Anything that does I/O or holds app-wide configuration goes in `lib/`.
 
+## When to share a component
+
+Ask: **if one use changes, should the others change too?**
+
+- **Yes:** share it. Callers pass different content through props or `ReactNode` slots.
+- **No, they only look alike:** keep them separate, even if a few lines repeat.
+
+A shared component is doing too much when it has to work out which caller it serves: a `variant` that swaps the content, a type check on a prop, or a prop only one caller needs. A purely visual `variant`, like the one on `DeltaBadge`, is fine.
+
+Split a component when it does several jobs, not because it is long or might be reused one day.
+
 ## Import direction [lint]
 
 ```text
@@ -100,7 +111,7 @@ Use one word per concept, in code:
 | --- | --- |
 | `Holding`: a coin inside a portfolio | `Asset`, `Position` |
 | `Coin`: a coin that can be traded | `Token`, `Crypto` |
-| `User` | `Profile`, `Account`, `Holder` |
+| `User` | `Profile`, `Holder` |
 | `Delete` | `Remove` |
 | `Create` | `Add` |
 

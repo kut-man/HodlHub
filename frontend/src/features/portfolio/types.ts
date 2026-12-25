@@ -61,6 +61,11 @@ export interface PortfolioStatistics {
   worstTicker: string;
 }
 
+export interface PortfolioValueChange {
+  amount: number;
+  percentage: number;
+}
+
 export interface PortfolioHistoryPoint {
   date: string;
   value: number;

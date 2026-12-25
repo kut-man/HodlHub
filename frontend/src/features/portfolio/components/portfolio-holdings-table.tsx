@@ -10,6 +10,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
+import { DeltaBadge } from "@/components/shared/delta-badge";
 import { ImageAvatar } from "@/components/shared/image-avatar";
 import { SortableHeader } from "@/components/shared/sortable-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +24,8 @@ import {
 } from "@/components/ui/table";
 import { getCoinIcon } from "@/features/coin/utils/get-coin-icon";
 import type { PortfolioHolding } from "@/features/portfolio/types";
+import { formatPercent } from "@/utils/format-percent";
+import { formatUsd } from "@/utils/format-usd";
 import { PortfolioBalanceLabel } from "./portfolio-balance-label";
 import { PortfolioHoldingActionsMenu } from "./portfolio-holding-actions-menu";
 import { PortfolioPerformanceLabel } from "./portfolio-performance-label";
@@ -53,10 +56,9 @@ function createChangeColumn(
     header: ({ column }) => <SortableHeader label={label} column={column} />,
     cell: ({ row }) => (
       <div className="flex items-center justify-end">
-        <PortfolioPerformanceLabel
-          isMaskable={false}
-          performance={row.original[accessorKey]}
-        />
+        <DeltaBadge value={row.original[accessorKey]} className="text-xs">
+          {formatPercent(row.original[accessorKey])}
+        </DeltaBadge>
       </div>
     ),
   };
@@ -89,11 +91,8 @@ const columns: PortfolioHoldingsTableColumn[] = [
     accessorKey: "currentPrice",
     header: ({ column }) => <SortableHeader label="Price" column={column} />,
     cell: ({ row }) => (
-      <div className="text-right font-medium">
-        <PortfolioBalanceLabel
-          isMaskable={false}
-          balance={row.original.currentPrice}
-        />
+      <div className="text-right font-medium tabular-nums">
+        {formatUsd(row.original.currentPrice)}
       </div>
     ),
   },

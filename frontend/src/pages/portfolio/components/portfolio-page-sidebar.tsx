@@ -16,18 +16,22 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { AuthMenu } from "@/features/auth/components/auth-menu";
+import { useAuthContext } from "@/features/auth/hooks/use-auth-context";
 import { PortfolioDialog } from "@/features/portfolio/components/portfolio-dialog";
-import { PortfolioListMenu } from "@/features/portfolio/components/portfolio-list-menu";
+import { PortfolioSwitcher } from "@/features/portfolio/components/portfolio-switcher";
 import { usePortfolio } from "@/features/portfolio/hooks/use-portfolio";
 import { usePortfolioContext } from "@/features/portfolio/hooks/use-portfolio-context";
 import { usePortfolioList } from "@/features/portfolio/hooks/use-portfolio-list";
+import { UserDialog } from "@/features/user/components/user-dialog";
+import { PortfolioPageAccountMenu } from "./portfolio-page-account-menu";
 
 export function PortfolioPageSidebar() {
   const { portfolio: selectedPortfolio } = usePortfolioContext();
   const { data: portfolios = [], isPending } = usePortfolioList();
   const { data: portfolioDetails } = usePortfolio(selectedPortfolio?.id);
   const { setOpenMobile } = useSidebar();
+  const { user } = useAuthContext();
+  const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   const portfoliosWithLiveTotal = portfolios.map((portfolio) =>
@@ -59,7 +63,7 @@ export function PortfolioPageSidebar() {
           <SidebarGroup>
             <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
             <SidebarGroupContent>
-              <PortfolioListMenu
+              <PortfolioSwitcher
                 portfolios={portfoliosWithLiveTotal}
                 isPending={isPending}
                 onCreateClick={() => {
@@ -75,7 +79,13 @@ export function PortfolioPageSidebar() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <AuthMenu />
+              <PortfolioPageAccountMenu
+                user={user}
+                onSettingsClick={() => {
+                  setOpenMobile(false);
+                  setIsUserDialogOpen(true);
+                }}
+              />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
@@ -85,6 +95,11 @@ export function PortfolioPageSidebar() {
       <PortfolioDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
+      />
+      <UserDialog
+        open={isUserDialogOpen}
+        onOpenChange={setIsUserDialogOpen}
+        user={user}
       />
     </>
   );

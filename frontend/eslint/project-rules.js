@@ -7,7 +7,7 @@ const VERBS =
   "Add|Apply|Change|Choose|Confirm|Create|Delete|Edit|Get|Hide|Manage|Open|Pick|Register|Remove|Save|Select|Show|Submit|Toggle|Update|Upsert|Verify|View";
 const VERB_FIRST_COMPONENT = new RegExp(`^(${VERBS})([A-Z]|$)`);
 const UI_ELEMENTS =
-  "Alert|Avatar|Badge|Boundary|Button|Buttons|Card|Chart|Content|Details|Dialog|EmptyState|ErrorState|Fallback|Field|Fields|Footer|Form|Grid|Group|Guard|Header|Label|Loader|Logo|Menu|MenuItem|Page|Picker|Popover|Preview|Provider|Row|Select|Sidebar|Skeleton|Table|Tile|Toggle";
+  "Alert|Avatar|Badge|Boundary|Button|Buttons|Card|Chart|Content|Details|Dialog|EmptyState|ErrorState|Fallback|Field|Fields|Footer|Form|Grid|Group|Guard|Header|Heading|Item|Label|Loader|Logo|Menu|Page|Picker|Popover|Preview|Provider|Row|Select|Sidebar|Skeleton|Switcher|Table|Tile|Toggle|Toolbar|TopBar";
 const UI_ELEMENT_COMPONENT = new RegExp(`(${UI_ELEMENTS})$`);
 
 const ALLOWED_PATHS = [

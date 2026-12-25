@@ -5,20 +5,18 @@ import { maskValue } from "@/utils/mask-value";
 
 interface PortfolioBalanceLabelProps {
   balance: number;
-  isMaskable?: boolean;
   className?: string;
 }
 
 export function PortfolioBalanceLabel({
   balance,
-  isMaskable = true,
   className,
 }: PortfolioBalanceLabelProps) {
   const { isBalanceVisible } = usePortfolioContext();
 
   return (
     <span className={cn("tabular-nums", className)}>
-      {maskValue(formatUsd(balance), isBalanceVisible || !isMaskable)}
+      {maskValue(formatUsd(balance), isBalanceVisible)}
     </span>
   );
 }

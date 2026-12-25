@@ -5,19 +5,20 @@ import { maskValue } from "@/utils/mask-value";
 
 interface PortfolioPerformanceLabelProps {
   performance: number;
-  isMaskable?: boolean;
 }
 
 export function PortfolioPerformanceLabel({
   performance,
-  isMaskable = true,
 }: PortfolioPerformanceLabelProps) {
   const { isBalanceVisible } = usePortfolioContext();
-  const isVisible = isBalanceVisible || !isMaskable;
 
   return (
-    <DeltaBadge value={performance} isMasked={!isVisible} className="text-xs">
-      {maskValue(formatPercent(performance), isVisible)}
+    <DeltaBadge
+      value={performance}
+      isMasked={!isBalanceVisible}
+      className="text-xs"
+    >
+      {maskValue(formatPercent(performance), isBalanceVisible)}
     </DeltaBadge>
   );
 }

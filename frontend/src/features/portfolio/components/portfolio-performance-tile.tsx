@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { PortfolioPerformanceLabel } from "./portfolio-performance-label";
@@ -6,7 +7,7 @@ import { PortfolioProfitLossLabel } from "./portfolio-profit-loss-label";
 interface PortfolioPerformanceTileProps {
   description: string;
   avatarUrl?: string;
-  title: string | number;
+  title: ReactNode;
   performance: number;
   profitLoss?: number;
 }
@@ -33,15 +34,7 @@ export function PortfolioPerformanceTile({
             />
           ) : null}
           <span className="truncate text-lg leading-tight font-semibold tracking-tight">
-            {typeof title === "number" ? (
-              <PortfolioProfitLossLabel
-                isNeutral
-                className="text-foreground"
-                profitLoss={title}
-              />
-            ) : (
-              title
-            )}
+            {title}
           </span>
         </div>
         <div className="flex items-center gap-2 text-xs">

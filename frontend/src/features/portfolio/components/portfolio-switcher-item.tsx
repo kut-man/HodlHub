@@ -8,13 +8,13 @@ import type { PortfolioSummary } from "@/features/portfolio/types";
 import { PortfolioAvatar } from "./portfolio-avatar";
 import { PortfolioBalanceLabel } from "./portfolio-balance-label";
 
-interface PortfolioListMenuItemProps {
+interface PortfolioSwitcherItemProps {
   portfolio: PortfolioSummary;
 }
 
-export function PortfolioListMenuItem({
+export function PortfolioSwitcherItem({
   portfolio,
-}: PortfolioListMenuItemProps) {
+}: PortfolioSwitcherItemProps) {
   const { portfolio: selectedPortfolio, selectPortfolio } =
     usePortfolioContext();
   const { setOpenMobile } = useSidebar();

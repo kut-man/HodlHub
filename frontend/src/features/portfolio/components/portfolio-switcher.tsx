@@ -6,19 +6,19 @@ import {
   SidebarMenuSkeleton,
 } from "@/components/ui/sidebar";
 import type { PortfolioSummary } from "@/features/portfolio/types";
-import { PortfolioListMenuItem } from "./portfolio-list-menu-item";
+import { PortfolioSwitcherItem } from "./portfolio-switcher-item";
 
-interface PortfolioListMenuProps {
+interface PortfolioSwitcherProps {
   portfolios: PortfolioSummary[];
   isPending: boolean;
   onCreateClick: () => void;
 }
 
-export function PortfolioListMenu({
+export function PortfolioSwitcher({
   portfolios,
   isPending,
   onCreateClick,
-}: PortfolioListMenuProps) {
+}: PortfolioSwitcherProps) {
   return (
     <SidebarMenu className="gap-1">
       {isPending ? (
@@ -33,7 +33,7 @@ export function PortfolioListMenu({
       ) : (
         <>
           {portfolios.map((portfolio) => (
-            <PortfolioListMenuItem key={portfolio.id} portfolio={portfolio} />
+            <PortfolioSwitcherItem key={portfolio.id} portfolio={portfolio} />
           ))}
           <SidebarMenuItem>
             <SidebarMenuButton

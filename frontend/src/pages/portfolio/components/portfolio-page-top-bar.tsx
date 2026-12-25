@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePortfolioContext } from "@/features/portfolio/hooks/use-portfolio-context";
 import { usePortfolioList } from "@/features/portfolio/hooks/use-portfolio-list";
 
-export function PortfolioPageHeader() {
+export function PortfolioPageTopBar() {
   const { portfolio } = usePortfolioContext();
   const { isPending } = usePortfolioList();
 
