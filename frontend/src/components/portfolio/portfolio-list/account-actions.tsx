@@ -48,7 +48,7 @@ function UserIdentity({
 
 export default function AccountActions() {
   const { refetchUser, data } = useAuthContext();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { setOpenMobile } = useSidebar();
   const queryClient = useQueryClient();
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -86,8 +86,8 @@ export default function AccountActions() {
         </DropdownMenuTrigger>
         <DropdownMenuContent
           className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-          side={isMobile ? "bottom" : "right"}
-          align="end"
+          side="top"
+          align="start"
           sideOffset={4}
         >
           <DropdownMenuGroup>

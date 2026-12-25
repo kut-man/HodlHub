@@ -135,10 +135,12 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    overscroll-behavior-y: none;
   }
   html {
     @apply font-sans;
     scrollbar-gutter: stable;
+    overscroll-behavior-y: none;
   }
   @supports not selector(::-webkit-scrollbar) {
     * {
