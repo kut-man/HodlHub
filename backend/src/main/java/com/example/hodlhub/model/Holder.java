@@ -32,6 +32,7 @@ public class Holder {
   private String avatar;
 
   @OneToMany(mappedBy = "holder")
+  @OrderBy("id")
   private List<Portfolio> portfolioList;
 
   @Transient private String recaptchaToken;
