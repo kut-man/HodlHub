@@ -19,7 +19,6 @@ export function DeltaBadge({
   className,
 }: DeltaBadgeProps) {
   const isPositive = value >= 0;
-  const Icon = isPositive ? ArrowUpRight : ArrowDownRight;
 
   if (variant === "pill") {
     return (
@@ -35,11 +34,12 @@ export function DeltaBadge({
           className
         )}
       >
-        {!isMasked ? <Icon data-icon="inline-start" /> : null}
         {children}
       </Badge>
     );
   }
+
+  const Icon = isPositive ? ArrowUpRight : ArrowDownRight;
 
   return (
     <span
