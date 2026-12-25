@@ -13,6 +13,7 @@ import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { apiFetch, LOGOUT_URL } from "@/lib/api";
 import { useAuthContext } from "@/lib/auth-context";
+import { cn } from "cn";
 import { useQueryClient } from "@tanstack/react-query";
 import ProfileDialog from "./profile-dialog/profile-dialog";
 import { toast } from "sonner";
@@ -21,15 +22,23 @@ function UserIdentity({
   name,
   email,
   avatar,
+  fadeOnCollapse = false,
 }: {
   name: string;
   email: string;
   avatar: string;
+  fadeOnCollapse?: boolean;
 }) {
   return (
     <>
       <AvatarWithSkeleton className="size-8" alt={name || "User"} src={avatar} />
-      <div className="grid flex-1 text-left text-sm leading-tight">
+      <div
+        className={cn(
+          "grid flex-1 text-left text-sm leading-tight",
+          fadeOnCollapse &&
+            "transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0"
+        )}
+      >
         <span className="truncate font-medium text-foreground">{name}</span>
         <span className="truncate text-xs text-muted-foreground">{email}</span>
       </div>
@@ -39,7 +48,7 @@ function UserIdentity({
 
 export default function AccountActions() {
   const { refetchUser, data } = useAuthContext();
-  const { isMobile } = useSidebar();
+  const { isMobile, setOpenMobile } = useSidebar();
   const queryClient = useQueryClient();
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -64,14 +73,15 @@ export default function AccountActions() {
           <SidebarMenuButton
             size="lg"
             aria-label="Account menu"
-            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+            className="group-data-[collapsible=icon]:rounded-full data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <UserIdentity
               name={data.name}
               email={data.email}
               avatar={data.avatar}
+              fadeOnCollapse
             />
-            <ChevronsUpDown className="ml-auto" />
+            <ChevronsUpDown className="ml-auto transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -91,7 +101,12 @@ export default function AccountActions() {
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+            <DropdownMenuItem
+              onSelect={() => {
+                setOpenMobile(false);
+                setProfileOpen(true);
+              }}
+            >
               <Settings />
               Profile Settings
             </DropdownMenuItem>

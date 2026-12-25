@@ -19,6 +19,7 @@ import {
   SidebarMenuSkeleton,
   SidebarRail,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import AccountActions from "./account-actions";
@@ -37,6 +38,7 @@ export default function PortfolioList({
   isLoading = false,
 }: PortfolioListProps) {
   const [createOpen, setCreateOpen] = useState(false);
+  const { setOpenMobile } = useSidebar();
 
   return (
     <>
@@ -50,7 +52,7 @@ export default function PortfolioList({
                 className="group-data-[collapsible=icon]:p-1!"
               >
                 <Link to="/" aria-label="HodlHub">
-                  <BrandLogo />
+                  <BrandLogo className="gap-2 [&_span:last-child]:transition-opacity [&_span:last-child]:duration-150 [&_span:last-child]:group-data-[collapsible=icon]:opacity-0" />
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -67,7 +69,7 @@ export default function PortfolioList({
                     <SidebarMenuItem key={item}>
                       <SidebarMenuSkeleton
                         showIcon
-                        className="h-9 overflow-hidden [&_[data-sidebar=menu-skeleton-icon]]:shrink-0"
+                        className="overflow-hidden group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-1 [&_[data-sidebar=menu-skeleton-icon]]:size-6 [&_[data-sidebar=menu-skeleton-icon]]:shrink-0 [&_[data-sidebar=menu-skeleton-icon]]:rounded-full [&_[data-sidebar=menu-skeleton-text]]:transition-opacity [&_[data-sidebar=menu-skeleton-text]]:duration-150 [&_[data-sidebar=menu-skeleton-text]]:group-data-[collapsible=icon]:opacity-0"
                       />
                     </SidebarMenuItem>
                   ))
@@ -83,13 +85,18 @@ export default function PortfolioList({
                     <SidebarMenuItem>
                       <SidebarMenuButton
                         tooltip="Create Portfolio"
-                        onClick={() => setCreateOpen(true)}
-                        className="h-9 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:p-1!"
+                        onClick={() => {
+                          setOpenMobile(false);
+                          setCreateOpen(true);
+                        }}
+                        className="text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:p-1!"
                       >
                         <span className="flex size-6 shrink-0 items-center justify-center">
                           <Plus />
                         </span>
-                        <span>Create Portfolio</span>
+                        <span className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">
+                          Create Portfolio
+                        </span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   </>
