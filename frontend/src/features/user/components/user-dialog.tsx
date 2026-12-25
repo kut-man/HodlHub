@@ -28,7 +28,6 @@ function UserDialogBody({ user, onClose }: UserDialogBodyProps) {
           {isAvatarPickerOpen ? (
             <>
               <Button
-                type="button"
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Back to profile"

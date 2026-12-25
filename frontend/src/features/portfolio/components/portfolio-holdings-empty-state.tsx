@@ -20,7 +20,7 @@ export function PortfolioHoldingsEmptyState({
       description="Add your first buy or sell transaction to start tracking live balances, allocation, and profit & loss."
       action={
         <TransactionDialog
-          trigger={<Button type="button">Add First Transaction</Button>}
+          trigger={<Button>Add First Transaction</Button>}
           open={isDialogOpen}
           onOpenChange={setIsDialogOpen}
           portfolioId={portfolioId}

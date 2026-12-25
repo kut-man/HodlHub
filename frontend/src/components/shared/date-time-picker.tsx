@@ -43,18 +43,19 @@ export function DateTimePicker({ value, onValueChange }: DateTimePickerProps) {
     <Field>
       <FieldLabel>Date &amp; Time</FieldLabel>
       <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full justify-start text-left font-normal tabular-nums"
-          >
-            <CalendarIcon
-              data-icon="inline-start"
-              className="text-muted-foreground"
+        <PopoverTrigger
+          render={
+            <Button
+              variant="outline"
+              className="w-full justify-start text-left font-normal tabular-nums"
             />
-            {format(value, "PPP · HH:mm")}
-          </Button>
+          }
+        >
+          <CalendarIcon
+            data-icon="inline-start"
+            className="text-muted-foreground"
+          />
+          {format(value, "PPP · HH:mm")}
         </PopoverTrigger>
         <PopoverContent
           align="start"

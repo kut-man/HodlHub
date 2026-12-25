@@ -37,20 +37,21 @@ export function PortfolioHoldingActionsMenu({
   return (
     <div className="flex justify-end">
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            data-testid="portfolio-holding-actions-menu-trigger"
-            size="icon-sm"
-            variant="ghost"
-            aria-label={`Actions for ${name}`}
-          >
-            <Ellipsis />
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              data-testid="portfolio-holding-actions-menu-trigger"
+              size="icon-sm"
+              variant="ghost"
+              aria-label={`Actions for ${name}`}
+            />
+          }
+        >
+          <Ellipsis />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setIsTransactionDialogOpen(true)}>
+            <DropdownMenuItem onClick={() => setIsTransactionDialogOpen(true)}>
               <Plus />
               Add Transaction
             </DropdownMenuItem>
@@ -59,7 +60,7 @@ export function PortfolioHoldingActionsMenu({
           <DropdownMenuGroup>
             <DropdownMenuItem
               variant="destructive"
-              onSelect={() => setIsDeleteDialogOpen(true)}
+              onClick={() => setIsDeleteDialogOpen(true)}
             >
               <Trash2 />
               Remove Asset

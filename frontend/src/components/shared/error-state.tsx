@@ -45,7 +45,7 @@ export function ErrorState({
       </EmptyHeader>
       {onRetry ? (
         <EmptyContent>
-          <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          <Button variant="outline" size="sm" onClick={onRetry}>
             <RefreshCw data-icon="inline-start" />
             {retryLabel}
           </Button>

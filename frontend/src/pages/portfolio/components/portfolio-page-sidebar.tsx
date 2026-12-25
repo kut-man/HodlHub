@@ -47,13 +47,11 @@ export function PortfolioPageSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                asChild
+                render={<Link to="/" aria-label="HodlHub" />}
                 tooltip="HodlHub"
                 className="group-data-[collapsible=icon]:p-1!"
               >
-                <Link to="/" aria-label="HodlHub">
-                  <BrandLogo className="gap-2 [&_span:last-child]:transition-opacity [&_span:last-child]:duration-150 [&_span:last-child]:group-data-[collapsible=icon]:opacity-0" />
-                </Link>
+                <BrandLogo className="gap-2 [&_span:last-child]:transition-opacity [&_span:last-child]:duration-150 [&_span:last-child]:group-data-[collapsible=icon]:opacity-0" />
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TransactionForm } from "./transaction-form";
 
 interface TransactionDialogProps {
-  trigger?: ReactNode;
+  trigger?: ReactElement;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   portfolioId: number;
@@ -33,7 +33,7 @@ export function TransactionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
+      {trigger ? <DialogTrigger render={trigger} /> : null}
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[440px]">
         <DialogHeader>
           <DialogTitle>Add Transaction</DialogTitle>
@@ -42,7 +42,7 @@ export function TransactionDialog({
           </DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="buy">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList activateOnFocus className="grid w-full grid-cols-2">
             <TabsTrigger value="buy">Buy</TabsTrigger>
             <TabsTrigger value="sell">Sell</TabsTrigger>
           </TabsList>

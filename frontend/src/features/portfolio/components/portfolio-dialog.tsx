@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactElement, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,7 +54,6 @@ function PortfolioDialogBody({ portfolio, onClose }: PortfolioDialogBodyProps) {
           {isAvatarPickerOpen ? (
             <>
               <Button
-                type="button"
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Back"
@@ -100,7 +99,7 @@ function PortfolioDialogBody({ portfolio, onClose }: PortfolioDialogBodyProps) {
 }
 
 interface PortfolioDialogProps {
-  trigger?: ReactNode;
+  trigger?: ReactElement;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   portfolio?: PortfolioSummary;
@@ -114,7 +113,7 @@ export function PortfolioDialog({
 }: PortfolioDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
+      {trigger ? <DialogTrigger render={trigger} /> : null}
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[420px]">
         <PortfolioDialogBody
           portfolio={portfolio}

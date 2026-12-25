@@ -14,7 +14,6 @@ export function SortableHeader({ label, column }: SortableHeaderProps) {
 
   return (
     <Button
-      type="button"
       variant="ghost"
       size="sm"
       className="h-auto gap-1 px-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"

@@ -43,7 +43,7 @@ export function PortfolioToolbar({
 
       <TransactionDialog
         trigger={
-          <Button type="button" size="sm">
+          <Button size="sm">
             <Plus data-icon="inline-start" />
             Add Transaction
           </Button>

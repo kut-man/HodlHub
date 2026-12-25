@@ -33,7 +33,6 @@ export function PortfolioBalanceHeading({
           {portfolio.name}
         </span>
         <Button
-          type="button"
           variant="ghost"
           size="icon-sm"
           aria-label={isBalanceVisible ? "Hide balances" : "Show balances"}

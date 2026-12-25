@@ -55,21 +55,23 @@ export function PortfolioPageAccountMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <SidebarMenuButton
-          size="lg"
-          aria-label="Account menu"
-          className="group-data-[collapsible=icon]:rounded-full data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-        >
-          <AccountIdentity
-            user={user}
-            className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0"
+      <DropdownMenuTrigger
+        render={
+          <SidebarMenuButton
+            size="lg"
+            aria-label="Account menu"
+            className="group-data-[collapsible=icon]:rounded-full data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
           />
-          <ChevronsUpDown className="ml-auto transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0" />
-        </SidebarMenuButton>
+        }
+      >
+        <AccountIdentity
+          user={user}
+          className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0"
+        />
+        <ChevronsUpDown className="ml-auto transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+        className="min-w-56 rounded-lg"
         side="top"
         align="start"
         sideOffset={4}
@@ -81,12 +83,12 @@ export function PortfolioPageAccountMenu({
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem onSelect={onSettingsClick}>
+          <DropdownMenuItem onClick={onSettingsClick}>
             <Settings />
             Profile Settings
           </DropdownMenuItem>
           <DropdownMenuItem
-            onSelect={() =>
+            onClick={() =>
               logout(undefined, {
                 onError: (error) => toast.error(error.message),
               })

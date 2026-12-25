@@ -47,10 +47,7 @@ export function ConfirmationDialog({
           <AlertDialogAction
             variant="destructive"
             disabled={isPending}
-            onClick={(event) => {
-              event.preventDefault();
-              onConfirm();
-            }}
+            onClick={onConfirm}
           >
             {isPending ? <Spinner data-icon="inline-start" /> : null}
             {confirmLabel}

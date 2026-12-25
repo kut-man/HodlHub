@@ -87,11 +87,10 @@ export function HomePagePreview() {
               </div>
             </div>
             <ToggleGroup
-              type="single"
               variant="outline"
               size="sm"
               spacing={0}
-              value="1d"
+              value={["1d"]}
               aria-label="Preview time interval"
             >
               <ToggleGroupItem className="text-xs" value="5m" disabled>

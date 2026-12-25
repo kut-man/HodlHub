@@ -42,7 +42,7 @@ export function AuthDialog({
           value={tab}
           onValueChange={(value) => onTabChange(value as AuthTab)}
         >
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList activateOnFocus className="grid w-full grid-cols-2">
             <TabsTrigger value="login">Log In</TabsTrigger>
             <TabsTrigger value="registration">Sign Up</TabsTrigger>
           </TabsList>

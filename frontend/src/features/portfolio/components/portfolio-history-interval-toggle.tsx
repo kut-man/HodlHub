@@ -13,13 +13,12 @@ export function PortfolioHistoryIntervalToggle({
 }: PortfolioHistoryIntervalToggleProps) {
   return (
     <ToggleGroup
-      type="single"
       variant="outline"
       size="sm"
       spacing={0}
       aria-label="Chart time interval"
-      value={value}
-      onValueChange={(interval) => {
+      value={[value]}
+      onValueChange={([interval]) => {
         if (interval) onValueChange(interval as PortfolioHistoryInterval);
       }}
     >

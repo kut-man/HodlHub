@@ -44,7 +44,6 @@ export function UserAvatarPicker({
         {AVATAR_URLS.map((url, index) => (
           <Button
             key={url}
-            type="button"
             variant="ghost"
             aria-label={`Select avatar ${index + 1}`}
             aria-pressed={selectedAvatar === url}
@@ -65,11 +64,7 @@ export function UserAvatarPicker({
       </div>
 
       <DialogFooter>
-        <Button
-          type="button"
-          onClick={() => onApply(selectedAvatar)}
-          className="w-full"
-        >
+        <Button onClick={() => onApply(selectedAvatar)} className="w-full">
           Apply Avatar
         </Button>
       </DialogFooter>
