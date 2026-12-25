@@ -186,7 +186,7 @@ export function usePortfolioDelete() {
 - The API is always mocked: defaults live in `tests/support/mock-data.ts`, and a test changes them with `test.use({ responses })`.
 - Find elements by role, label or text. Wait for the content you expect, never for a fixed time.
 - Screenshots come from CI only, because every system draws text differently. `npm run test:visual` on your machine checks the steps, not the pixels.
-- When a pull request changes a view, CI fails, commits the new screenshots to the branch and runs again. Review the image changes before merging. On `main`, CI only reports the difference.
+- When a pull request changes a view, CI fails and commits the new screenshots to the branch. Review the image changes, then press **Approve workflows to run** on the pull request. On `main`, CI only reports the difference.
 - When updating `@playwright/test`, change the image version in `.github/workflows/ci.yml` too.
 
 ## Checks

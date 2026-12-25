@@ -4,8 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Started by update-screenshots, because its commits don't trigger CI.
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -71,6 +69,7 @@ jobs:
           retention-days: 1
 
   # A separate job, so code from the pull request never runs with write access.
+  # GitHub asks for approval before it runs CI on the new commit.
   update-screenshots:
     needs: visual
     if: >-
@@ -81,10 +80,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-      actions: write
     env:
       BRANCH: ${{ github.head_ref }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -104,4 +101,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update visual screenshots"
           git push origin "HEAD:$BRANCH"
-          gh workflow run ci.yml --ref "$BRANCH"
