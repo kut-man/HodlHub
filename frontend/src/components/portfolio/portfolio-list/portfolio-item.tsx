@@ -34,16 +34,16 @@ export default function PortfolioItem({
           onClick({ id, color, avatar, name });
           setOpenMobile(false);
         }}
-        className="h-10 gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+        className="group-data-[collapsible=icon]:p-1!"
       >
         <PortfolioIcon size="small" color={color} avatar={avatar} />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium group-data-[collapsible=icon]:hidden">
-          {name}
-        </span>
-        <BalanceLabel
-          className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden"
-          balance={totalAmount}
-        />
+        <div className="flex min-w-0 flex-1 items-center gap-2 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">
+          <span className="truncate font-medium">{name}</span>
+          <BalanceLabel
+            className="ml-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
+            balance={totalAmount}
+          />
+        </div>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

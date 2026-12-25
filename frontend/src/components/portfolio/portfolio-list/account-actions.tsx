@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { apiFetch, LOGOUT_URL } from "@/lib/api";
 import { useAuthContext } from "@/lib/auth-context";
@@ -22,20 +22,21 @@ function UserIdentity({
   name,
   email,
   avatar,
-  hideTextOnCollapse = false,
+  fadeOnCollapse = false,
 }: {
   name: string;
   email: string;
   avatar: string;
-  hideTextOnCollapse?: boolean;
+  fadeOnCollapse?: boolean;
 }) {
   return (
     <>
-      <AvatarWithSkeleton className="size-7" alt={name || "User"} src={avatar} />
+      <AvatarWithSkeleton className="size-8" alt={name || "User"} src={avatar} />
       <div
         className={cn(
-          "grid min-w-0 flex-1 text-left text-sm leading-tight",
-          hideTextOnCollapse && "group-data-[collapsible=icon]:hidden"
+          "grid flex-1 text-left text-sm leading-tight",
+          fadeOnCollapse &&
+            "transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0"
         )}
       >
         <span className="truncate font-medium text-foreground">{name}</span>
@@ -47,6 +48,7 @@ function UserIdentity({
 
 export default function AccountActions() {
   const { refetchUser, data } = useAuthContext();
+  const { isMobile, setOpenMobile } = useSidebar();
   const queryClient = useQueryClient();
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -70,20 +72,24 @@ export default function AccountActions() {
         <DropdownMenuTrigger asChild>
           <SidebarMenuButton
             size="lg"
-            tooltip={data.name || "Account"}
             aria-label="Account menu"
-            className="gap-2.5 group-data-[collapsible=icon]:justify-center"
+            className="group-data-[collapsible=icon]:rounded-full data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <UserIdentity
               name={data.name}
               email={data.email}
               avatar={data.avatar}
-              hideTextOnCollapse
+              fadeOnCollapse
             />
-            <ChevronsUpDown className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+            <ChevronsUpDown className="ml-auto transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" className="w-56">
+        <DropdownMenuContent
+          className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+          side={isMobile ? "bottom" : "right"}
+          align="end"
+          sideOffset={4}
+        >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
               <UserIdentity
@@ -95,7 +101,12 @@ export default function AccountActions() {
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+            <DropdownMenuItem
+              onSelect={() => {
+                setOpenMobile(false);
+                setProfileOpen(true);
+              }}
+            >
               <Settings />
               Profile Settings
             </DropdownMenuItem>

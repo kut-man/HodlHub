@@ -17,7 +17,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSkeleton,
+  SidebarRail,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import AccountActions from "./account-actions";
@@ -36,77 +38,87 @@ export default function PortfolioList({
   isLoading = false,
 }: PortfolioListProps) {
   const [createOpen, setCreateOpen] = useState(false);
+  const { setOpenMobile } = useSidebar();
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="h-12 justify-center border-b border-sidebar-border p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              tooltip="HodlHub"
-              className="h-8 gap-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
-            >
-              <Link to="/" aria-label="HodlHub">
-                <BrandLogo className="group-data-[collapsible=icon]:gap-0 [&_span:last-child]:group-data-[collapsible=icon]:hidden" />
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
+    <>
+      <Sidebar collapsible="icon">
+        <SidebarHeader className="h-12 justify-center border-b border-sidebar-border">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                tooltip="HodlHub"
+                className="group-data-[collapsible=icon]:p-1!"
+              >
+                <Link to="/" aria-label="HodlHub">
+                  <BrandLogo className="gap-2 [&_span:last-child]:transition-opacity [&_span:last-child]:duration-150 [&_span:last-child]:group-data-[collapsible=icon]:opacity-0" />
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
 
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="gap-1">
-              {isLoading ? (
-                [1, 2, 3].map((item) => (
-                  <SidebarMenuItem key={item}>
-                    <SidebarMenuSkeleton
-                      showIcon
-                      className="h-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 [&_[data-sidebar=menu-skeleton-text]]:group-data-[collapsible=icon]:hidden"
-                    />
-                  </SidebarMenuItem>
-                ))
-              ) : (
-                <>
-                  {data.map((portfolio) => (
-                    <PortfolioItem
-                      onClick={switchPortfolio}
-                      key={portfolio.id}
-                      {...portfolio}
-                    />
-                  ))}
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      tooltip="Create Portfolio"
-                      onClick={() => setCreateOpen(true)}
-                      className="h-9 gap-2.5 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
-                    >
-                      <Plus />
-                      <span className="truncate text-sm group-data-[collapsible=icon]:hidden">
-                        Create Portfolio
-                      </span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </>
-              )}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-1">
+                {isLoading ? (
+                  [1, 2, 3].map((item) => (
+                    <SidebarMenuItem key={item}>
+                      <SidebarMenuSkeleton
+                        showIcon
+                        className="overflow-hidden group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-1 [&_[data-sidebar=menu-skeleton-icon]]:size-6 [&_[data-sidebar=menu-skeleton-icon]]:shrink-0 [&_[data-sidebar=menu-skeleton-icon]]:rounded-full [&_[data-sidebar=menu-skeleton-text]]:transition-opacity [&_[data-sidebar=menu-skeleton-text]]:duration-150 [&_[data-sidebar=menu-skeleton-text]]:group-data-[collapsible=icon]:opacity-0"
+                      />
+                    </SidebarMenuItem>
+                  ))
+                ) : (
+                  <>
+                    {data.map((portfolio) => (
+                      <PortfolioItem
+                        onClick={switchPortfolio}
+                        key={portfolio.id}
+                        {...portfolio}
+                      />
+                    ))}
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        tooltip="Create Portfolio"
+                        onClick={() => {
+                          setOpenMobile(false);
+                          setCreateOpen(true);
+                        }}
+                        className="text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:p-1!"
+                      >
+                        <span className="flex size-6 shrink-0 items-center justify-center">
+                          <Plus />
+                        </span>
+                        <span className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">
+                          Create Portfolio
+                        </span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </>
+                )}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
 
-      <SidebarSeparator className="mx-0" />
-      <SidebarFooter className="p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <AccountActions />
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+        <SidebarSeparator className="mx-0" />
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <AccountActions />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+
+        <SidebarRail />
+      </Sidebar>
 
       <PortfolioDialog open={createOpen} onOpenChange={setCreateOpen} />
-    </Sidebar>
+    </>
   );
 }
