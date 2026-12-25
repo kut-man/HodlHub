@@ -40,6 +40,7 @@ export function TransactionForm({
   } = useForm<TransactionFormValues>();
   const [selectedCoin, setSelectedCoin] = useState<Coin>();
   const [date, setDate] = useState(new Date());
+  const [dateError, setDateError] = useState<string>();
   const [validationError, setValidationError] = useState<string | null>(null);
   const { mutate, isPending, error } = useTransactionCreate();
 
@@ -61,6 +62,11 @@ export function TransactionForm({
 
     if (!selectedCoin) {
       setValidationError("Please select an asset before submitting.");
+      return;
+    }
+
+    if (date > new Date()) {
+      setDateError("Can't be in the future");
       return;
     }
 
@@ -99,7 +105,14 @@ export function TransactionForm({
 
         <TransactionFields register={register} errors={errors} />
 
-        <DateTimePicker value={date} onValueChange={setDate} />
+        <DateTimePicker
+          value={date}
+          onValueChange={(date) => {
+            setDate(date);
+            setDateError(undefined);
+          }}
+          errorMessage={dateError}
+        />
       </FieldGroup>
 
       <Card size="sm" className="bg-muted/50 py-3 shadow-none">
