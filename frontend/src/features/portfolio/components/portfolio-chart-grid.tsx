@@ -16,13 +16,12 @@ export function PortfolioChartGrid({ holdings }: PortfolioChartGridProps) {
 
   const viewToggle = (
     <ToggleGroup
-      type="single"
       variant="outline"
       size="sm"
       spacing={0}
       aria-label="Chart view"
-      value={mobileView}
-      onValueChange={(view) => {
+      value={[mobileView]}
+      onValueChange={([view]) => {
         if (view) setMobileView(view as ChartView);
       }}
       className="lg:hidden"

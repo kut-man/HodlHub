@@ -1,33 +1,53 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ChevronsUpDown } from "lucide-react";
+import { AlertCircle, Search } from "lucide-react";
 import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox";
+import { InputGroupAddon } from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCoinList } from "@/features/coin/hooks/use-coin-list";
 import type { Coin } from "@/features/coin/types";
 import { getCoinIcon } from "@/features/coin/utils/get-coin-icon";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { CoinSelectDialog } from "./coin-select-dialog";
-import { CoinSelectPopover } from "./coin-select-popover";
+
+interface CoinLabelProps {
+  coin: Coin;
+}
+
+function CoinLabel({ coin }: CoinLabelProps) {
+  return (
+    <span className="flex items-center gap-2">
+      <ImageAvatar
+        className="size-5"
+        alt={`${coin.name} icon`}
+        src={getCoinIcon(coin.ticker)}
+      />
+      <span>{coin.name}</span>
+      <span className="text-muted-foreground">{coin.ticker}</span>
+    </span>
+  );
+}
 
 interface CoinSelectProps {
+  id?: string;
   onCoinChange: (coin: Coin) => void;
   defaultTicker?: string;
 }
 
-export function CoinSelect({ onCoinChange, defaultTicker }: CoinSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function CoinSelect({
+  id,
+  onCoinChange,
+  defaultTicker,
+}: CoinSelectProps) {
   const [selectedCoin, setSelectedCoin] = useState<Coin>();
-  const isMobile = useIsMobile();
   const { data: coins, isPending, isError, refetch } = useCoinList();
 
   const defaultCoin = defaultTicker
@@ -43,11 +63,10 @@ export function CoinSelect({ onCoinChange, defaultTicker }: CoinSelectProps) {
     }
   }, [defaultCoin, onCoinChange]);
 
-  const handleSelect = (coin: Coin) => {
-    hasInitialized.current = true;
+  const handleValueChange = (coin: Coin | null) => {
+    if (!coin || coin.ticker === activeCoin?.ticker) return;
     setSelectedCoin(coin);
     onCoinChange(coin);
-    setIsOpen(false);
   };
 
   if (isError) {
@@ -73,79 +92,48 @@ export function CoinSelect({ onCoinChange, defaultTicker }: CoinSelectProps) {
     );
   }
 
-  const trigger = (
-    <Button
-      type="button"
-      variant="outline"
-      role="combobox"
-      aria-expanded={isOpen}
-      className="w-full justify-between"
-    >
-      {activeCoin ? (
-        <div className="flex items-center gap-2">
-          <ImageAvatar
-            className="size-5"
-            alt={`${activeCoin.name} icon`}
-            src={getCoinIcon(activeCoin.ticker)}
-          />
-          <span>{activeCoin.name}</span>
-          <span className="text-muted-foreground">{activeCoin.ticker}</span>
-        </div>
-      ) : isPending ? (
-        <Skeleton className="h-4 w-28" />
-      ) : (
-        "Select asset..."
-      )}
-      <ChevronsUpDown data-icon="inline-end" className="opacity-50" />
-    </Button>
-  );
-
-  const list = (
-    <Command>
-      <CommandInput placeholder="Search asset..." />
-      <CommandList className="max-h-60">
-        {isPending ? (
-          <div className="flex flex-col gap-1 p-2">
-            {[1, 2, 3, 4, 5].map((num) => (
-              <Skeleton key={num} className="h-8 w-full rounded-md" />
-            ))}
-          </div>
-        ) : (
-          <>
-            <CommandEmpty>No coin found.</CommandEmpty>
-            <CommandGroup>
-              {coins?.map((coin) => (
-                <CommandItem
-                  key={coin.ticker}
-                  value={`${coin.name} ${coin.ticker}`}
-                  data-checked={activeCoin?.ticker === coin.ticker}
-                  onSelect={() => handleSelect(coin)}
-                  className="gap-2 rounded-md"
-                >
-                  <ImageAvatar
-                    className="size-5"
-                    alt={`${coin.name} icon`}
-                    src={getCoinIcon(coin.ticker)}
-                  />
-                  <span>{coin.name}</span>
-                  <span className="text-muted-foreground">{coin.ticker}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </>
-        )}
-      </CommandList>
-    </Command>
-  );
-
-  const Container = isMobile ? CoinSelectDialog : CoinSelectPopover;
-
   return (
-    <Container
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      trigger={trigger}
-      list={list}
-    />
+    <Combobox
+      autoHighlight
+      items={coins}
+      value={activeCoin ?? null}
+      onValueChange={handleValueChange}
+      itemToStringLabel={(coin) => `${coin.name} ${coin.ticker}`}
+      isItemEqualToValue={(coin, value) => coin.ticker === value.ticker}
+    >
+      <ComboboxTrigger
+        id={id}
+        disabled={isPending}
+        render={
+          <Button
+            variant="outline"
+            className="w-full justify-between font-normal"
+          />
+        }
+      >
+        {activeCoin ? (
+          <CoinLabel coin={activeCoin} />
+        ) : isPending ? (
+          <Skeleton className="h-4 w-28" />
+        ) : (
+          "Select asset..."
+        )}
+      </ComboboxTrigger>
+      <ComboboxContent className="min-w-(--anchor-width)">
+        <ComboboxInput showTrigger={false} placeholder="Search asset...">
+          <InputGroupAddon>
+            <Search />
+          </InputGroupAddon>
+        </ComboboxInput>
+        <ComboboxEmpty>No coin found.</ComboboxEmpty>
+        <ComboboxList>
+          {(coin: Coin) => (
+            <ComboboxItem key={coin.ticker} value={coin}>
+              <CoinLabel coin={coin} />
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }

@@ -86,8 +86,9 @@ export function TransactionForm({
 
       <FieldGroup className="gap-4">
         <Field>
-          <FieldLabel>Asset</FieldLabel>
+          <FieldLabel htmlFor="coin">Asset</FieldLabel>
           <CoinSelect
+            id="coin"
             defaultTicker={defaultTicker}
             onCoinChange={(coin) => {
               setSelectedCoin(coin);

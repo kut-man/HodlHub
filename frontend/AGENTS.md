@@ -129,7 +129,7 @@ User-facing text may use other words ("Remove Asset").
 | Props type | Component name + `Props` | `PortfolioFormProps` | `Props` |
 | Constant fixed at build time | `SCREAMING_SNAKE_CASE` when a primitive or plain data | `PORTFOLIO_COLORS` | `portfolioColors` |
 
-Dialogs use `open` and `onOpenChange`, because that is the Radix API they wrap.
+Dialogs use `open` and `onOpenChange`, because that is the Base UI API they wrap.
 
 Component names must end in a UI element from `UI_ELEMENTS` in `eslint/project-rules.js` **[lint]**. Use an existing one before adding another.
 

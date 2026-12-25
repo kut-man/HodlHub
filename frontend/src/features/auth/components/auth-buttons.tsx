@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuthContext } from "@/features/auth/hooks/use-auth-context";
 import type { AuthTab } from "@/features/auth/types";
 
@@ -13,12 +13,10 @@ export function AuthButtons({ onAuthClick }: AuthButtonsProps) {
 
   if (isLoggedIn) {
     return (
-      <Button asChild size="sm">
-        <Link to="/portfolio">
-          Open Portfolio
-          <ArrowRight data-icon="inline-end" />
-        </Link>
-      </Button>
+      <Link to="/portfolio" className={buttonVariants({ size: "sm" })}>
+        Open Portfolio
+        <ArrowRight data-icon="inline-end" />
+      </Link>
     );
   }
 

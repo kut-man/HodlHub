@@ -31,20 +31,22 @@ export function PortfolioActionsMenu({ portfolio }: PortfolioActionsMenuProps) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            data-testid="portfolio-actions-menu-trigger"
-            variant="outline"
-            size="icon-sm"
-            aria-label="Portfolio actions"
-          >
-            <Ellipsis />
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              data-testid="portfolio-actions-menu-trigger"
+              variant="outline"
+              size="icon-sm"
+              aria-label="Portfolio actions"
+            />
+          }
+        >
+          <Ellipsis />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setIsEditDialogOpen(true)}>
+            <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
               <Pencil />
               Edit Portfolio
             </DropdownMenuItem>
@@ -53,7 +55,7 @@ export function PortfolioActionsMenu({ portfolio }: PortfolioActionsMenuProps) {
           <DropdownMenuGroup>
             <DropdownMenuItem
               variant="destructive"
-              onSelect={() => setIsDeleteDialogOpen(true)}
+              onClick={() => setIsDeleteDialogOpen(true)}
             >
               <Trash2 />
               Remove Portfolio

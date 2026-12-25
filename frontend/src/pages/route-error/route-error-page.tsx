@@ -5,7 +5,7 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { CrashFallback } from "@/components/shared/crash-fallback";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 export function RouteErrorPage() {
   const error = useRouteError();
@@ -29,9 +29,9 @@ export function RouteErrorPage() {
             title="Page not found"
             description="The page you're looking for doesn't exist or may have been moved."
             action={
-              <Button asChild size="sm">
-                <Link to="/">Back to Home</Link>
-              </Button>
+              <Link to="/" className={buttonVariants({ size: "sm" })}>
+                Back to Home
+              </Link>
             }
           />
         </div>

@@ -1,8 +1,13 @@
-import type { ChangeEvent } from "react";
+import {
+  type ChangeEvent,
+  type ComponentProps,
+  useEffect,
+  useRef,
+} from "react";
 import { format, set } from "date-fns";
 import { Calendar as CalendarIcon, Clock2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
@@ -14,6 +19,18 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
+function DayButton(props: ComponentProps<typeof CalendarDayButton>) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const isFocused = props.modifiers.focused;
+
+  useEffect(() => {
+    if (isFocused) ref.current?.focus();
+  }, [isFocused]);
+
+  const propsWithRef = { ...props, ref };
+  return <CalendarDayButton {...propsWithRef} />;
+}
 
 interface DateTimePickerProps {
   value: Date;
@@ -43,18 +60,19 @@ export function DateTimePicker({ value, onValueChange }: DateTimePickerProps) {
     <Field>
       <FieldLabel>Date &amp; Time</FieldLabel>
       <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full justify-start text-left font-normal tabular-nums"
-          >
-            <CalendarIcon
-              data-icon="inline-start"
-              className="text-muted-foreground"
+        <PopoverTrigger
+          render={
+            <Button
+              variant="outline"
+              className="w-full justify-start text-left font-normal tabular-nums"
             />
-            {format(value, "PPP · HH:mm")}
-          </Button>
+          }
+        >
+          <CalendarIcon
+            data-icon="inline-start"
+            className="text-muted-foreground"
+          />
+          {format(value, "PPP · HH:mm")}
         </PopoverTrigger>
         <PopoverContent
           align="start"
@@ -62,6 +80,7 @@ export function DateTimePicker({ value, onValueChange }: DateTimePickerProps) {
         >
           <Calendar
             mode="single"
+            components={{ DayButton }}
             selected={value}
             onSelect={handleDaySelect}
             disabled={{ after: new Date() }}
