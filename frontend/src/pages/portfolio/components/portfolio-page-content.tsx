@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cn } from "cn";
 import { ErrorState } from "@/components/shared/error-state";
 import { PortfolioDetails } from "@/features/portfolio/components/portfolio-details";
@@ -11,6 +12,7 @@ export function PortfolioPageContent() {
   const { portfolio } = usePortfolioContext();
   const portfoliosQuery = usePortfolioList();
   const portfolioQuery = usePortfolio(portfolio?.id);
+  const [isChartGridVisible, setIsChartGridVisible] = useState(true);
 
   if (portfoliosQuery.isError) {
     return (
@@ -54,7 +56,11 @@ export function PortfolioPageContent() {
               onRetry={() => portfolioQuery.refetch()}
             />
           ) : (
-            <PortfolioDetails portfolio={portfolioQuery.data} />
+            <PortfolioDetails
+              portfolio={portfolioQuery.data}
+              isChartGridVisible={isChartGridVisible}
+              onChartGridVisibleChange={setIsChartGridVisible}
+            />
           )}
         </div>
       ) : null}

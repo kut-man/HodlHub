@@ -99,7 +99,7 @@ export function PortfolioHistoryChart({
                 <div className="flex flex-1 items-center justify-between gap-4">
                   <span className="text-muted-foreground">Total Value</span>
                   <span className="font-medium tabular-nums">
-                    {maskValue(formatUsd(Number(value)), isBalanceVisible)}
+                    {maskValue(formatUsd(value), isBalanceVisible)}
                   </span>
                 </div>
               )}
@@ -123,7 +123,7 @@ export function PortfolioHistoryChart({
           axisLine={false}
           tickLine={false}
           hide={!isBalanceVisible}
-          tickFormatter={(value) => formatUsd(Number(value))}
+          tickFormatter={(value) => formatUsd(value, { isCompact: true })}
         />
         <Area
           type="monotone"

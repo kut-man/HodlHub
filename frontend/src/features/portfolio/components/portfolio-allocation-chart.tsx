@@ -102,7 +102,7 @@ export function PortfolioAllocationChart({
                   <div className="flex flex-1 items-center justify-between gap-4">
                     <span className="text-muted-foreground">{name}</span>
                     <span className="font-medium tabular-nums">
-                      {maskValue(formatUsd(Number(value)), isBalanceVisible)}
+                      {maskValue(formatUsd(value), isBalanceVisible)}
                     </span>
                   </div>
                 )}

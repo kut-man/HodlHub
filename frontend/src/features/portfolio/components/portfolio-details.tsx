@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Portfolio } from "@/features/portfolio/types";
 import { PortfolioChartGrid } from "./portfolio-chart-grid";
 import { PortfolioHeader } from "./portfolio-header";
@@ -8,11 +7,15 @@ import { PortfolioPerformanceGrid } from "./portfolio-performance-grid";
 
 interface PortfolioDetailsProps {
   portfolio: Portfolio;
+  isChartGridVisible: boolean;
+  onChartGridVisibleChange: (isVisible: boolean) => void;
 }
 
-export function PortfolioDetails({ portfolio }: PortfolioDetailsProps) {
-  const [isChartGridVisible, setIsChartGridVisible] = useState(true);
-
+export function PortfolioDetails({
+  portfolio,
+  isChartGridVisible,
+  onChartGridVisibleChange,
+}: PortfolioDetailsProps) {
   if (!portfolio.holdings?.length) {
     return (
       <>
@@ -31,7 +34,7 @@ export function PortfolioDetails({ portfolio }: PortfolioDetailsProps) {
           percentage: portfolio.valueChangePercentage24h,
         }}
         isChartGridVisible={isChartGridVisible}
-        onChartGridVisibleChange={setIsChartGridVisible}
+        onChartGridVisibleChange={onChartGridVisibleChange}
       />
       <PortfolioPerformanceGrid statistics={portfolio.statistics} />
       {isChartGridVisible ? (
