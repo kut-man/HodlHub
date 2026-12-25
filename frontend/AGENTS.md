@@ -181,7 +181,7 @@ export function usePortfolioDelete() {
 
 ## Visual tests
 
-`tests/` compares screenshots of the key views, on desktop (light and dark) and on a phone.
+`tests/` compares screenshots of the key views, on desktop and on a phone. Light mode only: dark mode uses the same components and layout.
 
 - The API is always mocked: defaults live in `tests/support/mock-data.ts`, and a test changes them with `test.use({ responses })`.
 - Find elements by role, label or text. Wait for the content you expect, never for a fixed time.

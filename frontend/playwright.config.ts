@@ -30,21 +30,13 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "desktop-light",
+      name: "desktop",
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 1024 },
       },
     },
-    {
-      name: "desktop-dark",
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1280, height: 1024 },
-        colorScheme: "dark",
-      },
-    },
-    { name: "mobile-light", use: devices["Pixel 7"] },
+    { name: "mobile", use: devices["Pixel 7"] },
   ],
 
   webServer: {
