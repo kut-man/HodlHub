@@ -36,7 +36,7 @@ export default function Tile({
             {typeof title === "number" ? (
               <ProfitLossLabel
                 neutral
-                className="text-lg font-semibold text-foreground"
+                className="text-foreground"
                 profitLoss={title}
               />
             ) : (
