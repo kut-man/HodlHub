@@ -60,7 +60,7 @@ export function CoinSelect({
     event.preventBaseUIHandler();
   };
 
-  if (isError) {
+  if (isError && !coins) {
     return (
       <Alert
         variant="destructive"
