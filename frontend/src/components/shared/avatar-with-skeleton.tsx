@@ -13,7 +13,12 @@ export default function AvatarWithSkeleton({
   const initials = alt.trim().slice(0, 2).toUpperCase() || "?";
 
   return (
-    <Avatar className={cn("shrink-0", className)}>
+    <Avatar
+      className={cn(
+        "shrink-0 after:mix-blend-normal dark:after:mix-blend-normal",
+        className
+      )}
+    >
       <AvatarImage src={src} alt={alt} />
       <AvatarFallback className="text-[10px] font-medium">
         {initials}
