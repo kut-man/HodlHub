@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
@@ -49,6 +49,17 @@ export function CoinSelect({
     onCoinChange(coin);
   };
 
+  const handleKeyDown: ComponentProps<typeof ComboboxInput>["onKeyDown"] = (
+    event
+  ) => {
+    const hasHighlightedCoin = event.currentTarget.hasAttribute(
+      "aria-activedescendant"
+    );
+    if (event.key !== "Enter" || hasHighlightedCoin) return;
+    event.preventDefault();
+    event.preventBaseUIHandler();
+  };
+
   if (isError) {
     return (
       <Alert
@@ -87,6 +98,7 @@ export function CoinSelect({
       <ComboboxInput
         ref={inputRef}
         onClick={(event) => event.currentTarget.select()}
+        onKeyDown={handleKeyDown}
         id={id}
         className="w-full"
         disabled={isPending}

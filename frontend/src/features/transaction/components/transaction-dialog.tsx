@@ -42,7 +42,7 @@ export function TransactionDialog({
           </DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="buy">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList activateOnFocus className="grid w-full grid-cols-2">
             <TabsTrigger value="buy">Buy</TabsTrigger>
             <TabsTrigger value="sell">Sell</TabsTrigger>
           </TabsList>
