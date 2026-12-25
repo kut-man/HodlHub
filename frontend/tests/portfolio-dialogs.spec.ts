@@ -45,11 +45,13 @@ test("edit portfolio dialog", async ({ portfolioPage }) => {
   );
 });
 
-test("portfolio icon picker", async ({ portfolioPage }) => {
+test("portfolio icon picker", async ({ page, portfolioPage }) => {
   await portfolioPage.chooseAction("Edit Portfolio");
   await portfolioPage.dialog
     .getByRole("button", { name: "Change", exact: true })
     .click();
+  // The preview follows the mouse, so move it off the icons.
+  await page.mouse.move(0, 0);
 
   await expect(
     portfolioPage.dialog.getByRole("button", { name: "Apply Icon" })
