@@ -51,7 +51,7 @@ export function PortfolioPageSidebar() {
                 tooltip="HodlHub"
                 className="group-data-[collapsible=icon]:p-1!"
               >
-                <BrandLogo className="gap-2 [&_span:last-child]:transition-opacity [&_span:last-child]:duration-150 [&_span:last-child]:group-data-[collapsible=icon]:opacity-0" />
+                <BrandLogo className="[&_span:last-child]:transition-opacity [&_span:last-child]:duration-150 [&_span:last-child]:group-data-[collapsible=icon]:opacity-0" />
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
