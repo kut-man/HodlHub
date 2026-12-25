@@ -9,11 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import AvatarWithSkeleton from "@/components/shared/avatar-with-skeleton";
 import { apiFetch, LOGOUT_URL } from "@/lib/api";
 import { useAuthContext } from "@/lib/auth-context";
-import { cn } from "cn";
 import { useQueryClient } from "@tanstack/react-query";
 import ProfileDialog from "./profile-dialog/profile-dialog";
 import { toast } from "sonner";
@@ -22,22 +21,15 @@ function UserIdentity({
   name,
   email,
   avatar,
-  hideTextOnCollapse = false,
 }: {
   name: string;
   email: string;
   avatar: string;
-  hideTextOnCollapse?: boolean;
 }) {
   return (
     <>
-      <AvatarWithSkeleton className="size-7" alt={name || "User"} src={avatar} />
-      <div
-        className={cn(
-          "grid min-w-0 flex-1 text-left text-sm leading-tight",
-          hideTextOnCollapse && "group-data-[collapsible=icon]:hidden"
-        )}
-      >
+      <AvatarWithSkeleton className="size-8" alt={name || "User"} src={avatar} />
+      <div className="grid flex-1 text-left text-sm leading-tight">
         <span className="truncate font-medium text-foreground">{name}</span>
         <span className="truncate text-xs text-muted-foreground">{email}</span>
       </div>
@@ -47,6 +39,7 @@ function UserIdentity({
 
 export default function AccountActions() {
   const { refetchUser, data } = useAuthContext();
+  const { isMobile } = useSidebar();
   const queryClient = useQueryClient();
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -70,20 +63,23 @@ export default function AccountActions() {
         <DropdownMenuTrigger asChild>
           <SidebarMenuButton
             size="lg"
-            tooltip={data.name || "Account"}
             aria-label="Account menu"
-            className="gap-2.5 group-data-[collapsible=icon]:justify-center"
+            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <UserIdentity
               name={data.name}
               email={data.email}
               avatar={data.avatar}
-              hideTextOnCollapse
             />
-            <ChevronsUpDown className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+            <ChevronsUpDown className="ml-auto" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" className="w-56">
+        <DropdownMenuContent
+          className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+          side={isMobile ? "bottom" : "right"}
+          align="end"
+          sideOffset={4}
+        >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
               <UserIdentity
