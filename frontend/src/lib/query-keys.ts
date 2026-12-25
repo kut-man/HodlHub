@@ -1,12 +1,12 @@
 export const queryKeys = {
   user: ["user"],
-  coins: ["coins"],
-  portfolios: ["portfolios"],
-  portfolio: (id?: number) => ["portfolios", id],
-  portfolioHistories: ["portfolio-histories"],
+  coinList: ["coin"],
+  portfolioList: ["portfolio"],
+  portfolio: (id?: number) => ["portfolio", id],
   portfolioHistory: (id: number | undefined, interval: string) => [
-    "portfolio-histories",
+    "portfolio",
     id,
+    "history",
     interval,
   ],
 };

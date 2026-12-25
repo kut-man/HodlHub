@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { User } from "@/features/profile/types";
+import type { User } from "@/features/user/types";
 
 export interface AuthContextValue {
   isLoggedIn?: boolean;

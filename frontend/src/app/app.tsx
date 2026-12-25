@@ -7,8 +7,8 @@ import { ErrorBoundary } from "@/components/shared/error-boundary";
 import { PageLoader } from "@/components/shared/page-loader";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthGuard } from "@/features/auth/components/auth-guard";
 import { AuthProvider } from "@/features/auth/components/auth-provider";
-import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { HomePage } from "@/pages/home/home-page";
 import { RouteErrorPage } from "@/pages/route-error/route-error-page";
 
@@ -30,11 +30,11 @@ const router = createBrowserRouter([
       {
         path: "portfolio",
         element: (
-          <ProtectedRoute>
+          <AuthGuard>
             <Suspense fallback={<PageLoader />}>
               <PortfolioPage />
             </Suspense>
-          </ProtectedRoute>
+          </AuthGuard>
         ),
       },
     ],

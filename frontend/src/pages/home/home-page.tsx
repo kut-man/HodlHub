@@ -8,9 +8,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AuthDialog } from "@/features/auth/components/auth-dialog";
 import { useAuthContext } from "@/features/auth/hooks/use-auth-context";
 import type { AuthTab } from "@/features/auth/types";
-import { HomeFooter } from "./components/home-footer";
-import { HomeHeader } from "./components/home-header";
-import { ProductPreview } from "./components/product-preview";
+import { HomePageFooter } from "@/pages/home/components/home-page-footer";
+import { HomePageHeader } from "@/pages/home/components/home-page-header";
+import { HomePagePreview } from "@/pages/home/components/home-page-preview";
 
 const FEATURES = [
   {
@@ -49,7 +49,7 @@ export function HomePage() {
       reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
     >
       <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <HomeHeader onAuthClick={openAuthDialog} />
+        <HomePageHeader onAuthClick={openAuthDialog} />
 
         <main className="flex-1">
           <section className="mx-auto flex max-w-6xl flex-col items-center px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-20">
@@ -92,7 +92,7 @@ export function HomePage() {
           </section>
 
           <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-24">
-            <ProductPreview />
+            <HomePagePreview />
           </section>
 
           <section className="border-t border-border bg-muted/30">
@@ -114,7 +114,7 @@ export function HomePage() {
           </section>
         </main>
 
-        <HomeFooter />
+        <HomePageFooter />
         <AuthDialog
           open={isAuthDialogOpen}
           onOpenChange={setIsAuthDialogOpen}

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageLoader } from "@/components/shared/page-loader";
-import { DEFAULT_USER_AVATAR } from "@/features/auth/constants";
 import { AuthContext } from "@/features/auth/context";
-import { useUser } from "@/features/profile/hooks/use-user";
+import { useUser } from "@/features/user/hooks/use-user";
+
+const DEFAULT_USER_AVATAR = "https://github.com/shadcn.png";
 
 interface AuthProviderProps {
   children: ReactNode;

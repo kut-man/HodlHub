@@ -1,15 +1,15 @@
 export type AuthTab = "login" | "registration";
 
-export interface LoginInput {
+export interface AuthLoginInput {
   email: string;
   password: string;
 }
 
-export interface RegistrationInput extends LoginInput {
+export interface AuthRegistrationInput extends AuthLoginInput {
   name: string;
   recaptchaToken: string;
 }
 
-export interface EmailVerificationInput extends LoginInput {
+export interface AuthEmailVerificationInput extends AuthLoginInput {
   code: string;
 }

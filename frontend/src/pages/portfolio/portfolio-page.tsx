@@ -1,8 +1,8 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { PortfolioProvider } from "@/features/portfolios/components/portfolio-provider";
-import { PortfolioContent } from "./components/portfolio-content";
-import { PortfolioSidebar } from "./components/portfolio-sidebar";
-import { PortfolioTopBar } from "./components/portfolio-top-bar";
+import { PortfolioProvider } from "@/features/portfolio/components/portfolio-provider";
+import { PortfolioPageContent } from "@/pages/portfolio/components/portfolio-page-content";
+import { PortfolioPageHeader } from "@/pages/portfolio/components/portfolio-page-header";
+import { PortfolioPageSidebar } from "@/pages/portfolio/components/portfolio-page-sidebar";
 
 function getDefaultSidebarOpen() {
   const sidebarCookie = document.cookie
@@ -15,11 +15,11 @@ export function PortfolioPage() {
   return (
     <PortfolioProvider>
       <SidebarProvider defaultOpen={getDefaultSidebarOpen()}>
-        <PortfolioSidebar />
+        <PortfolioPageSidebar />
         <SidebarInset className="min-w-0">
-          <PortfolioTopBar />
+          <PortfolioPageHeader />
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
-            <PortfolioContent />
+            <PortfolioPageContent />
           </div>
         </SidebarInset>
       </SidebarProvider>

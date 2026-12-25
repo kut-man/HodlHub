@@ -7,8 +7,8 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { AuthTab } from "@/features/auth/types";
-import { LoginForm } from "./login-form";
-import { RegistrationForm } from "./registration-form";
+import { AuthLoginForm } from "./auth-login-form";
+import { AuthRegistrationForm } from "./auth-registration-form";
 
 interface AuthDialogProps {
   open: boolean;
@@ -47,10 +47,10 @@ export function AuthDialog({
             <TabsTrigger value="registration">Sign Up</TabsTrigger>
           </TabsList>
           <TabsContent value="login" className="mt-4">
-            <LoginForm onSuccess={handleSuccess} />
+            <AuthLoginForm onSuccess={handleSuccess} />
           </TabsContent>
           <TabsContent value="registration" className="mt-4">
-            <RegistrationForm onSuccess={handleSuccess} />
+            <AuthRegistrationForm onSuccess={handleSuccess} />
           </TabsContent>
         </Tabs>
       </DialogContent>
