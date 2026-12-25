@@ -7,10 +7,7 @@ interface BrandLogoProps {
 export function BrandLogo({ className }: BrandLogoProps) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center gap-2.5 select-none",
-        className
-      )}
+      className={cn("inline-flex items-center gap-2.5 select-none", className)}
     >
       <span
         aria-hidden="true"

@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
+import { cn } from "cn";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "cn";
 
 interface DeltaBadgeProps {
   value: number;
   children: ReactNode;
   variant?: "pill" | "text";
-  showIcon?: boolean;
-  masked?: boolean;
+  isMasked?: boolean;
   className?: string;
 }
 
@@ -16,8 +15,7 @@ export function DeltaBadge({
   value,
   children,
   variant = "text",
-  showIcon = true,
-  masked = false,
+  isMasked = false,
   className,
 }: DeltaBadgeProps) {
   const isPositive = value >= 0;
@@ -29,7 +27,7 @@ export function DeltaBadge({
         variant="secondary"
         className={cn(
           "gap-1 rounded-md px-2 py-0.5 font-medium tabular-nums",
-          masked
+          isMasked
             ? "bg-muted text-muted-foreground"
             : isPositive
               ? "bg-positive-subtle text-positive"
@@ -37,7 +35,7 @@ export function DeltaBadge({
           className
         )}
       >
-        {showIcon && !masked ? <Icon data-icon="inline-start" /> : null}
+        {!isMasked ? <Icon data-icon="inline-start" /> : null}
         {children}
       </Badge>
     );
@@ -47,7 +45,7 @@ export function DeltaBadge({
     <span
       className={cn(
         "inline-flex items-center gap-0.5 font-medium tabular-nums",
-        masked
+        isMasked
           ? "text-muted-foreground"
           : isPositive
             ? "text-positive"
@@ -55,7 +53,7 @@ export function DeltaBadge({
         className
       )}
     >
-      {showIcon && !masked ? <Icon className="size-3.5 shrink-0" /> : null}
+      {!isMasked ? <Icon className="size-3.5 shrink-0" /> : null}
       {children}
     </span>
   );

@@ -6,14 +6,8 @@
 - **Color discipline:** Keep all navigation, buttons, cards, and chrome strictly neutral. Reserve color exclusively for **financial data** — emerald for gains (`positive`), rose for losses (`negative`), coin brand icons, and chart series (`--chart-1..5`).
 - **Priority rule:** Always choose consistency, clarity, and clean code over preserving quirky legacy layouts or inconsistent button/spacing sizes.
 
-## 2. Architecture & Component Ownership
-Strict separation keeps shadcn/ui effortlessly updatable:
-
-| Directory | Ownership | Rule |
-| --- | --- | --- |
-| `src/components/ui/` | **100% pure shadcn/ui** | **Never** add custom files here and avoid custom edits. Re-sync anytime with `npm run ui:update`. |
-| `src/components/shared/` | **HodlHub reusable primitives** | App-owned UI building blocks composed *from* `components/ui/` (e.g. `AppHeader`, `BrandLogo`, `ErrorBoundary`, `ErrorState`, `EmptyState`, `AvatarWithSkeleton`, `DeltaBadge`, `FormErrorAlert`, `ConfirmDestructiveDialog`, `AvatarSettingRow`, `ThemeToggle`). |
-| `src/components/<domain>/` | **Feature components** | Domain UI (`home/`, `portfolio/`), built strictly from `components/ui/` + `components/shared/` + Tailwind tokens. |
+## 2. Component Ownership
+Folder structure, naming and import rules live in [AGENTS.md](./AGENTS.md). `src/components/ui/` is **100% pure shadcn/ui**: never add custom files or edits there, so it can be re-synced at any time.
 
 ### Updating shadcn/ui components
 Run from `frontend/`:

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "format": "prettier --write \"**/*.{js,ts,tsx}\"",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
     "ui:update": "npx shadcn add --overwrite --yes alert alert-dialog avatar badge button calendar card chart command dialog dropdown-menu empty field input input-group input-otp label popover separator sheet sidebar skeleton sonner spinner switch table tabs textarea toggle toggle-group tooltip"
