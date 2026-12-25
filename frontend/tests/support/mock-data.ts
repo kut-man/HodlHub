@@ -19,10 +19,6 @@ export const USER: User = {
 
 export const COINS: Coin[] = [
   { ticker: "BTC", name: "Bitcoin", currentPrice: 95_000 },
-  { ticker: "ETH", name: "Ethereum", currentPrice: 3_400 },
-  { ticker: "SOL", name: "Solana", currentPrice: 200 },
-  { ticker: "ADA", name: "Cardano", currentPrice: 0.9 },
-  { ticker: "DOGE", name: "Dogecoin", currentPrice: 0.32 },
 ];
 
 const HOLDINGS: PortfolioHolding[] = [

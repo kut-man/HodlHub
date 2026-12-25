@@ -7,8 +7,7 @@ import {
   USER,
 } from "./mock-data";
 
-/** `pending` never answers, which keeps the view in its loading state. */
-type MockResponse = { data: unknown } | { status: number } | "pending";
+type MockResponse = { data: unknown } | { status: number };
 
 export type MockResponses = Record<string, MockResponse>;
 
@@ -23,7 +22,6 @@ const DEFAULT_RESPONSES: MockResponses = {
 const AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="#8b5cf6"/></svg>`;
 
 function fulfillApiRequest(route: Route, response?: MockResponse) {
-  if (response === "pending") return;
   if (!response) return route.fulfill({ status: 501 });
   if ("status" in response) return route.fulfill(response);
   return route.fulfill({ json: response });

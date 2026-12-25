@@ -1,12 +1,14 @@
 import { test as base } from "@playwright/test";
-import { disableMotion } from "./disable-motion";
-import { mockApi, type MockResponses } from "./mock-api";
-import { NOW } from "./mock-data";
-import { PortfolioPage } from "./portfolio-page";
+import { HomePage } from "./pages/home-page";
+import { PortfolioPage } from "./pages/portfolio-page";
+import { disableMotion } from "./support/disable-motion";
+import { mockApi, type MockResponses } from "./support/mock-api";
+import { NOW } from "./support/mock-data";
 
 interface Fixtures {
   /** Replaces the default API responses: `test.use({ responses: { ... } })`. */
   responses: MockResponses;
+  homePage: HomePage;
   portfolioPage: PortfolioPage;
 }
 
@@ -18,6 +20,10 @@ export const test = base.extend<Fixtures>({
     await disableMotion(page);
     await mockApi(page, baseURL!, responses);
     await use(page);
+  },
+
+  homePage: async ({ page }, use) => {
+    await use(new HomePage(page));
   },
 
   portfolioPage: async ({ page }, use) => {

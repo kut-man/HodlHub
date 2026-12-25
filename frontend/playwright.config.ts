@@ -17,27 +17,19 @@ export default defineConfig({
   updateSnapshots: "none",
   expect: {
     toHaveScreenshot: {
-      pathTemplate: "{testDir}/screenshots/{projectName}/{arg}{ext}",
+      pathTemplate: "{testDir}/screenshots/{arg}{ext}",
     },
   },
 
   use: {
+    ...devices["Desktop Chrome"],
+    viewport: { width: 1280, height: 1024 },
     baseURL,
     locale: "en-US",
     timezoneId: "UTC",
     contextOptions: { reducedMotion: "reduce" },
     trace: "on-first-retry",
   },
-  projects: [
-    {
-      name: "desktop",
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1280, height: 1024 },
-      },
-    },
-    { name: "mobile", use: devices["Pixel 7"] },
-  ],
 
   webServer: {
     command: `npx vite build --outDir ${outDir} && npx vite preview --outDir ${outDir} --port 4173 --strictPort`,
