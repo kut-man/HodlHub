@@ -1,9 +1,15 @@
-const TransactionTypes = {
-  SELL: "sell",
-  BUY: "buy",
-} as const;
+export type TransactionType = "buy" | "sell";
 
-type TransactionTypes =
-  (typeof TransactionTypes)[keyof typeof TransactionTypes];
+export interface TransactionInput {
+  transactionType: TransactionType;
+  amount: number;
+  coin: string;
+  pricePerCoin: number;
+  portfolioId: number;
+  date: string;
+}
 
-export default TransactionTypes;
+export type TransactionFormValues = Pick<
+  TransactionInput,
+  "amount" | "pricePerCoin"
+>;

@@ -1,24 +1,18 @@
-import { usePortfolioContext } from "@/features/portfolios/context";
 import { cn } from "cn";
-import { PRIVACY_MASK } from "@/utils/format";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
+import { maskValue } from "@/features/portfolios/utils/mask-value";
 
-interface AmountProps {
+interface AmountLabelProps {
   amount: string;
   className?: string;
-  hidable?: boolean;
 }
 
-export default function AmountLabel({
-  amount,
-  className,
-  hidable = true,
-}: AmountProps) {
-  const { showBalances } = usePortfolioContext();
-  const visible = showBalances || !hidable;
+export function AmountLabel({ amount, className }: AmountLabelProps) {
+  const { isBalanceVisible } = usePortfolioContext();
 
   return (
     <span className={cn("tabular-nums", className)}>
-      {visible ? amount : PRIVACY_MASK}
+      {maskValue(amount, isBalanceVisible)}
     </span>
   );
 }

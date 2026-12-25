@@ -1,17 +1,16 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { ChartTimeIntervals } from "./chart-card";
+import { CHART_INTERVALS } from "@/features/portfolios/constants";
+import type { ChartInterval } from "@/features/portfolios/types";
 
-const INTERVALS: ChartTimeIntervals[] = ["5m", "1h", "6h", "1d"];
-
-interface TimeIntervalSelectorProps {
-  value: ChartTimeIntervals;
-  onValueChange: (value: ChartTimeIntervals) => void;
+interface ChartIntervalToggleProps {
+  value: ChartInterval;
+  onValueChange: (value: ChartInterval) => void;
 }
 
-export default function TimeIntervalSelector({
+export function ChartIntervalToggle({
   value,
   onValueChange,
-}: TimeIntervalSelectorProps) {
+}: ChartIntervalToggleProps) {
   return (
     <ToggleGroup
       type="single"
@@ -20,11 +19,11 @@ export default function TimeIntervalSelector({
       spacing={0}
       aria-label="Chart time interval"
       value={value}
-      onValueChange={(next) => {
-        if (next) onValueChange(next as ChartTimeIntervals);
+      onValueChange={(interval) => {
+        if (interval) onValueChange(interval as ChartInterval);
       }}
     >
-      {INTERVALS.map((interval) => (
+      {CHART_INTERVALS.map((interval) => (
         <ToggleGroupItem key={interval} value={interval} className="text-xs">
           {interval}
         </ToggleGroupItem>

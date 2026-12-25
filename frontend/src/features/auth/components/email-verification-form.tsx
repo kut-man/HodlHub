@@ -1,4 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
 import {
   InputOTP,
   InputOTPGroup,
@@ -6,28 +7,20 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
-import type { LoginFields } from "@/features/auth/types";
-import { verifyEmail } from "@/features/auth/api";
-import { toast } from "sonner";
-import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { useVerifyEmail } from "@/features/auth/hooks/use-verify-email";
 
-export default function VerifyEmail({
+interface EmailVerificationFormProps {
+  email: string;
+  password: string;
+  onSuccess: () => void;
+}
+
+export function EmailVerificationForm({
   email,
   password,
-  onVerify,
-}: LoginFields & {
-  onVerify: () => void;
-}) {
-  const { mutate, isPending, error, isError } = useMutation({
-    mutationFn: verifyEmail,
-    onSuccess: () => {
-      toast.success("Email verified", {
-        description: "Your account is active and you have been signed in.",
-      });
-      onVerify();
-    },
-  });
+  onSuccess,
+}: EmailVerificationFormProps) {
+  const { mutate, isPending, error } = useVerifyEmail();
 
   return (
     <div className="flex flex-col gap-5 py-2 text-center">
@@ -43,9 +36,9 @@ export default function VerifyEmail({
         <InputOTP
           pattern={REGEXP_ONLY_DIGITS}
           disabled={isPending}
-          onComplete={(code) => {
-            mutate({ email, code, password });
-          }}
+          onComplete={(code: string) =>
+            mutate({ email, password, code }, { onSuccess })
+          }
           maxLength={6}
         >
           <InputOTPGroup>
@@ -62,7 +55,7 @@ export default function VerifyEmail({
         </InputOTP>
       </div>
 
-      <FormErrorAlert message={isError ? error.message : null} />
+      <FormErrorAlert message={error?.message} />
 
       {isPending ? (
         <div className="flex justify-center">

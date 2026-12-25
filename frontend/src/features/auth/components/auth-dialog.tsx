@@ -6,74 +6,51 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Register from "./registration-form";
-import { AuthAction } from "@/features/auth/types";
-import Login from "./login-form";
-import { useAuthContext } from "@/features/auth/context";
+import type { AuthTab } from "@/features/auth/types";
+import { LoginForm } from "./login-form";
+import { RegistrationForm } from "./registration-form";
 
-interface AuthenticationDialogProps {
-  setDialog: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      tab: AuthAction;
-    }>
-  >;
-  dialog: {
-    isOpen: boolean;
-    tab: AuthAction;
-  };
+interface AuthDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  tab: AuthTab;
+  onTabChange: (tab: AuthTab) => void;
 }
 
-export default function AuthenticationDialog({
-  setDialog,
-  dialog,
-}: AuthenticationDialogProps) {
-  const { refetchUser } = useAuthContext();
-
-  const onSuccessfulAuthorizationHandler = () => {
-    refetchUser();
-    setDialog({ ...dialog, isOpen: false });
-  };
+export function AuthDialog({
+  open,
+  onOpenChange,
+  tab,
+  onTabChange,
+}: AuthDialogProps) {
+  const handleSuccess = () => onOpenChange(false);
 
   return (
-    <Dialog
-      onOpenChange={(open: boolean) => setDialog({ ...dialog, isOpen: open })}
-      open={dialog.isOpen}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[420px]">
         <DialogHeader>
           <DialogTitle>
-            {dialog.tab === AuthAction.LOGIN
-              ? "Welcome back"
-              : "Create your account"}
+            {tab === "login" ? "Welcome back" : "Create your account"}
           </DialogTitle>
           <DialogDescription>
-            {dialog.tab === AuthAction.LOGIN
+            {tab === "login"
               ? "Sign in to view and manage your portfolios."
               : "Start tracking your crypto holdings in one place."}
           </DialogDescription>
         </DialogHeader>
         <Tabs
-          onValueChange={(value: string) =>
-            setDialog({
-              ...dialog,
-              tab:
-                value === AuthAction.LOGIN
-                  ? AuthAction.LOGIN
-                  : AuthAction.SIGNUP,
-            })
-          }
-          value={dialog.tab}
+          value={tab}
+          onValueChange={(value) => onTabChange(value as AuthTab)}
         >
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value={AuthAction.LOGIN}>Log In</TabsTrigger>
-            <TabsTrigger value={AuthAction.SIGNUP}>Sign Up</TabsTrigger>
+            <TabsTrigger value="login">Log In</TabsTrigger>
+            <TabsTrigger value="registration">Sign Up</TabsTrigger>
           </TabsList>
-          <TabsContent value={AuthAction.LOGIN} className="mt-4">
-            <Login onLogin={onSuccessfulAuthorizationHandler} />
+          <TabsContent value="login" className="mt-4">
+            <LoginForm onSuccess={handleSuccess} />
           </TabsContent>
-          <TabsContent value={AuthAction.SIGNUP} className="mt-4">
-            <Register onRegister={onSuccessfulAuthorizationHandler} />
+          <TabsContent value="registration" className="mt-4">
+            <RegistrationForm onSuccess={handleSuccess} />
           </TabsContent>
         </Tabs>
       </DialogContent>

@@ -2,12 +2,12 @@ import { FileQuestion } from "lucide-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
 import { AppHeader, AppHeaderGroup } from "@/components/shared/app-header";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { CrashFallback } from "@/components/shared/crash-fallback";
 import { EmptyState } from "@/components/shared/empty-state";
-import { CrashFallback } from "@/components/shared/error-state";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 
-export default function RouteError() {
+export function RouteErrorPage() {
   const error = useRouteError();
   const isNotFound = isRouteErrorResponse(error) && error.status === 404;
 

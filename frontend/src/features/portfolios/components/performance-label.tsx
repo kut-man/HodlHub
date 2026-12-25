@@ -1,31 +1,23 @@
-import { usePortfolioContext } from "@/features/portfolios/context";
 import { DeltaBadge } from "@/components/shared/delta-badge";
-import { formatPercent } from "@/utils/format";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
+import { maskValue } from "@/features/portfolios/utils/mask-value";
+import { formatPercent } from "@/utils/format-percent";
 
 interface PerformanceLabelProps {
   performance: number;
-  className?: string;
-  hidable?: boolean;
-  variant?: "pill" | "text";
+  isMaskable?: boolean;
 }
 
-export default function PerformanceLabel({
+export function PerformanceLabel({
   performance,
-  className,
-  hidable = true,
-  variant = "text",
+  isMaskable = true,
 }: PerformanceLabelProps) {
-  const { showBalances } = usePortfolioContext();
-  const visible = showBalances || !hidable;
+  const { isBalanceVisible } = usePortfolioContext();
+  const isVisible = isBalanceVisible || !isMaskable;
 
   return (
-    <DeltaBadge
-      value={performance}
-      variant={variant}
-      masked={!visible}
-      className={className}
-    >
-      {formatPercent(performance, { visible })}
+    <DeltaBadge value={performance} isMasked={!isVisible} className="text-xs">
+      {maskValue(formatPercent(performance), isVisible)}
     </DeltaBadge>
   );
 }

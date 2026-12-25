@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { ConfirmationDialog } from "@/components/shared/confirmation-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,17 +10,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { apiFetch, PORTFOLIO_URL } from "@/lib/api-client";
-import { usePortfolioContext } from "@/features/portfolios/context";
-import PortfolioDialog from "./portfolio-dialog";
-import { ConfirmDestructiveDialog } from "@/components/shared/confirmation-dialog";
+import { useDeletePortfolio } from "@/features/portfolios/hooks/use-delete-portfolio";
+import type { PortfolioSummary } from "@/features/portfolios/types";
+import { PortfolioDialog } from "./portfolio-dialog";
 
-export function PortfolioActions() {
-  const { portfolio } = usePortfolioContext();
-  const [editOpen, setEditOpen] = useState(false);
-  const [removeOpen, setRemoveOpen] = useState(false);
+interface PortfolioActionsMenuProps {
+  portfolio: PortfolioSummary;
+}
 
-  if (!portfolio) return null;
+export function PortfolioActionsMenu({ portfolio }: PortfolioActionsMenuProps) {
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const { mutate, isPending, error, reset } = useDeletePortfolio();
+
+  const handleDeleteDialogOpenChange = (open: boolean) => {
+    setIsDeleteDialogOpen(open);
+    if (!open) reset();
+  };
 
   return (
     <>
@@ -37,7 +44,7 @@ export function PortfolioActions() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setEditOpen(true)}>
+            <DropdownMenuItem onSelect={() => setIsEditDialogOpen(true)}>
               <Pencil />
               Edit Portfolio
             </DropdownMenuItem>
@@ -46,7 +53,7 @@ export function PortfolioActions() {
           <DropdownMenuGroup>
             <DropdownMenuItem
               variant="destructive"
-              onSelect={() => setRemoveOpen(true)}
+              onSelect={() => setIsDeleteDialogOpen(true)}
             >
               <Trash2 />
               Remove Portfolio
@@ -56,23 +63,22 @@ export function PortfolioActions() {
       </DropdownMenu>
 
       <PortfolioDialog
-        editPortfolio
-        open={editOpen}
-        onOpenChange={setEditOpen}
+        portfolio={portfolio}
+        open={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
       />
 
-      <ConfirmDestructiveDialog
-        open={removeOpen}
-        onOpenChange={setRemoveOpen}
+      <ConfirmationDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={handleDeleteDialogOpenChange}
         title={`Remove ${portfolio.name}?`}
         description="This permanently deletes the portfolio and all coins and transactions inside it. This action cannot be undone."
         confirmLabel="Remove Portfolio"
-        successMessage="Portfolio removed"
-        invalidateKeys={[["portfolio"], ["historyChart"]]}
+        isPending={isPending}
+        errorMessage={error?.message}
         onConfirm={() =>
-          apiFetch(`${PORTFOLIO_URL}/${portfolio.id}`, {
-            method: "DELETE",
-            fallbackError: "Failed to remove portfolio",
+          mutate(portfolio.id, {
+            onSuccess: () => handleDeleteDialogOpenChange(false),
           })
         }
       />

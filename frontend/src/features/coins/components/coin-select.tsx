@@ -1,6 +1,7 @@
-import * as React from "react";
-import { AlertCircle, Check, ChevronsUpDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
+import { AlertCircle, Check, ChevronsUpDown } from "lucide-react";
+import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,64 +12,43 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { useQuery } from "@tanstack/react-query";
-import { apiFetch, COIN_URL } from "@/lib/api-client";
-import type { ApiResponse } from "@/features/auth/context";
-import { cryptoAssets } from "@/features/coins/utils/get-coin-icon";
-import CoinSelectDialog from "./coin-select-dialog";
-import { CoinSelectPopover } from "./coin-select-popover";
-import AvatarWithSkeleton from "@/components/shared/image-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCoins } from "@/features/coins/hooks/use-coins";
+import type { Coin } from "@/features/coins/types";
+import { getCoinIcon } from "@/features/coins/utils/get-coin-icon";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { CoinSelectDialog } from "./coin-select-dialog";
+import { CoinSelectPopover } from "./coin-select-popover";
 
-export type Coin = {
-  ticker: string;
-  name: string;
-  currentPrice: number;
-};
+interface CoinSelectProps {
+  onCoinChange: (coin: Coin) => void;
+  defaultTicker?: string;
+}
 
-type CoinSelectProps = {
-  onSelectedChange: (coin: Coin) => void;
-  defaultSelectedCoinTicker?: string;
-};
-
-export function CoinSelect({
-  onSelectedChange,
-  defaultSelectedCoinTicker,
-}: CoinSelectProps) {
-  const [open, setOpen] = React.useState(false);
-  const [selectedCoin, setSelectedCoin] = React.useState<Coin>();
+export function CoinSelect({ onCoinChange, defaultTicker }: CoinSelectProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedCoin, setSelectedCoin] = useState<Coin>();
   const isMobile = useIsMobile();
+  const { data: coins, isPending, isError, refetch } = useCoins();
 
-  const { data, isPending, isError, refetch } = useQuery<ApiResponse<Coin[]>>({
-    queryKey: ["coins"],
-    queryFn: () =>
-      apiFetch<ApiResponse<Coin[]>>(COIN_URL, {
-        fallbackError: "Couldn't load available coins",
-      }),
-    refetchOnWindowFocus: false,
-  });
-
-  const defaultCoin = data?.data?.length
-    ? defaultSelectedCoinTicker
-      ? data.data.find((coin) => coin.ticker === defaultSelectedCoinTicker)
-      : data.data[0]
-    : undefined;
+  const defaultCoin = defaultTicker
+    ? coins?.find((coin) => coin.ticker === defaultTicker)
+    : coins?.[0];
   const activeCoin = selectedCoin ?? defaultCoin;
-  const hasInitialized = React.useRef(false);
+  const hasInitialized = useRef(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!hasInitialized.current && defaultCoin) {
       hasInitialized.current = true;
-      onSelectedChange(defaultCoin);
+      onCoinChange(defaultCoin);
     }
-  }, [defaultCoin, onSelectedChange]);
+  }, [defaultCoin, onCoinChange]);
 
   const handleSelect = (coin: Coin) => {
     hasInitialized.current = true;
     setSelectedCoin(coin);
-    onSelectedChange(coin);
-    setOpen(false);
+    onCoinChange(coin);
+    setIsOpen(false);
   };
 
   if (isError) {
@@ -99,15 +79,15 @@ export function CoinSelect({
       type="button"
       variant="outline"
       role="combobox"
-      aria-expanded={open}
+      aria-expanded={isOpen}
       className="w-full justify-between"
     >
       {activeCoin ? (
         <div className="flex items-center gap-2">
-          <AvatarWithSkeleton
+          <ImageAvatar
             className="size-5"
             alt={`${activeCoin.name} icon`}
-            src={cryptoAssets[activeCoin.ticker]?.logo}
+            src={getCoinIcon(activeCoin.ticker)}
           />
           <span>{activeCoin.name}</span>
           <span className="text-muted-foreground">{activeCoin.ticker}</span>
@@ -135,17 +115,17 @@ export function CoinSelect({
           <>
             <CommandEmpty>No coin found.</CommandEmpty>
             <CommandGroup>
-              {data?.data?.map((coin) => (
+              {coins?.map((coin) => (
                 <CommandItem
                   key={coin.ticker}
                   value={`${coin.name} ${coin.ticker}`}
                   onSelect={() => handleSelect(coin)}
                   className="gap-2 rounded-md"
                 >
-                  <AvatarWithSkeleton
+                  <ImageAvatar
                     className="size-5"
                     alt={`${coin.name} icon`}
-                    src={cryptoAssets[coin.ticker]?.logo}
+                    src={getCoinIcon(coin.ticker)}
                   />
                   <span>{coin.name}</span>
                   <span className="text-muted-foreground">{coin.ticker}</span>
@@ -166,17 +146,12 @@ export function CoinSelect({
     </Command>
   );
 
-  return isMobile ? (
-    <CoinSelectDialog
-      open={open}
-      setOpen={setOpen}
-      trigger={trigger}
-      list={list}
-    />
-  ) : (
-    <CoinSelectPopover
-      open={open}
-      setOpen={setOpen}
+  const Container = isMobile ? CoinSelectDialog : CoinSelectPopover;
+
+  return (
+    <Container
+      open={isOpen}
+      onOpenChange={setIsOpen}
       trigger={trigger}
       list={list}
     />

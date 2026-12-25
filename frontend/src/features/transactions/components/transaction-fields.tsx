@@ -1,64 +1,52 @@
-import { Input } from "@/components/ui/input";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import type { Transaction } from "./transaction-form";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import { FormField } from "@/components/shared/form-field";
+import type { TransactionFormValues } from "@/features/transactions/types";
 
-type TransactionCardInputsProps = {
-  register: UseFormRegister<Transaction>;
-  errors: FieldErrors<Transaction>;
+const POSITIVE_DECIMAL_RULES = {
+  validate: (value: number) => value > 0 || "Must be greater than 0",
+  pattern: {
+    value: /^(?!0\d)\d{0,9}(\.\d{0,9})?$/,
+    message: "Max 9 digits before & after decimal",
+  },
 };
 
-export default function TransactionCardInputs({
+interface TransactionFieldsProps {
+  register: UseFormRegister<TransactionFormValues>;
+  errors: FieldErrors<TransactionFormValues>;
+}
+
+export function TransactionFields({
   register,
   errors,
-}: TransactionCardInputsProps) {
+}: TransactionFieldsProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Field data-invalid={!!errors.amount || undefined}>
-        <FieldLabel htmlFor="amount">Quantity</FieldLabel>
-        <Input
-          {...register("amount", {
-            required: "Quantity is required",
-            validate: (value) => value > 0 || "Must be greater than 0",
-            pattern: {
-              value: /^(?!0\d)\d{0,9}(\.\d{0,9})?$/,
-              message: "Max 9 digits before & after decimal",
-            },
-          })}
-          id="amount"
-          type="number"
-          step="any"
-          placeholder="0.00"
-          className="tabular-nums"
-          aria-invalid={!!errors.amount}
-        />
-        {errors.amount ? (
-          <FieldError>{errors.amount.message}</FieldError>
-        ) : null}
-      </Field>
-
-      <Field data-invalid={!!errors.pricePerCoin || undefined}>
-        <FieldLabel htmlFor="pricePerCoin">Price Per Coin (USD)</FieldLabel>
-        <Input
-          {...register("pricePerCoin", {
-            required: "Price is required",
-            validate: (value) => value > 0 || "Must be greater than 0",
-            pattern: {
-              value: /^(?!0\d)\d{0,9}(\.\d{0,9})?$/,
-              message: "Max 9 digits before & after decimal",
-            },
-          })}
-          id="pricePerCoin"
-          type="number"
-          step="any"
-          placeholder="0.00"
-          className="tabular-nums"
-          aria-invalid={!!errors.pricePerCoin}
-        />
-        {errors.pricePerCoin ? (
-          <FieldError>{errors.pricePerCoin.message}</FieldError>
-        ) : null}
-      </Field>
+      <FormField
+        {...register("amount", {
+          required: "Quantity is required",
+          ...POSITIVE_DECIMAL_RULES,
+        })}
+        id="amount"
+        label="Quantity"
+        type="number"
+        step="any"
+        placeholder="0.00"
+        className="tabular-nums"
+        errorMessage={errors.amount?.message}
+      />
+      <FormField
+        {...register("pricePerCoin", {
+          required: "Price is required",
+          ...POSITIVE_DECIMAL_RULES,
+        })}
+        id="pricePerCoin"
+        label="Price Per Coin (USD)"
+        type="number"
+        step="any"
+        placeholder="0.00"
+        className="tabular-nums"
+        errorMessage={errors.pricePerCoin?.message}
+      />
     </div>
   );
 }

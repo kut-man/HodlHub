@@ -1,23 +1,23 @@
+import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import PerformanceLabel from "./performance-label";
-import ProfitLossLabel from "./profit-loss-label";
-import AvatarWithSkeleton from "@/components/shared/image-avatar";
+import { PerformanceLabel } from "./performance-label";
+import { ProfitLossLabel } from "./profit-loss-label";
 
-interface TileProps {
+interface PerformanceTileProps {
   description: string;
-  avatarSrc?: string;
+  avatarUrl?: string;
   title: string | number;
   performance: number;
   profitLoss?: number;
 }
 
-export default function Tile({
+export function PerformanceTile({
   description,
-  avatarSrc,
+  avatarUrl,
   title,
   performance,
   profitLoss,
-}: TileProps) {
+}: PerformanceTileProps) {
   return (
     <Card className="py-4">
       <CardContent className="flex flex-col gap-2 px-5">
@@ -25,17 +25,17 @@ export default function Tile({
           {description}
         </span>
         <div className="flex items-center gap-2">
-          {avatarSrc ? (
-            <AvatarWithSkeleton
+          {avatarUrl ? (
+            <ImageAvatar
               className="size-5 shrink-0"
               alt={`${description} icon`}
-              src={avatarSrc}
+              src={avatarUrl}
             />
           ) : null}
           <span className="truncate text-lg leading-tight font-semibold tracking-tight">
             {typeof title === "number" ? (
               <ProfitLossLabel
-                neutral
+                isNeutral
                 className="text-foreground"
                 profitLoss={title}
               />
@@ -47,12 +47,12 @@ export default function Tile({
         <div className="flex items-center gap-2 text-xs">
           {profitLoss !== undefined ? (
             <ProfitLossLabel
+              isNeutral
               className="text-xs text-muted-foreground"
-              neutral
               profitLoss={profitLoss}
             />
           ) : null}
-          <PerformanceLabel className="text-xs" performance={performance} />
+          <PerformanceLabel performance={performance} />
         </div>
       </CardContent>
     </Card>

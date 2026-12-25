@@ -1,10 +1,15 @@
 import { Link } from "react-router";
-import Authentication from "@/features/auth/components/auth-buttons";
 import { AppHeader, AppHeaderGroup } from "@/components/shared/app-header";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { AuthButtons } from "@/features/auth/components/auth-buttons";
+import type { AuthTab } from "@/features/auth/types";
 
-export default function Header() {
+interface HomeHeaderProps {
+  onAuthClick: (tab: AuthTab) => void;
+}
+
+export function HomeHeader({ onAuthClick }: HomeHeaderProps) {
   return (
     <AppHeader>
       <Link to="/" aria-label="HodlHub" className="flex items-center">
@@ -12,7 +17,7 @@ export default function Header() {
       </Link>
       <AppHeaderGroup>
         <ThemeToggle />
-        <Authentication />
+        <AuthButtons onAuthClick={onAuthClick} />
       </AppHeaderGroup>
     </AppHeader>
   );

@@ -1,6 +1,3 @@
-import { useEffect } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,46 +11,27 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { FormErrorAlert } from "./form-error-alert";
 
-interface ConfirmDestructiveDialogProps {
+interface ConfirmationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
   confirmLabel: string;
-  successMessage: string;
-  invalidateKeys: string[][];
-  onConfirm: () => Promise<unknown>;
+  isPending: boolean;
+  errorMessage?: string;
+  onConfirm: () => void;
 }
 
-export function ConfirmDestructiveDialog({
+export function ConfirmationDialog({
   open,
   onOpenChange,
   title,
   description,
   confirmLabel,
-  successMessage,
-  invalidateKeys,
+  isPending,
+  errorMessage,
   onConfirm,
-}: ConfirmDestructiveDialogProps) {
-  const queryClient = useQueryClient();
-
-  const { mutate, isPending, error, isError, reset } = useMutation({
-    mutationFn: onConfirm,
-    onSuccess: () => {
-      onOpenChange(false);
-      toast.success(successMessage);
-    },
-    onSettled: () => {
-      invalidateKeys.forEach((queryKey) => {
-        queryClient.invalidateQueries({ queryKey });
-      });
-    },
-  });
-
-  useEffect(() => {
-    if (!open) reset();
-  }, [open, reset]);
-
+}: ConfirmationDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -62,7 +40,7 @@ export function ConfirmDestructiveDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
 
-        <FormErrorAlert message={isError ? error.message : null} />
+        <FormErrorAlert message={errorMessage} />
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
@@ -71,7 +49,7 @@ export function ConfirmDestructiveDialog({
             disabled={isPending}
             onClick={(event) => {
               event.preventDefault();
-              mutate();
+              onConfirm();
             }}
           >
             {isPending ? <Spinner data-icon="inline-start" /> : null}

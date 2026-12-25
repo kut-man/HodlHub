@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,7 +9,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { cn } from "cn";
 
 interface ErrorStateProps {
   title?: string;
@@ -52,19 +52,5 @@ export function ErrorState({
         </EmptyContent>
       ) : null}
     </Empty>
-  );
-}
-
-export function CrashFallback() {
-  return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background p-6">
-      <ErrorState
-        className="max-w-md"
-        title="Something went wrong"
-        message="An unexpected error interrupted this page. Reload to try again."
-        retryLabel="Reload Page"
-        onRetry={() => window.location.reload()}
-      />
-    </div>
   );
 }

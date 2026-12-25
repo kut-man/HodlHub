@@ -11,21 +11,21 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-type CoinSelectDialogProps = {
+interface CoinSelectDialogProps {
   open: boolean;
-  setOpen: (open: boolean) => void;
+  onOpenChange: (open: boolean) => void;
   trigger: ReactNode;
   list: ReactNode;
-};
+}
 
-export default function CoinSelectDialog({
+export function CoinSelectDialog({
   open,
-  setOpen,
+  onOpenChange,
   trigger,
   list,
 }: CoinSelectDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-[420px]">
         <DialogHeader>

@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,45 +8,32 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import TransactionCard from "./transaction-form";
-import TransactionTypes from "@/features/transactions/types";
-import { type ReactNode, useState } from "react";
+import { TransactionForm } from "./transaction-form";
 
-export default function AddTransactionDialog({
-  label,
-  defaultSelectedCoinTicker,
-  open: controlledOpen,
-  onOpenChange: controlledOnOpenChange,
-  onClose,
-  ...buttonProps
-}: {
-  label?: ReactNode;
-  defaultSelectedCoinTicker?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  onClose?: () => void;
-} & React.ComponentProps<typeof Button>) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const isControlled = controlledOpen !== undefined;
-  const isDialogOpen = isControlled ? controlledOpen : uncontrolledOpen;
+interface TransactionDialogProps {
+  trigger?: ReactNode;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  portfolioId: number;
+  defaultTicker?: string;
+}
 
-  const handleOpenChange = (open: boolean) => {
-    if (!isControlled) setUncontrolledOpen(open);
-    controlledOnOpenChange?.(open);
-    if (!open && onClose) {
-      onClose();
-    }
+export function TransactionDialog({
+  trigger,
+  open,
+  onOpenChange,
+  portfolioId,
+  defaultTicker,
+}: TransactionDialogProps) {
+  const formProps = {
+    portfolioId,
+    defaultTicker,
+    onSuccess: () => onOpenChange(false),
   };
 
   return (
-    <Dialog onOpenChange={handleOpenChange} open={isDialogOpen}>
-      {!isControlled ? (
-        <DialogTrigger asChild>
-          <Button type="button" aria-label="Add Transaction" {...buttonProps}>
-            {label}
-          </Button>
-        </DialogTrigger>
-      ) : null}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[440px]">
         <DialogHeader>
           <DialogTitle>Add Transaction</DialogTitle>
@@ -60,18 +47,10 @@ export default function AddTransactionDialog({
             <TabsTrigger value="sell">Sell</TabsTrigger>
           </TabsList>
           <TabsContent value="buy" className="mt-4">
-            <TransactionCard
-              defaultSelectedCoinTicker={defaultSelectedCoinTicker}
-              onSuccess={() => handleOpenChange(false)}
-              type={TransactionTypes.BUY}
-            />
+            <TransactionForm type="buy" {...formProps} />
           </TabsContent>
           <TabsContent value="sell" className="mt-4">
-            <TransactionCard
-              defaultSelectedCoinTicker={defaultSelectedCoinTicker}
-              onSuccess={() => handleOpenChange(false)}
-              type={TransactionTypes.SELL}
-            />
+            <TransactionForm type="sell" {...formProps} />
           </TabsContent>
         </Tabs>
       </DialogContent>

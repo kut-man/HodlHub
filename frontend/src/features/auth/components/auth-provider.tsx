@@ -1,49 +1,16 @@
-import { type ReactNode } from "react";
-import { USER_URL } from "@/lib/api-client";
-import { useQuery } from "@tanstack/react-query";
-import { PageLoader } from "@/components/shared/page-loader";
+import type { ReactNode } from "react";
 import { ErrorState } from "@/components/shared/error-state";
-import {
-  AuthContext,
-  type ApiResponse,
-  type Holder,
-} from "@/features/auth/context";
+import { PageLoader } from "@/components/shared/page-loader";
+import { DEFAULT_USER_AVATAR } from "@/features/auth/constants";
+import { AuthContext } from "@/features/auth/context";
+import { useUser } from "@/features/profile/hooks/use-user";
 
-export default function AuthContextProvider({
-  children,
-}: {
+interface AuthProviderProps {
   children: ReactNode;
-}) {
-  const { data, refetch, isPending, isLoading, isError, isSuccess } = useQuery<
-    ApiResponse<Holder>
-  >({
-    queryKey: ["user"],
-    queryFn: async () => {
-      const res = await fetch(USER_URL, {
-        method: "GET",
-        credentials: "include",
-      });
-      if (res.status === 401 || res.status === 403) {
-        return {
-          status: res.status,
-          code: "UNAUTHORIZED",
-          message: "Not authenticated",
-          timestamp: "",
-          path: USER_URL,
-        };
-      }
-      if (!res.ok) {
-        throw new Error("Unable to reach the server");
-      }
-      return (await res.json()) as ApiResponse<Holder>;
-    },
-  });
+}
 
-  const isLoggedIn = isSuccess
-    ? data?.status === 200
-    : isError
-      ? false
-      : undefined;
+export function AuthProvider({ children }: AuthProviderProps) {
+  const { data, refetch, isLoading, isError, isSuccess } = useUser();
 
   if (isError) {
     return (
@@ -58,20 +25,19 @@ export default function AuthContextProvider({
     );
   }
 
-  if (isLoading) {
-    return <PageLoader />;
-  }
+  if (isLoading) return <PageLoader />;
 
-  const userData = data?.data
-    ? {
-        ...data.data,
-        avatar: data.data.avatar || "https://github.com/shadcn.png",
-      }
+  const user = data
+    ? { ...data, avatar: data.avatar || DEFAULT_USER_AVATAR }
     : { name: "", email: "", avatar: "" };
 
   return (
     <AuthContext
-      value={{ isLoggedIn, refetchUser: refetch, isPending, data: userData }}
+      value={{
+        isLoggedIn: isSuccess ? Boolean(data) : undefined,
+        user,
+        refetchUser: refetch,
+      }}
     >
       {children}
     </AuthContext>

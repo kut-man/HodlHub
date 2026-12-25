@@ -1,7 +1,7 @@
+import { DeltaBadge } from "@/components/shared/delta-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { DeltaBadge } from "@/components/shared/delta-badge";
 
 const PREVIEW_ASSETS = [
   {
@@ -36,7 +36,7 @@ const PREVIEW_PORTFOLIOS = [
   { name: "DeFi Yield", value: "$19.8k", active: false },
 ];
 
-export default function ProductPreview() {
+export function ProductPreview() {
   return (
     <Card className="gap-0 overflow-hidden py-0 shadow-sm">
       <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2.5">

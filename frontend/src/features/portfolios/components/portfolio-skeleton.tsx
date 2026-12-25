@@ -1,8 +1,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-const card = "rounded-xl ring-1 ring-foreground/10";
+const cardClassName = "rounded-xl ring-1 ring-foreground/10";
 
-export function PortfolioContentSkeleton() {
+export function PortfolioSkeleton() {
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -24,15 +24,15 @@ export function PortfolioContentSkeleton() {
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Skeleton className={`h-27 ${card}`} />
-        <Skeleton className={`h-27 ${card}`} />
-        <Skeleton className={`h-27 ${card}`} />
+        <Skeleton className={`h-27 ${cardClassName}`} />
+        <Skeleton className={`h-27 ${cardClassName}`} />
+        <Skeleton className={`h-27 ${cardClassName}`} />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Skeleton className={`h-89.5 lg:col-span-2 ${card}`} />
-        <Skeleton className={`h-89.5 max-lg:hidden ${card}`} />
+        <Skeleton className={`h-89.5 lg:col-span-2 ${cardClassName}`} />
+        <Skeleton className={`h-89.5 max-lg:hidden ${cardClassName}`} />
       </div>
-      <Skeleton className={`h-64 ${card}`} />
+      <Skeleton className={`h-64 ${cardClassName}`} />
     </div>
   );
 }

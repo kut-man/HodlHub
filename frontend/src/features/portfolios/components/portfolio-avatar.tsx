@@ -1,30 +1,22 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import type { AvatarValues } from "@/features/portfolios/constants";
 import { cn } from "cn";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import type { PortfolioIcon } from "@/features/portfolios/types";
 
-type PortfolioIconProps = AvatarValues & {
-  size?: "small" | "medium" | "large";
-  className?: string;
-};
-
-const sizeClasses = {
+const SIZE_CLASS_NAMES = {
   small: "size-6 text-xs",
-  medium: "size-7 text-sm",
   large: "size-12 text-xl",
 };
 
-export default function PortfolioIcon({
-  color,
-  avatar,
-  size = "medium",
-  className,
-}: PortfolioIconProps) {
+interface PortfolioAvatarProps {
+  icon: PortfolioIcon;
+  size: keyof typeof SIZE_CLASS_NAMES;
+}
+
+export function PortfolioAvatar({ icon, size }: PortfolioAvatarProps) {
   return (
-    <Avatar
-      className={cn("shrink-0 select-none", sizeClasses[size], className)}
-    >
-      <AvatarFallback style={{ backgroundColor: color }}>
-        {avatar}
+    <Avatar className={cn("shrink-0 select-none", SIZE_CLASS_NAMES[size])}>
+      <AvatarFallback style={{ backgroundColor: icon.color }}>
+        {icon.avatar}
       </AvatarFallback>
     </Avatar>
   );

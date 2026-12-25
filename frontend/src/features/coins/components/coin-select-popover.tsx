@@ -5,21 +5,21 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-type CoinSelectPopoverProps = {
+interface CoinSelectPopoverProps {
   open: boolean;
-  setOpen: (open: boolean) => void;
+  onOpenChange: (open: boolean) => void;
   trigger: ReactNode;
   list: ReactNode;
-};
+}
 
 export function CoinSelectPopover({
   open,
-  setOpen,
+  onOpenChange,
   trigger,
   list,
 }: CoinSelectPopoverProps) {
   return (
-    <Popover modal={true} open={open} onOpenChange={setOpen}>
+    <Popover modal open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="p-0">{list}</PopoverContent>
     </Popover>

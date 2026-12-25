@@ -1,62 +1,57 @@
 import { useState } from "react";
-import PortfolioHeader from "./portfolio-header";
-import Charts from "./chart-grid";
-import type { PortfolioFields } from "@/features/portfolios/types";
-import Tile from "./performance-tile";
-import { cryptoAssets } from "@/features/coins/utils/get-coin-icon";
+import { getCoinIcon } from "@/features/coins/utils/get-coin-icon";
+import type { Portfolio } from "@/features/portfolios/types";
+import { ChartGrid } from "./chart-grid";
+import { PerformanceTile } from "./performance-tile";
+import { PortfolioHeader } from "./portfolio-header";
 
 interface PortfolioInsightsProps {
-  changeVisibility: () => void;
-  data: PortfolioFields;
+  portfolio: Portfolio;
 }
 
-export default function PortfolioInsights({
-  changeVisibility,
-  data,
-}: PortfolioInsightsProps) {
-  const [showCharts, setShowCharts] = useState(true);
-
-  const { statistics } = data;
-  const allTimeProfit = {
-    description: "All-Time Profit",
-    title: statistics.totalPlValue,
-    performance: statistics.totalPlPercentValue,
-  };
-
-  const bestPerformer = {
-    description: "Best Performer",
-    avatarSrc:
-      cryptoAssets[statistics.bestTicker]?.logo ??
-      cryptoAssets[statistics.bestName]?.logo,
-    title: statistics.bestTicker,
-    performance: statistics.bestPlPercentValue,
-    profitLoss: statistics.bestPlValue,
-  };
-
-  const worstPerformer = {
-    description: "Worst Performer",
-    avatarSrc:
-      cryptoAssets[statistics.worstTicker]?.logo ??
-      cryptoAssets[statistics.worstName]?.logo,
-    title: statistics.worstTicker,
-    performance: statistics.worstPlPercentValue,
-    profitLoss: statistics.worstPlValue,
-  };
+export function PortfolioInsights({ portfolio }: PortfolioInsightsProps) {
+  const [isChartGridVisible, setIsChartGridVisible] = useState(true);
+  const { holdings, statistics } = portfolio;
 
   return (
     <>
       <PortfolioHeader
-        changeVisibility={changeVisibility}
-        showCharts={showCharts}
-        setShowCharts={setShowCharts}
-        {...data}
+        totalAmount={portfolio.totalAmount}
+        valueChange={{
+          amount: portfolio.valueChange24h,
+          percentage: portfolio.valueChangePercentage24h,
+        }}
+        isChartGridVisible={isChartGridVisible}
+        onChartGridVisibleChange={setIsChartGridVisible}
       />
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
-        <Tile {...allTimeProfit} />
-        <Tile {...bestPerformer} />
-        <Tile {...worstPerformer} />
+        <PerformanceTile
+          description="All-Time Profit"
+          title={statistics.totalPlValue}
+          performance={statistics.totalPlPercentValue}
+        />
+        <PerformanceTile
+          description="Best Performer"
+          avatarUrl={
+            getCoinIcon(statistics.bestTicker) ??
+            getCoinIcon(statistics.bestName)
+          }
+          title={statistics.bestTicker}
+          performance={statistics.bestPlPercentValue}
+          profitLoss={statistics.bestPlValue}
+        />
+        <PerformanceTile
+          description="Worst Performer"
+          avatarUrl={
+            getCoinIcon(statistics.worstTicker) ??
+            getCoinIcon(statistics.worstName)
+          }
+          title={statistics.worstTicker}
+          performance={statistics.worstPlPercentValue}
+          profitLoss={statistics.worstPlValue}
+        />
       </div>
-      {showCharts ? <Charts data={data.holdings} /> : null}
+      {isChartGridVisible ? <ChartGrid holdings={holdings} /> : null}
     </>
   );
 }

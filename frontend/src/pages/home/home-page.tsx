@@ -1,16 +1,16 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { useAuthContext } from "@/features/auth/context";
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { AuthAction } from "@/features/auth/types";
-import AuthenticationDialog from "@/features/auth/components/auth-dialog";
-import Header from "@/pages/home/components/home-header";
-import Footer from "@/pages/home/components/home-footer";
-import ProductPreview from "@/pages/home/components/product-preview";
 import { ArrowRight, EyeOff, Layers, LineChart } from "lucide-react";
 import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
+import { useNavigate } from "react-router";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { AuthDialog } from "@/features/auth/components/auth-dialog";
+import { useAuthContext } from "@/features/auth/hooks/use-auth-context";
+import type { AuthTab } from "@/features/auth/types";
+import { HomeFooter } from "./components/home-footer";
+import { HomeHeader } from "./components/home-header";
+import { ProductPreview } from "./components/product-preview";
 
 const FEATURES = [
   {
@@ -33,21 +33,15 @@ const FEATURES = [
   },
 ];
 
-export default function Home() {
-  const [dialog, setDialog] = useState<{
-    isOpen: boolean;
-    tab: AuthAction;
-  }>({ isOpen: false, tab: AuthAction.LOGIN });
-
+export function HomePage() {
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const [authTab, setAuthTab] = useState<AuthTab>("login");
   const { isLoggedIn } = useAuthContext();
   const navigate = useNavigate();
 
-  const openPrimaryAction = () => {
-    if (isLoggedIn) {
-      navigate("/portfolio");
-    } else {
-      setDialog({ tab: AuthAction.SIGNUP, isOpen: true });
-    }
+  const openAuthDialog = (tab: AuthTab) => {
+    setAuthTab(tab);
+    setIsAuthDialogOpen(true);
   };
 
   return (
@@ -55,7 +49,7 @@ export default function Home() {
       reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
     >
       <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <Header />
+        <HomeHeader onAuthClick={openAuthDialog} />
 
         <main className="flex-1">
           <section className="mx-auto flex max-w-6xl flex-col items-center px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-20">
@@ -74,7 +68,14 @@ export default function Home() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Button type="button" onClick={openPrimaryAction}>
+              <Button
+                type="button"
+                onClick={() =>
+                  isLoggedIn
+                    ? navigate("/portfolio")
+                    : openAuthDialog("registration")
+                }
+              >
                 {isLoggedIn ? "Open Portfolio" : "Get Started"}
                 <ArrowRight data-icon="inline-end" />
               </Button>
@@ -82,9 +83,7 @@ export default function Home() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() =>
-                    setDialog({ tab: AuthAction.LOGIN, isOpen: true })
-                  }
+                  onClick={() => openAuthDialog("login")}
                 >
                   Log In
                 </Button>
@@ -115,8 +114,13 @@ export default function Home() {
           </section>
         </main>
 
-        <Footer />
-        <AuthenticationDialog setDialog={setDialog} dialog={dialog} />
+        <HomeFooter />
+        <AuthDialog
+          open={isAuthDialogOpen}
+          onOpenChange={setIsAuthDialogOpen}
+          tab={authTab}
+          onTabChange={setAuthTab}
+        />
       </div>
     </GoogleReCaptchaProvider>
   );

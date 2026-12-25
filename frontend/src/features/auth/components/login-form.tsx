@@ -1,100 +1,69 @@
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
-import { type SubmitHandler, useForm } from "react-hook-form";
-import type { LoginFields } from "@/features/auth/types";
-import { useMutation } from "@tanstack/react-query";
-import { loginUser } from "@/features/auth/api";
-import { toast } from "sonner";
+import { useForm } from "react-hook-form";
 import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { FormField } from "@/components/shared/form-field";
+import { FormSubmitButton } from "@/components/shared/form-submit-button";
+import { DialogFooter } from "@/components/ui/dialog";
+import { FieldGroup } from "@/components/ui/field";
+import { EMAIL_PATTERN } from "@/features/auth/constants";
+import { useLoginUser } from "@/features/auth/hooks/use-login-user";
+import type { LoginInput } from "@/features/auth/types";
 
-export default function Login({ onLogin }: { onLogin: () => void }) {
+interface LoginFormProps {
+  onSuccess: () => void;
+}
+
+export function LoginForm({ onSuccess }: LoginFormProps) {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFields>();
-
-  const { mutate, isPending, error, isError } = useMutation({
-    mutationFn: loginUser,
-    onSuccess: () => {
-      toast.success("Logged in");
-      onLogin();
-    },
-  });
-
-  const onSubmit: SubmitHandler<LoginFields> = (data) => {
-    mutate(data);
-  };
+  } = useForm<LoginInput>();
+  const { mutate, isPending, error } = useLoginUser();
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit((input) => mutate(input, { onSuccess }))}
       noValidate
       className="flex flex-col gap-4"
     >
-      <FormErrorAlert message={isError ? error.message : null} />
+      <FormErrorAlert message={error?.message} />
 
       <FieldGroup className="gap-4">
-        <Field data-invalid={!!errors.email || undefined}>
-          <FieldLabel htmlFor="login-email">Email</FieldLabel>
-          <Input
-            {...register("email", {
-              required: "Email is required",
-              pattern: {
-                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Enter a valid email address",
-              },
-            })}
-            id="login-email"
-            type="email"
-            placeholder="you@example.com"
-            aria-invalid={!!errors.email}
-            autoFocus
-          />
-          {errors.email ? (
-            <FieldError>{errors.email.message}</FieldError>
-          ) : null}
-        </Field>
-
-        <Field data-invalid={!!errors.password || undefined}>
-          <FieldLabel htmlFor="login-password">Password</FieldLabel>
-          <Input
-            {...register("password", {
-              required: "Password is required",
-              minLength: {
-                value: 6,
-                message: "Password must be at least 6 characters",
-              },
-            })}
-            id="login-password"
-            type="password"
-            placeholder="Enter your password"
-            aria-invalid={!!errors.password}
-          />
-          {errors.password ? (
-            <FieldError>{errors.password.message}</FieldError>
-          ) : null}
-        </Field>
+        <FormField
+          {...register("email", {
+            required: "Email is required",
+            pattern: {
+              value: EMAIL_PATTERN,
+              message: "Enter a valid email address",
+            },
+          })}
+          id="login-email"
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          errorMessage={errors.email?.message}
+          autoFocus
+        />
+        <FormField
+          {...register("password", {
+            required: "Password is required",
+            minLength: {
+              value: 6,
+              message: "Password must be at least 6 characters",
+            },
+          })}
+          id="login-password"
+          label="Password"
+          type="password"
+          placeholder="Enter your password"
+          errorMessage={errors.password?.message}
+        />
       </FieldGroup>
 
       <DialogFooter>
-        <Button
-          data-testid="login-button"
-          type="submit"
-          disabled={isPending}
-          className="w-full"
-        >
-          {isPending ? <Spinner data-icon="inline-start" /> : null}
+        <FormSubmitButton data-testid="login-button" isPending={isPending}>
           Log In
-        </Button>
+        </FormSubmitButton>
       </DialogFooter>
     </form>
   );

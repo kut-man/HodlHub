@@ -1,24 +1,24 @@
-import { usePortfolioContext } from "@/features/portfolios/context";
 import { cn } from "cn";
-import { formatUsd } from "@/utils/format";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
+import { maskValue } from "@/features/portfolios/utils/mask-value";
+import { formatUsd } from "@/utils/format-usd";
 
-interface BalanceProps {
+interface BalanceLabelProps {
   balance: number;
+  isMaskable?: boolean;
   className?: string;
-  hidable?: boolean;
 }
 
-export default function BalanceLabel({
+export function BalanceLabel({
   balance,
+  isMaskable = true,
   className,
-  hidable = true,
-}: BalanceProps) {
-  const { showBalances } = usePortfolioContext();
-  const visible = showBalances || !hidable;
+}: BalanceLabelProps) {
+  const { isBalanceVisible } = usePortfolioContext();
 
   return (
     <span className={cn("tabular-nums", className)}>
-      {formatUsd(balance, visible)}
+      {maskValue(formatUsd(balance), isBalanceVisible || !isMaskable)}
     </span>
   );
 }

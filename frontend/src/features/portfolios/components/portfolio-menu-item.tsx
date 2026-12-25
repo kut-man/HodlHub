@@ -1,47 +1,39 @@
-import BalanceLabel from "./balance-label";
-import PortfolioIcon from "./portfolio-avatar";
-import type { PortfolioListFields } from "@/features/portfolios/types";
-import {
-  usePortfolioContext,
-  type PortfolioContextValue,
-} from "@/features/portfolios/context";
 import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
+import type { PortfolioSummary } from "@/features/portfolios/types";
+import { BalanceLabel } from "./balance-label";
+import { PortfolioAvatar } from "./portfolio-avatar";
 
-export default function PortfolioItem({
-  id,
-  color,
-  avatar,
-  name,
-  totalAmount,
-  onClick,
-}: PortfolioListFields & {
-  onClick: (portfolioValues: PortfolioContextValue["portfolio"]) => void;
-}) {
-  const { portfolio } = usePortfolioContext();
+interface PortfolioMenuItemProps {
+  portfolio: PortfolioSummary;
+}
+
+export function PortfolioMenuItem({ portfolio }: PortfolioMenuItemProps) {
+  const { portfolio: selectedPortfolio, selectPortfolio } =
+    usePortfolioContext();
   const { setOpenMobile } = useSidebar();
-  const isActive = id === portfolio?.id;
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={isActive}
-        tooltip={name}
+        isActive={portfolio.id === selectedPortfolio?.id}
+        tooltip={portfolio.name}
         onClick={() => {
-          onClick({ id, color, avatar, name });
+          selectPortfolio(portfolio.id);
           setOpenMobile(false);
         }}
         className="group-data-[collapsible=icon]:p-1!"
       >
-        <PortfolioIcon size="small" color={color} avatar={avatar} />
+        <PortfolioAvatar size="small" icon={portfolio} />
         <div className="flex min-w-0 flex-1 items-center gap-2 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">
-          <span className="truncate font-medium">{name}</span>
+          <span className="truncate font-medium">{portfolio.name}</span>
           <BalanceLabel
             className="ml-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
-            balance={totalAmount}
+            balance={portfolio.totalAmount}
           />
         </div>
       </SidebarMenuButton>

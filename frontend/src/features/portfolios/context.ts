@@ -1,21 +1,13 @@
-import { createContext, useContext } from "react";
-import type { AvatarValues } from "./constants";
+import { createContext } from "react";
+import type { PortfolioSummary } from "./types";
 
 export interface PortfolioContextValue {
-  showBalances: boolean;
-  portfolio?: { id: number; name: string } & AvatarValues;
+  portfolio?: PortfolioSummary;
+  selectPortfolio: (id: number) => void;
+  isBalanceVisible: boolean;
+  toggleBalanceVisibility: () => void;
 }
 
 export const PortfolioContext = createContext<PortfolioContextValue | null>(
   null
 );
-
-export function usePortfolioContext() {
-  const context = useContext(PortfolioContext);
-  if (!context) {
-    throw new Error(
-      "usePortfolioContext must be used within a PortfolioContext provider"
-    );
-  }
-  return context;
-}

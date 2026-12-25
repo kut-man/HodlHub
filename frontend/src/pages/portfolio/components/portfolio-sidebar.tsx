@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Plus } from "lucide-react";
-import PortfolioDialog from "@/features/portfolios/components/portfolio-dialog";
-import PortfolioItem from "@/features/portfolios/components/portfolio-menu-item";
-import type { PortfolioListFields } from "@/features/portfolios/types";
-import type { PortfolioContextValue } from "@/features/portfolios/context";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import {
   Sidebar,
   SidebarContent,
@@ -16,29 +12,29 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSkeleton,
   SidebarRail,
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BrandLogo } from "@/components/shared/brand-logo";
-import AccountActions from "@/features/auth/components/account-menu";
+import { AccountMenu } from "@/features/auth/components/account-menu";
+import { PortfolioDialog } from "@/features/portfolios/components/portfolio-dialog";
+import { PortfolioMenu } from "@/features/portfolios/components/portfolio-menu";
+import { usePortfolio } from "@/features/portfolios/hooks/use-portfolio";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
+import { usePortfolios } from "@/features/portfolios/hooks/use-portfolios";
 
-export interface PortfolioListProps {
-  switchPortfolio: (
-    portfolioValues: PortfolioContextValue["portfolio"]
-  ) => void;
-  data: PortfolioListFields[];
-  isLoading?: boolean;
-}
-
-export default function PortfolioList({
-  switchPortfolio,
-  data,
-  isLoading = false,
-}: PortfolioListProps) {
-  const [createOpen, setCreateOpen] = useState(false);
+export function PortfolioSidebar() {
+  const { portfolio: selectedPortfolio } = usePortfolioContext();
+  const { data: portfolios = [], isPending } = usePortfolios();
+  const { data: portfolioDetails } = usePortfolio(selectedPortfolio?.id);
   const { setOpenMobile } = useSidebar();
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+
+  const portfoliosWithLiveTotal = portfolios.map((portfolio) =>
+    portfolio.id === portfolioDetails?.id
+      ? { ...portfolio, totalAmount: portfolioDetails.totalAmount }
+      : portfolio
+  );
 
   return (
     <>
@@ -63,45 +59,14 @@ export default function PortfolioList({
           <SidebarGroup>
             <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu className="gap-1">
-                {isLoading ? (
-                  [1, 2, 3].map((item) => (
-                    <SidebarMenuItem key={item}>
-                      <SidebarMenuSkeleton
-                        showIcon
-                        className="overflow-hidden group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-1 [&_[data-sidebar=menu-skeleton-icon]]:size-6 [&_[data-sidebar=menu-skeleton-icon]]:shrink-0 [&_[data-sidebar=menu-skeleton-icon]]:rounded-full [&_[data-sidebar=menu-skeleton-text]]:transition-opacity [&_[data-sidebar=menu-skeleton-text]]:duration-150 [&_[data-sidebar=menu-skeleton-text]]:group-data-[collapsible=icon]:opacity-0"
-                      />
-                    </SidebarMenuItem>
-                  ))
-                ) : (
-                  <>
-                    {data.map((portfolio) => (
-                      <PortfolioItem
-                        onClick={switchPortfolio}
-                        key={portfolio.id}
-                        {...portfolio}
-                      />
-                    ))}
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        tooltip="Create Portfolio"
-                        onClick={() => {
-                          setOpenMobile(false);
-                          setCreateOpen(true);
-                        }}
-                        className="text-muted-foreground group-data-[collapsible=icon]:p-1! hover:text-foreground"
-                      >
-                        <span className="flex size-6 shrink-0 items-center justify-center">
-                          <Plus />
-                        </span>
-                        <span className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">
-                          Create Portfolio
-                        </span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  </>
-                )}
-              </SidebarMenu>
+              <PortfolioMenu
+                portfolios={portfoliosWithLiveTotal}
+                isPending={isPending}
+                onCreateClick={() => {
+                  setOpenMobile(false);
+                  setIsCreateDialogOpen(true);
+                }}
+              />
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
@@ -110,15 +75,17 @@ export default function PortfolioList({
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <AccountActions />
+              <AccountMenu />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
 
         <SidebarRail />
       </Sidebar>
-
-      <PortfolioDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <PortfolioDialog
+        open={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
+      />
     </>
   );
 }

@@ -1,35 +1,41 @@
-import {
-  apiFetch,
-  LOGIN_URL,
-  REGISTER_URL,
-  VERIFY_URL,
-} from "@/lib/api-client";
-import type { LoginFields, RegisterFields, VerifyEmailFields } from "./types";
+import { apiRequest } from "@/lib/api-request";
+import type {
+  EmailVerificationInput,
+  LoginInput,
+  RegistrationInput,
+} from "./types";
 
-export const loginUser = (data: LoginFields) =>
-  apiFetch(LOGIN_URL, {
+export function loginUser({ email, password }: LoginInput) {
+  return apiRequest("/login", {
     method: "POST",
-    body: new URLSearchParams({
-      username: data.email,
-      password: data.password,
-    }),
+    body: new URLSearchParams({ username: email, password }),
     fallbackError: "Invalid email or password",
   });
+}
 
-export const registerUser = (data: Omit<RegisterFields, "repeatPassword">) =>
-  apiFetch(REGISTER_URL, {
+export function logoutUser() {
+  return apiRequest("/logout", {
     method: "POST",
-    body: JSON.stringify(data),
+    fallbackError: "Failed to log out",
+  });
+}
+
+export function registerUser(input: RegistrationInput) {
+  return apiRequest("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(input),
     fallbackError: "Failed to create account",
   });
+}
 
-export const verifyEmail = async (data: VerifyEmailFields) => {
-  await apiFetch(
-    `${VERIFY_URL}?email=${encodeURIComponent(data.email)}&code=${encodeURIComponent(data.code)}`,
-    {
-      method: "GET",
-      fallbackError: "Invalid verification code",
-    }
+export async function verifyEmail({
+  email,
+  password,
+  code,
+}: EmailVerificationInput) {
+  await apiRequest(
+    `/auth/verify-email?email=${encodeURIComponent(email)}&code=${encodeURIComponent(code)}`,
+    { fallbackError: "Invalid verification code" }
   );
-  await loginUser({ email: data.email, password: data.password });
-};
+  await loginUser({ email, password });
+}

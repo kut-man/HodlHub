@@ -1,20 +1,31 @@
-import type { AvatarValues } from "./constants";
+import type { CHART_INTERVALS, PORTFOLIO_COLORS } from "./constants";
 
-export interface ChangeAvatarProps {
-  iconProperties: AvatarValues;
-  changeProfileAvatar: (avatarProperties: AvatarValues) => void;
+export type PortfolioColor = (typeof PORTFOLIO_COLORS)[number];
+
+export type ChartInterval = (typeof CHART_INTERVALS)[number];
+
+export interface PortfolioIcon {
+  color: PortfolioColor;
+  avatar: string;
 }
 
-export interface PortfolioDialogProps {
-  iconProperties: AvatarValues;
-  changeCurrentDialogPage: () => void;
-  onPortfolioCreate: () => void;
-  editPortfolio?: boolean;
-  portfolioName?: string;
-  setPortfolioName?: (name: string) => void;
+export interface PortfolioInput extends PortfolioIcon {
+  name: string;
 }
 
-export type Holding = {
+export interface PortfolioSummary extends PortfolioInput {
+  id: number;
+  totalAmount: number;
+}
+
+export interface Portfolio extends PortfolioSummary {
+  valueChange24h: number;
+  valueChangePercentage24h: number;
+  holdings: Holding[];
+  statistics: PortfolioStatistics;
+}
+
+export interface Holding {
   ticker: string;
   name: string;
   quantity: number;
@@ -26,9 +37,14 @@ export type Holding = {
   sevenDaysChangePercent: number;
   plValue: number;
   plPercentValue: number;
-};
+}
 
-type Statistics = {
+export interface AssetIdentifier {
+  portfolioId: number;
+  ticker: string;
+}
+
+export interface PortfolioStatistics {
   totalPlValue: number;
   totalPlPercentValue: number;
   bestPlValue: number;
@@ -39,17 +55,9 @@ type Statistics = {
   worstPlPercentValue: number;
   worstName: string;
   worstTicker: string;
-};
+}
 
-export type PortfolioListFields = AvatarValues & {
-  id: number;
-  name: string;
-  totalAmount: number;
-};
-
-export type PortfolioFields = PortfolioListFields & {
-  valueChange24h: number;
-  valueChangePercentage24h: number;
-  holdings: Holding[];
-  statistics: Statistics;
-};
+export interface PortfolioHistoryPoint {
+  date: string;
+  value: number;
+}

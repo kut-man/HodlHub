@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Pie, PieChart } from "recharts";
 import {
   type ChartConfig,
@@ -5,10 +6,11 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
 import type { Holding } from "@/features/portfolios/types";
-import { usePortfolioContext } from "@/features/portfolios/context";
-import { useMemo } from "react";
-import { formatPercent, formatUsd } from "@/utils/format";
+import { maskValue } from "@/features/portfolios/utils/mask-value";
+import { formatPercent } from "@/utils/format-percent";
+import { formatUsd } from "@/utils/format-usd";
 
 const CHART_PALETTE = [
   "var(--chart-1)",
@@ -18,12 +20,16 @@ const CHART_PALETTE = [
   "var(--chart-5)",
 ];
 
-export function AllocationChart({ data }: { data: Holding[] }) {
-  const { showBalances } = usePortfolioContext();
+interface AllocationChartProps {
+  holdings: Holding[];
+}
+
+export function AllocationChart({ holdings }: AllocationChartProps) {
+  const { isBalanceVisible } = usePortfolioContext();
 
   const sortedHoldings = useMemo(
-    () => [...data].sort((a, b) => b.totalValue - a.totalValue),
-    [data]
+    () => [...holdings].sort((a, b) => b.totalValue - a.totalValue),
+    [holdings]
   );
 
   const chartData = sortedHoldings.map((holding, index) => ({
@@ -94,7 +100,7 @@ export function AllocationChart({ data }: { data: Holding[] }) {
                   <div className="flex flex-1 items-center justify-between gap-4">
                     <span className="text-muted-foreground">{name}</span>
                     <span className="font-medium tabular-nums">
-                      {formatUsd(Number(value), showBalances)}
+                      {maskValue(formatUsd(Number(value)), isBalanceVisible)}
                     </span>
                   </div>
                 )}
@@ -128,10 +134,7 @@ export function AllocationChart({ data }: { data: Holding[] }) {
               </span>
             </span>
             <span className="shrink-0 text-muted-foreground tabular-nums">
-              {formatPercent(item.percentage, {
-                visible: showBalances,
-                decimals: 1,
-              })}
+              {maskValue(formatPercent(item.percentage, 1), isBalanceVisible)}
             </span>
           </li>
         ))}

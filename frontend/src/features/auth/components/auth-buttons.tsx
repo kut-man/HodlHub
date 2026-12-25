@@ -1,17 +1,15 @@
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
-import { AuthAction } from "@/features/auth/types";
-import AuthenticationDialog from "./auth-dialog";
-import { useAuthContext } from "@/features/auth/context";
+import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
+import { useAuthContext } from "@/features/auth/hooks/use-auth-context";
+import type { AuthTab } from "@/features/auth/types";
 
-export default function Authentication() {
+interface AuthButtonsProps {
+  onAuthClick: (tab: AuthTab) => void;
+}
+
+export function AuthButtons({ onAuthClick }: AuthButtonsProps) {
   const { isLoggedIn } = useAuthContext();
-  const [dialog, setDialog] = useState<{
-    isOpen: boolean;
-    tab: AuthAction;
-  }>({ isOpen: false, tab: AuthAction.LOGIN });
 
   if (isLoggedIn) {
     return (
@@ -25,25 +23,22 @@ export default function Authentication() {
   }
 
   return (
-    <>
-      <div className="flex w-fit items-center justify-end gap-2">
-        <Button
-          type="button"
-          onClick={() => setDialog({ tab: AuthAction.LOGIN, isOpen: true })}
-          size="sm"
-          variant="outline"
-        >
-          Log In
-        </Button>
-        <Button
-          type="button"
-          onClick={() => setDialog({ tab: AuthAction.SIGNUP, isOpen: true })}
-          size="sm"
-        >
-          Sign Up
-        </Button>
-      </div>
-      <AuthenticationDialog setDialog={setDialog} dialog={dialog} />
-    </>
+    <div className="flex w-fit items-center justify-end gap-2">
+      <Button
+        type="button"
+        onClick={() => onAuthClick("login")}
+        size="sm"
+        variant="outline"
+      >
+        Log In
+      </Button>
+      <Button
+        type="button"
+        onClick={() => onAuthClick("registration")}
+        size="sm"
+      >
+        Sign Up
+      </Button>
+    </div>
   );
 }

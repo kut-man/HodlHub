@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -5,41 +8,31 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { EditProfile } from "./profile-form";
-import { useState } from "react";
-import { ChangeAvatar } from "./profile-avatar-picker";
-import { useAuthContext } from "@/features/auth/context";
-import { ArrowLeft } from "lucide-react";
+import type { User } from "@/features/profile/types";
+import { ProfileAvatarPicker } from "./profile-avatar-picker";
+import { ProfileForm } from "./profile-form";
 
-interface ProfileDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+interface ProfileDialogBodyProps {
+  user: User;
+  onClose: () => void;
 }
 
-function ProfileDialogBody({ onCloseDialog }: { onCloseDialog: () => void }) {
-  const { data } = useAuthContext();
-  const [isAvatarDialogPage, setIsAvatarDialogPage] = useState(false);
-  const [profileUrl, setProfileUrl] = useState(data.avatar);
-  const [profileName, setProfileName] = useState(data.name);
-
-  const changeProfileAvatar = (url: string) => {
-    setProfileUrl(url);
-    setIsAvatarDialogPage(false);
-  };
+function ProfileDialogBody({ user, onClose }: ProfileDialogBodyProps) {
+  const [draft, setDraft] = useState(user);
+  const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
 
   return (
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
-          {isAvatarDialogPage ? (
+          {isAvatarPickerOpen ? (
             <>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Back to profile"
-                onClick={() => setIsAvatarDialogPage(false)}
+                onClick={() => setIsAvatarPickerOpen(false)}
               >
                 <ArrowLeft />
               </Button>
@@ -50,36 +43,46 @@ function ProfileDialogBody({ onCloseDialog }: { onCloseDialog: () => void }) {
           )}
         </DialogTitle>
         <DialogDescription>
-          {isAvatarDialogPage
+          {isAvatarPickerOpen
             ? "Select an avatar for your HodlHub profile."
             : "Update your display name and profile avatar."}
         </DialogDescription>
       </DialogHeader>
-      {isAvatarDialogPage ? (
-        <ChangeAvatar
-          avatarUrl={profileUrl}
-          changeProfileAvatar={changeProfileAvatar}
+      {isAvatarPickerOpen ? (
+        <ProfileAvatarPicker
+          defaultAvatar={draft.avatar}
+          onApply={(avatar) => {
+            setDraft({ ...draft, avatar });
+            setIsAvatarPickerOpen(false);
+          }}
         />
       ) : (
-        <EditProfile
-          formData={{ profileUrl, profileName }}
-          onNameChange={setProfileName}
-          onProfileEdit={onCloseDialog}
-          changeCurrentDialogPage={() => setIsAvatarDialogPage(true)}
+        <ProfileForm
+          user={draft}
+          onNameChange={(name) => setDraft({ ...draft, name })}
+          onAvatarChangeClick={() => setIsAvatarPickerOpen(true)}
+          onSuccess={onClose}
         />
       )}
     </>
   );
 }
 
-export default function ProfileDialog({
+interface ProfileDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: User;
+}
+
+export function ProfileDialog({
   open,
   onOpenChange,
+  user,
 }: ProfileDialogProps) {
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[420px]">
-        <ProfileDialogBody onCloseDialog={() => onOpenChange(false)} />
+        <ProfileDialogBody user={user} onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );

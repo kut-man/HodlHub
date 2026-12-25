@@ -1,11 +1,23 @@
-import Chart from "./chart-card";
 import type { Holding } from "@/features/portfolios/types";
+import { ChartCard } from "./chart-card";
 
-export default function Charts({ data }: { data: Holding[] }) {
+interface ChartGridProps {
+  holdings: Holding[];
+}
+
+export function ChartGrid({ holdings }: ChartGridProps) {
   return (
     <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
-      <Chart data={data} variant="area" className="lg:col-span-2" />
-      <Chart data={data} variant="donut" className="max-lg:hidden" />
+      <ChartCard
+        holdings={holdings}
+        defaultView="history"
+        className="lg:col-span-2"
+      />
+      <ChartCard
+        holdings={holdings}
+        defaultView="allocation"
+        className="max-lg:hidden"
+      />
     </div>
   );
 }

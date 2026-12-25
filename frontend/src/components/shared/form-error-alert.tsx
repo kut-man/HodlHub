@@ -1,17 +1,14 @@
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { cn } from "cn";
 
-export function FormErrorAlert({
-  message,
-  className,
-}: {
+interface FormErrorAlertProps {
   message?: string | null;
-  className?: string;
-}) {
+}
+
+export function FormErrorAlert({ message }: FormErrorAlertProps) {
   if (!message) return null;
   return (
-    <Alert variant="destructive" className={cn("text-left", className)}>
+    <Alert variant="destructive" className="text-left">
       <AlertCircle />
       <AlertDescription>{message}</AlertDescription>
     </Alert>

@@ -1,35 +1,15 @@
-export type RegisterFields = {
+export type AuthTab = "login" | "registration";
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface RegistrationInput extends LoginInput {
   name: string;
-  email: string;
-  password: string;
-  repeatPassword: string;
   recaptchaToken: string;
-};
+}
 
-export type LoginFields = {
-  email: string;
-  password: string;
-};
-
-export type VerifyEmailFields = LoginFields & { code: string };
-
-export type ErrorResponse = {
-  errors?: FieldError[];
-  timestamp: string;
-  path: string;
-  status: number;
+export interface EmailVerificationInput extends LoginInput {
   code: string;
-  message?: string;
-};
-
-export type FieldError = {
-  field: string;
-  message: string;
-};
-
-export const AuthAction = {
-  LOGIN: "login",
-  SIGNUP: "signup",
-} as const;
-
-export type AuthAction = (typeof AuthAction)[keyof typeof AuthAction];
+}

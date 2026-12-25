@@ -1,124 +1,76 @@
-import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { useForm, type SubmitHandler } from "react-hook-form";
-import { editProfileAsync } from "@/features/profile/api";
-import { useAuthContext, type Holder } from "@/features/auth/context";
-import AvatarWithSkeleton from "@/components/shared/image-avatar";
-import { toast } from "sonner";
-import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { useForm } from "react-hook-form";
 import { AvatarSettingRow } from "@/components/shared/avatar-setting-row";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { FormField } from "@/components/shared/form-field";
+import { FormSubmitButton } from "@/components/shared/form-submit-button";
+import { ImageAvatar } from "@/components/shared/image-avatar";
+import { DialogFooter } from "@/components/ui/dialog";
+import { FieldGroup } from "@/components/ui/field";
+import { useUpdateUser } from "@/features/profile/hooks/use-update-user";
+import type { User } from "@/features/profile/types";
 
-type FormValues = {
-  name: string;
-};
-
-export function EditProfile({
-  changeCurrentDialogPage,
-  onProfileEdit,
-  formData,
-  onNameChange,
-}: {
-  changeCurrentDialogPage: () => void;
-  onProfileEdit: () => void;
-  formData: {
-    profileUrl: string;
-    profileName: string;
-  };
+interface ProfileFormProps {
+  user: User;
   onNameChange: (name: string) => void;
-}) {
-  const { data } = useAuthContext();
+  onAvatarChangeClick: () => void;
+  onSuccess: () => void;
+}
+
+export function ProfileForm({
+  user,
+  onNameChange,
+  onAvatarChangeClick,
+  onSuccess,
+}: ProfileFormProps) {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
-  } = useForm<FormValues>({ defaultValues: { name: formData.profileName } });
-
-  useEffect(() => {
-    reset({ name: formData.profileName });
-  }, [formData.profileName, reset]);
-
-  const queryClient = useQueryClient();
-
-  const { mutate, isPending, error, isError } = useMutation({
-    mutationFn: (payload: Holder) => editProfileAsync(payload),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["user"] });
-    },
-    onSuccess: () => {
-      toast.success("Profile updated");
-      onProfileEdit();
-    },
-  });
-
-  const onSubmit: SubmitHandler<FormValues> = ({ name }) =>
-    mutate({
-      ...data,
-      avatar: formData.profileUrl,
-      name,
-    });
-
-  const nameRegister = register("name", {
-    required: "Name is required",
-    maxLength: {
-      value: 24,
-      message: "Name cannot exceed 24 characters",
-    },
-  });
+  } = useForm({ defaultValues: { name: user.name } });
+  const { mutate, isPending, error } = useUpdateUser();
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(({ name }) =>
+        mutate({ ...user, name }, { onSuccess })
+      )}
       noValidate
       className="flex flex-col gap-5"
     >
-      <FormErrorAlert message={isError ? error.message : null} />
+      <FormErrorAlert message={error?.message} />
 
       <AvatarSettingRow
         avatar={
-          <AvatarWithSkeleton
+          <ImageAvatar
             className="size-12"
             alt="Profile Avatar"
-            src={formData.profileUrl}
+            src={user.avatar}
           />
         }
         title="Profile Avatar"
         description="Shown in your account menu"
-        onChangeClick={changeCurrentDialogPage}
+        onChangeClick={onAvatarChangeClick}
       />
 
       <FieldGroup>
-        <Field data-invalid={!!errors.name || undefined}>
-          <FieldLabel htmlFor="profile-name">Display Name</FieldLabel>
-          <Input
-            {...nameRegister}
-            id="profile-name"
-            placeholder="Your display name"
-            aria-invalid={!!errors.name}
-            onChange={(e) => {
-              nameRegister.onChange(e);
-              onNameChange(e.target.value);
-            }}
-          />
-          {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
-        </Field>
+        <FormField
+          {...register("name", {
+            required: "Name is required",
+            maxLength: {
+              value: 24,
+              message: "Name cannot exceed 24 characters",
+            },
+            onChange: (event) => onNameChange(event.target.value),
+          })}
+          id="profile-name"
+          label="Display Name"
+          placeholder="Your display name"
+          errorMessage={errors.name?.message}
+        />
       </FieldGroup>
 
       <DialogFooter>
-        <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? <Spinner data-icon="inline-start" /> : null}
-          Save Changes
-        </Button>
+        <FormSubmitButton isPending={isPending}>Save Changes</FormSubmitButton>
       </DialogFooter>
     </form>
   );

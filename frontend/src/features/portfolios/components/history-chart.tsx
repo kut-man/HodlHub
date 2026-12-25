@@ -1,45 +1,39 @@
-import { usePortfolioContext } from "@/features/portfolios/context";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
-import type { ApiResponse } from "@/features/auth/context";
-import { skipToken, useQuery } from "@tanstack/react-query";
-import { apiFetch, PORTFOLIO_URL } from "@/lib/api-client";
-import type { ChartTimeIntervals } from "./chart-card";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { ErrorState } from "@/components/shared/error-state";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ErrorState } from "@/components/shared/error-state";
-import { formatChartTimestamp, formatUsd } from "@/utils/format";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
+import { usePortfolioHistory } from "@/features/portfolios/hooks/use-portfolio-history";
+import type { ChartInterval } from "@/features/portfolios/types";
+import { maskValue } from "@/features/portfolios/utils/mask-value";
+import { formatUsd } from "@/utils/format-usd";
 
-type HistoryChartPoint = {
-  date: string;
-  value: number;
-};
+function formatTimestamp(timestamp: string, interval: ChartInterval) {
+  const date = new Date(timestamp);
+  if (interval === "5m") {
+    return date.toLocaleString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  }
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
 
-export default function HistoryChart({
-  interval,
-}: {
-  interval: ChartTimeIntervals;
-}) {
-  const { showBalances, portfolio } = usePortfolioContext();
+interface HistoryChartProps {
+  interval: ChartInterval;
+}
 
-  const {
-    data: portfolioData,
-    isPending,
-    isError,
-    refetch,
-  } = useQuery<ApiResponse<HistoryChartPoint[]>>({
-    queryKey: ["historyChart", portfolio?.id, interval],
-    queryFn: portfolio?.id
-      ? () =>
-          apiFetch<ApiResponse<HistoryChartPoint[]>>(
-            `${PORTFOLIO_URL}/${portfolio.id}/chart/${interval}`,
-            { fallbackError: "Failed to fetch historical chart data" }
-          )
-      : skipToken,
-  });
+export function HistoryChart({ interval }: HistoryChartProps) {
+  const { portfolio, isBalanceVisible } = usePortfolioContext();
+  const { data, isPending, isError, refetch } = usePortfolioHistory(
+    portfolio?.id,
+    interval
+  );
 
   if (isPending) {
     return <Skeleton className="h-64 w-full rounded-lg" />;
@@ -56,17 +50,15 @@ export default function HistoryChart({
     );
   }
 
-  const chartData = portfolioData?.data
-    ? portfolioData.data.map((item) => ({
-        date: formatChartTimestamp(item.date, interval),
-        value: item.value,
-      }))
-    : [];
+  const chartData = (data ?? []).map(({ date, value }) => ({
+    date: formatTimestamp(date, interval),
+    value,
+  }));
 
   const isPositive =
     chartData.length === 0 ||
     chartData[chartData.length - 1].value >= chartData[0].value;
-  const areaChartColor = !showBalances
+  const chartColor = !isBalanceVisible
     ? "var(--muted-foreground)"
     : isPositive
       ? "var(--positive)"
@@ -75,7 +67,7 @@ export default function HistoryChart({
   return (
     <ChartContainer
       config={{
-        value: { label: "Total Value", color: areaChartColor },
+        value: { label: "Total Value", color: chartColor },
       }}
       className="aspect-auto h-64 w-full animate-in duration-200 fade-in-0"
     >
@@ -90,8 +82,8 @@ export default function HistoryChart({
       >
         <defs>
           <linearGradient id="historyFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={areaChartColor} stopOpacity={0.22} />
-            <stop offset="100%" stopColor={areaChartColor} stopOpacity={0} />
+            <stop offset="0%" stopColor={chartColor} stopOpacity={0.22} />
+            <stop offset="100%" stopColor={chartColor} stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -102,7 +94,7 @@ export default function HistoryChart({
                 <div className="flex flex-1 items-center justify-between gap-4">
                   <span className="text-muted-foreground">Total Value</span>
                   <span className="font-medium tabular-nums">
-                    {formatUsd(Number(value), showBalances)}
+                    {maskValue(formatUsd(Number(value)), isBalanceVisible)}
                   </span>
                 </div>
               )}
@@ -116,7 +108,7 @@ export default function HistoryChart({
           minTickGap={40}
           dataKey="date"
           axisLine={false}
-          hide={!showBalances}
+          hide={!isBalanceVisible}
         />
         <YAxis
           tick={{ className: "text-[11px] tabular-nums" }}
@@ -125,13 +117,13 @@ export default function HistoryChart({
           width="auto"
           axisLine={false}
           tickLine={false}
-          hide={!showBalances}
-          tickFormatter={(value) => formatUsd(Number(value), true)}
+          hide={!isBalanceVisible}
+          tickFormatter={(value) => formatUsd(Number(value))}
         />
         <Area
           type="monotone"
           dataKey="value"
-          stroke={areaChartColor}
+          stroke={chartColor}
           strokeWidth={2}
           fill="url(#historyFill)"
         />

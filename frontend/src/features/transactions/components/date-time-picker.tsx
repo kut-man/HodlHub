@@ -1,14 +1,7 @@
+import type { ChangeEvent } from "react";
 import { format, set } from "date-fns";
-import { Calendar as CalendarIcon, Clock2Icon } from "lucide-react";
-import React from "react";
-
-import { cn } from "cn";
+import { Calendar as CalendarIcon, Clock2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
@@ -16,50 +9,35 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
-export function DateTimePicker({
-  date,
-  setDate,
-}: {
-  date: Date;
-  setDate: (date?: Date) => void;
-}) {
-  const handleSelect = (newDay: Date | undefined) => {
-    if (!newDay) return;
-    if (!date) {
-      setDate(newDay);
-      return;
-    }
-    setDate(
-      set(newDay, {
-        hours: date.getHours(),
-        minutes: date.getMinutes(),
+interface DateTimePickerProps {
+  value: Date;
+  onValueChange: (value: Date) => void;
+}
+
+export function DateTimePicker({ value, onValueChange }: DateTimePickerProps) {
+  const handleDaySelect = (day: Date | undefined) => {
+    if (!day) return;
+    onValueChange(
+      set(day, {
+        hours: value.getHours(),
+        minutes: value.getMinutes(),
         seconds: 0,
         milliseconds: 0,
       })
     );
   };
 
-  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const timeString = e.target.value;
-    if (!timeString) return;
-
-    const [hours, minutes] = timeString.split(":").map(Number);
-    const baseDate = date || new Date();
-
-    const updatedDate = set(baseDate, {
-      hours: hours || 0,
-      minutes: minutes || 0,
-      seconds: 0,
-      milliseconds: 0,
-    });
-
-    setDate(updatedDate);
+  const handleTimeChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.value) return;
+    const [hours, minutes] = event.target.value.split(":").map(Number);
+    onValueChange(set(value, { hours, minutes, seconds: 0, milliseconds: 0 }));
   };
-
-  const timeInputValue = date
-    ? format(date, "HH:mm")
-    : format(new Date(), "HH:mm");
 
   return (
     <Field>
@@ -69,16 +47,13 @@ export function DateTimePicker({
           <Button
             type="button"
             variant="outline"
-            className={cn(
-              "w-full justify-start text-left font-normal tabular-nums",
-              !date && "text-muted-foreground"
-            )}
+            className="w-full justify-start text-left font-normal tabular-nums"
           >
             <CalendarIcon
               data-icon="inline-start"
               className="text-muted-foreground"
             />
-            {date ? format(date, "PPP · HH:mm") : <span>Pick a date</span>}
+            {format(value, "PPP · HH:mm")}
           </Button>
         </PopoverTrigger>
         <PopoverContent
@@ -87,8 +62,8 @@ export function DateTimePicker({
         >
           <Calendar
             mode="single"
-            selected={date}
-            onSelect={(d) => handleSelect(d)}
+            selected={value}
+            onSelect={handleDaySelect}
             disabled={{ after: new Date() }}
             className="p-0"
           />
@@ -98,13 +73,13 @@ export function DateTimePicker({
               <InputGroup>
                 <InputGroupInput
                   onChange={handleTimeChange}
-                  value={timeInputValue}
+                  value={format(value, "HH:mm")}
                   id="time-from"
                   type="time"
                   className="appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
                 />
                 <InputGroupAddon>
-                  <Clock2Icon className="text-muted-foreground" />
+                  <Clock2 className="text-muted-foreground" />
                 </InputGroupAddon>
               </InputGroup>
             </Field>

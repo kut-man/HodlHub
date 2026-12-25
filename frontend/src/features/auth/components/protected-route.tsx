@@ -1,20 +1,16 @@
-import { type PropsWithChildren } from "react";
+import type { ReactNode } from "react";
 import { Navigate } from "react-router";
+import { useAuthContext } from "@/features/auth/hooks/use-auth-context";
 
-import { useAuthContext } from "@/features/auth/context";
+interface ProtectedRouteProps {
+  children: ReactNode;
+}
 
-type ProtectedRouteProps = PropsWithChildren;
-
-export default function ProtectedRoute({ children }: ProtectedRouteProps) {
+export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isLoggedIn } = useAuthContext();
 
-  if (isLoggedIn === false) {
-    return <Navigate to="/" replace />;
-  }
-
-  if (!isLoggedIn) {
-    return null;
-  }
+  if (isLoggedIn === false) return <Navigate to="/" replace />;
+  if (!isLoggedIn) return null;
 
   return children;
 }

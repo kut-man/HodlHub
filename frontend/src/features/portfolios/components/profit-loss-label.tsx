@@ -1,31 +1,32 @@
-import { usePortfolioContext } from "@/features/portfolios/context";
 import { cn } from "cn";
-import { formatSignedUsd } from "@/utils/format";
+import { usePortfolioContext } from "@/features/portfolios/hooks/use-portfolio-context";
+import { maskValue } from "@/features/portfolios/utils/mask-value";
+import { formatSignedUsd } from "@/utils/format-signed-usd";
 
 interface ProfitLossLabelProps {
   profitLoss: number;
+  isNeutral?: boolean;
   className?: string;
-  neutral?: boolean;
 }
 
-export default function ProfitLossLabel({
+export function ProfitLossLabel({
   profitLoss,
+  isNeutral = false,
   className,
-  neutral = false,
 }: ProfitLossLabelProps) {
-  const { showBalances } = usePortfolioContext();
+  const { isBalanceVisible } = usePortfolioContext();
 
   return (
     <span
       className={cn(
         "tabular-nums",
-        !showBalances
+        !isBalanceVisible
           ? "text-muted-foreground"
-          : !neutral && (profitLoss < 0 ? "text-negative" : "text-positive"),
+          : !isNeutral && (profitLoss < 0 ? "text-negative" : "text-positive"),
         className
       )}
     >
-      {formatSignedUsd(profitLoss, showBalances)}
+      {maskValue(formatSignedUsd(profitLoss), isBalanceVisible)}
     </span>
   );
 }

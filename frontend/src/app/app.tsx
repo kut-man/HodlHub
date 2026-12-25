@@ -1,34 +1,38 @@
 import { lazy, Suspense } from "react";
-import Home from "@/pages/home/home-page";
-import RouteError from "@/pages/route-error/route-error-page";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "next-themes";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import AuthProvider from "@/features/auth/components/auth-provider";
-import ProtectedRoute from "@/features/auth/components/protected-route";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/shared/error-boundary";
 import { PageLoader } from "@/components/shared/page-loader";
-import { ThemeProvider } from "next-themes";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/features/auth/components/auth-provider";
+import { ProtectedRoute } from "@/features/auth/components/protected-route";
+import { HomePage } from "@/pages/home/home-page";
+import { RouteErrorPage } from "@/pages/route-error/route-error-page";
 
-const Portfolio = lazy(() => import("@/pages/portfolio/portfolio-page"));
+const PortfolioPage = lazy(() =>
+  import("@/pages/portfolio/portfolio-page").then((module) => ({
+    default: module.PortfolioPage,
+  }))
+);
 
 const router = createBrowserRouter([
   {
     path: "/",
-    ErrorBoundary: RouteError,
+    ErrorBoundary: RouteErrorPage,
     children: [
       {
         index: true,
-        element: <Home />,
+        element: <HomePage />,
       },
       {
         path: "portfolio",
         element: (
           <ProtectedRoute>
             <Suspense fallback={<PageLoader />}>
-              <Portfolio />
+              <PortfolioPage />
             </Suspense>
           </ProtectedRoute>
         ),
@@ -39,7 +43,7 @@ const router = createBrowserRouter([
 
 const queryClient = new QueryClient();
 
-function App() {
+export function App() {
   return (
     <ThemeProvider
       attribute="class"
@@ -60,5 +64,3 @@ function App() {
     </ThemeProvider>
   );
 }
-
-export default App;

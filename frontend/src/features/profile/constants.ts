@@ -1,4 +1,4 @@
-export const avatarUrls = [
+export const PROFILE_AVATAR_URLS = [
   "https://s3.coinmarketcap.com/static/img/portraits/6135b2142e7df555d9eadb5a.png",
   "https://s3.coinmarketcap.com/static/img/portraits/6135b24d951ca44aa49c8e7d.png",
   "https://s3.coinmarketcap.com/static/img/portraits/61b9aaca1d79d0637758fdeb.png",

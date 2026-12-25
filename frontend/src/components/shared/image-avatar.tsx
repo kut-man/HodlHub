@@ -1,15 +1,13 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "cn";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export default function AvatarWithSkeleton({
-  src,
-  alt,
-  className,
-}: {
+interface ImageAvatarProps {
   src?: string;
   alt: string;
   className?: string;
-}) {
+}
+
+export function ImageAvatar({ src, alt, className }: ImageAvatarProps) {
   const initials = alt.trim().slice(0, 2).toUpperCase() || "?";
 
   return (

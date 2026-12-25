@@ -1,6 +1,6 @@
 import { BrandLogo } from "@/components/shared/brand-logo";
 
-const socialLinks = [
+const SOCIAL_LINKS = [
   {
     label: "GitHub",
     href: "https://github.com/kut-man",
@@ -11,7 +11,7 @@ const socialLinks = [
   },
 ];
 
-export default function Footer() {
+export function HomeFooter() {
   return (
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
@@ -22,7 +22,7 @@ export default function Footer() {
           </span>
         </div>
         <nav className="flex items-center gap-6">
-          {socialLinks.map((link) => (
+          {SOCIAL_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}

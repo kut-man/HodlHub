@@ -1,129 +1,77 @@
-import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
-import type { PortfolioDialogProps } from "@/features/portfolios/types";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import PortfolioIcon from "./portfolio-avatar";
-import { useForm, type SubmitHandler } from "react-hook-form";
-import { useEffect } from "react";
-import { usePortfolioContext } from "@/features/portfolios/context";
-import {
-  upsertPortfolioAsync,
-  type UpsertPortfolioAsyncProps,
-} from "@/features/portfolios/api";
-import { toast } from "sonner";
-import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { useForm } from "react-hook-form";
 import { AvatarSettingRow } from "@/components/shared/avatar-setting-row";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { FormField } from "@/components/shared/form-field";
+import { FormSubmitButton } from "@/components/shared/form-submit-button";
+import { DialogFooter } from "@/components/ui/dialog";
+import { FieldGroup } from "@/components/ui/field";
+import { useSavePortfolio } from "@/features/portfolios/hooks/use-save-portfolio";
+import type { PortfolioInput } from "@/features/portfolios/types";
+import { PortfolioAvatar } from "./portfolio-avatar";
 
-type FormValues = {
-  name: string;
-};
+interface PortfolioFormProps {
+  portfolioId?: number;
+  draft: PortfolioInput;
+  onNameChange: (name: string) => void;
+  onAvatarChangeClick: () => void;
+  onSuccess: () => void;
+}
 
-export function UpsertPortfolio({
-  changeCurrentDialogPage,
-  onPortfolioCreate,
-  iconProperties,
-  editPortfolio,
-  portfolioName = "",
-  setPortfolioName,
-}: PortfolioDialogProps) {
-  const { portfolio } = usePortfolioContext();
+export function PortfolioForm({
+  portfolioId,
+  draft,
+  onNameChange,
+  onAvatarChangeClick,
+  onSuccess,
+}: PortfolioFormProps) {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
-  } = useForm<FormValues>({ defaultValues: { name: portfolioName } });
-
-  useEffect(() => {
-    reset({ name: portfolioName });
-  }, [portfolioName, reset]);
-
-  const queryClient = useQueryClient();
-
-  const { mutate, isPending, error, isError } = useMutation({
-    mutationFn: (data: UpsertPortfolioAsyncProps) => upsertPortfolioAsync(data),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["portfolio"] });
-    },
-    onSuccess: () => {
-      toast.success(editPortfolio ? "Portfolio updated" : "Portfolio created");
-      onPortfolioCreate();
-    },
-  });
-
-  const onSubmit: SubmitHandler<FormValues> = (values) =>
-    mutate({
-      data: {
-        ...iconProperties,
-        name: values.name,
-      },
-      id: editPortfolio ? portfolio?.id : undefined,
-    });
-
-  const nameRegister = register("name", {
-    required: "Portfolio name is required",
-    maxLength: {
-      value: 24,
-      message: "Portfolio name cannot exceed 24 characters",
-    },
-  });
+  } = useForm({ defaultValues: { name: draft.name } });
+  const { mutate, isPending, error } = useSavePortfolio(portfolioId);
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(({ name }) =>
+        mutate({ ...draft, name }, { onSuccess })
+      )}
       noValidate
       className="flex flex-col gap-5"
     >
-      <FormErrorAlert message={isError ? error.message : null} />
+      <FormErrorAlert message={error?.message} />
 
       <AvatarSettingRow
-        avatar={
-          <PortfolioIcon
-            size="large"
-            color={iconProperties.color}
-            avatar={iconProperties.avatar}
-          />
-        }
+        avatar={<PortfolioAvatar size="large" icon={draft} />}
         title="Portfolio Icon"
         description="Shown in your sidebar switcher"
-        onChangeClick={changeCurrentDialogPage}
+        onChangeClick={onAvatarChangeClick}
       />
 
       <FieldGroup>
-        <Field data-invalid={!!errors.name || undefined}>
-          <FieldLabel htmlFor="portfolio-name">Portfolio Name</FieldLabel>
-          <Input
-            {...nameRegister}
-            id="portfolio-name"
-            placeholder="e.g. Main Portfolio"
-            aria-invalid={!!errors.name}
-            onChange={(e) => {
-              nameRegister.onChange(e);
-              setPortfolioName?.(e.target.value);
-            }}
-          />
-          {errors.name ? <FieldError>{errors.name.message}</FieldError> : null}
-        </Field>
+        <FormField
+          {...register("name", {
+            required: "Portfolio name is required",
+            maxLength: {
+              value: 24,
+              message: "Portfolio name cannot exceed 24 characters",
+            },
+            onChange: (event) => onNameChange(event.target.value),
+          })}
+          id="portfolio-name"
+          label="Portfolio Name"
+          placeholder="e.g. Main Portfolio"
+          errorMessage={errors.name?.message}
+        />
       </FieldGroup>
 
       <DialogFooter>
-        <Button
-          type="submit"
-          disabled={isPending}
-          className="w-full"
+        <FormSubmitButton
+          isPending={isPending}
           data-testid="upsert-portfolio-button"
         >
-          {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {editPortfolio ? "Save Changes" : "Create Portfolio"}
-        </Button>
+          {portfolioId ? "Save Changes" : "Create Portfolio"}
+        </FormSubmitButton>
       </DialogFooter>
     </form>
   );

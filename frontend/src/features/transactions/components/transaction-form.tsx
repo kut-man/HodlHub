@@ -1,73 +1,47 @@
-import { type Coin, CoinSelect } from "@/features/coins/components/coin-select";
-import { DateTimePicker } from "./date-time-picker";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { FormErrorAlert } from "@/components/shared/form-error-alert";
+import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
-import { useForm, useWatch } from "react-hook-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import TransactionCardInputs from "./transaction-fields";
-import type TransactionTypes from "@/features/transactions/types";
-import { usePortfolioContext } from "@/features/portfolios/context";
-import { apiFetch, TRANSACTION_URL } from "@/lib/api-client";
-import { toast } from "sonner";
-import { FormErrorAlert } from "@/components/shared/form-error-alert";
-import { formatUsd } from "@/utils/format";
-
-type TransactionCardProps = {
-  type: TransactionTypes;
-  onSuccess: () => void;
-  defaultSelectedCoinTicker?: string;
-};
-
-export type Transaction = {
-  transactionType: TransactionTypes;
-  amount: number;
-  coin: string;
-  pricePerCoin: number;
-  portfolioId: number;
-  date: string;
-};
+import { CoinSelect } from "@/features/coins/components/coin-select";
+import type { Coin } from "@/features/coins/types";
+import { useCreateTransaction } from "@/features/transactions/hooks/use-create-transaction";
+import type {
+  TransactionFormValues,
+  TransactionType,
+} from "@/features/transactions/types";
+import { formatUsd } from "@/utils/format-usd";
+import { DateTimePicker } from "./date-time-picker";
+import { TransactionFields } from "./transaction-fields";
 
 const MAX_TRANSACTION_VALUE = 1_000_000_000;
 
-export default function TransactionCard({
+interface TransactionFormProps {
+  type: TransactionType;
+  portfolioId: number;
+  defaultTicker?: string;
+  onSuccess: () => void;
+}
+
+export function TransactionForm({
   type,
+  portfolioId,
+  defaultTicker,
   onSuccess,
-  defaultSelectedCoinTicker,
-}: TransactionCardProps) {
+}: TransactionFormProps) {
   const {
     control,
     setValue,
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Transaction>();
+  } = useForm<TransactionFormValues>();
   const [selectedCoin, setSelectedCoin] = useState<Coin>();
-  const [selectedTime, setSelectedTime] = useState(new Date());
+  const [date, setDate] = useState(new Date());
   const [validationError, setValidationError] = useState<string | null>(null);
-  const { portfolio } = usePortfolioContext();
-
-  const queryClient = useQueryClient();
-
-  const { mutate, isPending, error, isError } = useMutation({
-    mutationFn: (data: Transaction) =>
-      apiFetch(TRANSACTION_URL, {
-        method: "POST",
-        body: JSON.stringify(data),
-        fallbackError: "Failed to add transaction",
-      }),
-    onSuccess: () => {
-      toast.success("Transaction added");
-      onSuccess();
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["portfolio"] });
-      queryClient.invalidateQueries({ queryKey: ["historyChart"] });
-    },
-  });
+  const { mutate, isPending, error } = useCreateTransaction();
 
   const [amount, pricePerCoin] = useWatch({
     control,
@@ -75,7 +49,7 @@ export default function TransactionCard({
   });
   const totalValue = amount && pricePerCoin ? amount * pricePerCoin : 0;
 
-  const handleAddTransaction = handleSubmit((data) => {
+  const handleTransaction = handleSubmit((values) => {
     setValidationError(null);
 
     if (totalValue > MAX_TRANSACTION_VALUE) {
@@ -85,52 +59,46 @@ export default function TransactionCard({
       return;
     }
 
-    if (!selectedCoin?.ticker) {
+    if (!selectedCoin) {
       setValidationError("Please select an asset before submitting.");
       return;
     }
 
-    if (portfolio) {
-      mutate({
-        ...data,
-        portfolioId: portfolio.id,
+    mutate(
+      {
+        ...values,
+        portfolioId,
         coin: selectedCoin.ticker,
         transactionType: type,
-        date: selectedTime.toString(),
-      });
-    }
+        date: date.toString(),
+      },
+      { onSuccess }
+    );
   });
 
   return (
     <form
-      onSubmit={handleAddTransaction}
+      onSubmit={handleTransaction}
       noValidate
       className="flex flex-col gap-4"
     >
-      <FormErrorAlert
-        message={validationError || (isError ? error.message : null)}
-      />
+      <FormErrorAlert message={validationError || error?.message} />
 
       <FieldGroup className="gap-4">
         <Field>
           <FieldLabel>Asset</FieldLabel>
           <CoinSelect
-            defaultSelectedCoinTicker={defaultSelectedCoinTicker}
-            onSelectedChange={(coin) => {
+            defaultTicker={defaultTicker}
+            onCoinChange={(coin) => {
               setSelectedCoin(coin);
               setValue("pricePerCoin", coin.currentPrice);
             }}
           />
         </Field>
 
-        <TransactionCardInputs register={register} errors={errors} />
+        <TransactionFields register={register} errors={errors} />
 
-        <DateTimePicker
-          date={selectedTime}
-          setDate={(date) => {
-            if (date) setSelectedTime(date);
-          }}
-        />
+        <DateTimePicker value={date} onValueChange={setDate} />
       </FieldGroup>
 
       <Card size="sm" className="bg-muted/50 py-3 shadow-none">
@@ -145,10 +113,9 @@ export default function TransactionCard({
       </Card>
 
       <DialogFooter>
-        <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? <Spinner data-icon="inline-start" /> : null}
+        <FormSubmitButton isPending={isPending}>
           {type === "buy" ? "Add Buy Transaction" : "Add Sell Transaction"}
-        </Button>
+        </FormSubmitButton>
       </DialogFooter>
     </form>
   );
