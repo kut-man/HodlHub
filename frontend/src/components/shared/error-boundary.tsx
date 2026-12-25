@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { CrashFallback } from "@/components/shared/error-state";
+import { CrashFallback } from "./error-state";
 
 interface Props {
   children: ReactNode;

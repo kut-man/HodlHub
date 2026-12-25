@@ -1,0 +1,15 @@
+import { FolderPlus } from "lucide-react";
+import { EmptyState } from "@/components/shared/empty-state";
+import PortfolioDialog from "./portfolio-dialog";
+
+export default function EmptyDashboard() {
+  return (
+    <EmptyState
+      className="max-w-lg"
+      icon={<FolderPlus />}
+      title="Create your first portfolio"
+      description="Track balances, allocation, and profit & loss across your crypto holdings in one place."
+      action={<PortfolioDialog />}
+    />
+  );
+}
