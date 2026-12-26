@@ -37,7 +37,7 @@ export async function mockApi(
 ) {
   const responses = { ...DEFAULT_RESPONSES, ...overrides };
 
-  await page.route("**/*", (route) => {
+  await page.route("**/*", async (route) => {
     const request = route.request();
     const { origin, pathname } = new URL(request.url());
 
@@ -47,6 +47,9 @@ export async function mockApi(
         : route.abort();
     }
     if (!pathname.startsWith("/api/")) return route.continue();
+
+    // Charts measure their labels only once, so the font has to load first.
+    await page.evaluate(() => document.fonts.load("1em 'Inter Variable'"));
     return fulfillApiRequest(route, responses[pathname.slice("/api".length)]);
   });
 }

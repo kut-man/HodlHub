@@ -2,9 +2,8 @@ import { test as base } from "@playwright/test";
 import { HomePage } from "./pages/home-page";
 import { NotFoundPage } from "./pages/not-found-page";
 import { PortfolioPage } from "./pages/portfolio-page";
-import { disableMotion } from "./support/disable-motion";
 import { mockApi, type MockResponses } from "./support/mock-api";
-import { NOW } from "./support/mock-data";
+import { stabilizePage } from "./support/stabilize-page";
 
 interface Fixtures {
   /** Replaces the default API responses: `test.use({ responses: { ... } })`. */
@@ -18,8 +17,7 @@ export const test = base.extend<Fixtures>({
   responses: [{}, { option: true }],
 
   page: async ({ page, baseURL, responses }, use) => {
-    await page.clock.setFixedTime(NOW);
-    await disableMotion(page);
+    await stabilizePage(page);
     await mockApi(page, baseURL!, responses);
     await use(page);
   },

@@ -17,6 +17,8 @@ export default defineConfig({
   updateSnapshots: "none",
   expect: {
     toHaveScreenshot: {
+      // The default of 0.2 misses changes between the pale greys of this design.
+      threshold: 0.02,
       pathTemplate: "{testDir}/screenshots/{arg}{ext}",
     },
   },

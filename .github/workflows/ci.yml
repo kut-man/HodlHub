@@ -85,7 +85,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.head_ref }}
+          # The tested commit, so the push fails if the branch has moved on.
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/download-artifact@v8
         with:
           name: screenshots
