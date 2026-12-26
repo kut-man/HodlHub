@@ -25,3 +25,79 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Keep the version equal to @playwright/test in frontend/package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      # Cleans up finished processes, so the preview server can start again.
+      options: --init
+    defaults:
+      run:
+        working-directory: frontend
+    outputs:
+      regenerated: ${{ steps.regenerate.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - id: test
+        run: npm run test:visual
+      - name: Upload report
+        if: failure() && steps.test.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: frontend/playwright-report
+          retention-days: 14
+      - name: Regenerate screenshots
+        id: regenerate
+        if: failure() && steps.test.outcome == 'failure' && github.event_name == 'pull_request'
+        run: npm run test:visual -- --update-snapshots=changed --reporter=line
+      - name: Upload screenshots
+        if: failure() && steps.regenerate.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: frontend/tests/screenshots
+          retention-days: 1
+
+  # A separate job, so code from the pull request never runs with write access.
+  # GitHub asks for approval before it runs CI on the new commit.
+  update-screenshots:
+    needs: visual
+    if: >-
+      !cancelled()
+      && needs.visual.outputs.regenerated == 'true'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: screenshots
+          path: frontend/tests/screenshots
+      - name: Commit screenshots
+        run: |
+          git add frontend/tests/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots are unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update visual screenshots"
+          git push origin "HEAD:$BRANCH"

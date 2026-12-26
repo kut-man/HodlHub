@@ -41,7 +41,7 @@ const restrictImports = (files, patterns) => ({
 const SHARED_FILES = ["src/{components,hooks,lib,utils}/**/*.{ts,tsx}"];
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", "playwright-report", "test-results"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -142,6 +142,13 @@ export default defineConfig([
       ]
     )
   ),
+  {
+    files: ["tests/**/*.ts"],
+    rules: {
+      // Playwright fixtures receive a `use` callback, which is not a React hook.
+      "react-hooks/rules-of-hooks": "off",
+    },
+  },
   {
     files: ["src/components/ui/**/*.{ts,tsx}"],
     rules: {
