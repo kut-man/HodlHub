@@ -4,15 +4,23 @@ export class HomePage {
   readonly page: Page;
   readonly heading: Locator;
   readonly logInButton: Locator;
-  readonly logInDialog: Locator;
+  readonly signUpButton: Locator;
+  readonly authDialog: Locator;
+  readonly createAccountButton: Locator;
+  readonly fieldErrors: Locator;
 
   constructor(page: Page) {
+    const header = page.getByRole("banner");
+
     this.page = page;
     this.heading = page.getByRole("heading", { level: 1 });
-    this.logInButton = page
-      .getByRole("banner")
-      .getByRole("button", { name: "Log In" });
-    this.logInDialog = page.getByRole("dialog", { name: "Welcome back" });
+    this.logInButton = header.getByRole("button", { name: "Log In" });
+    this.signUpButton = header.getByRole("button", { name: "Sign Up" });
+    this.authDialog = page.getByRole("dialog");
+    this.createAccountButton = this.authDialog.getByRole("button", {
+      name: "Create Account",
+    });
+    this.fieldErrors = this.authDialog.getByRole("alert");
   }
 
   async goto() {
@@ -21,5 +29,13 @@ export class HomePage {
 
   async openLogInDialog() {
     await this.logInButton.click();
+  }
+
+  async openSignUpDialog() {
+    await this.signUpButton.click();
+  }
+
+  async submitSignUp() {
+    await this.createAccountButton.click();
   }
 }

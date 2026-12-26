@@ -181,10 +181,10 @@ export function usePortfolioDelete() {
 
 ## Visual tests
 
-`tests/` compares screenshots of a few key views, on desktop in light mode. Keep the list short: the UI changes often, and every extra screenshot is one more to review.
+`tests/` compares screenshots of the key views, on desktop in light mode only. Phones and dark mode use the same components, so they would mostly repeat the same changes.
 
 - The API is always mocked: defaults live in `tests/support/mock-data.ts`, and a test changes them with `test.use({ responses })`.
-- Every tested page has a page object in `tests/pages/`: locators are fields, steps are methods. Tests call those and hold the assertions.
+- Every page and dialog has a page object in `tests/pages/`: locators are fields, steps are methods. Page objects only wait for loading; tests hold the assertions.
 - Find elements by role, label or text. Wait for the content you expect, never for a fixed time.
 - Screenshots come from CI only, because every system draws text differently. `npm run test:visual` on your machine checks the steps, not the pixels.
 - When a pull request changes a view, CI fails and commits the new screenshots to the branch. Review the image changes, then press **Approve workflows to run** on the pull request. On `main`, CI only reports the difference.

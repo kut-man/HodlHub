@@ -1,35 +1,101 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { PortfolioDialog } from "./portfolio-dialog";
+import { TransactionDialog } from "./transaction-dialog";
 
 export class PortfolioPage {
   readonly page: Page;
-  readonly lastHoldingIcon: Locator;
-  readonly historyChartLabel: Locator;
-  readonly emptyMessage: Locator;
+  readonly transactionDialog: TransactionDialog;
+  readonly portfolioDialog: PortfolioDialog;
+  readonly removeDialog: Locator;
+  readonly sidebarToggle: Locator;
+  readonly hideBalancesButton: Locator;
+  readonly showBalancesButton: Locator;
   readonly addTransactionButton: Locator;
-  readonly transactionDialog: Locator;
-  readonly coinField: Locator;
+  readonly actionsButton: Locator;
+  readonly actionsMenu: Locator;
+  readonly editMenuItem: Locator;
+  readonly removeMenuItem: Locator;
+  readonly historyChartLabel: Locator;
+  readonly lastHoldingIcon: Locator;
+  readonly noTransactionsMessage: Locator;
+  readonly noPortfoliosMessage: Locator;
+  readonly loadErrorMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.lastHoldingIcon = page
-      .getByRole("row")
-      .getByRole("img", { name: "Solana icon" });
-    this.historyChartLabel = page.getByText("$100K");
-    this.emptyMessage = page.getByText("No transactions yet");
+    this.transactionDialog = new TransactionDialog(page);
+    this.portfolioDialog = new PortfolioDialog(page);
+    this.removeDialog = page.getByRole("alertdialog");
+
+    this.sidebarToggle = page
+      .getByRole("main")
+      .getByRole("button", { name: "Toggle Sidebar" });
+    this.hideBalancesButton = page.getByRole("button", {
+      name: "Hide balances",
+    });
+    this.showBalancesButton = page.getByRole("button", {
+      name: "Show balances",
+    });
     this.addTransactionButton = page.getByRole("button", {
       name: "Add Transaction",
     });
-    this.transactionDialog = page.getByRole("dialog", {
-      name: "Add Transaction",
+
+    this.actionsButton = page.getByRole("button", {
+      name: "Portfolio actions",
     });
-    this.coinField = this.transactionDialog.getByLabel("Asset");
+    this.actionsMenu = page.getByRole("menu");
+    this.editMenuItem = this.actionsMenu.getByRole("menuitem", {
+      name: "Edit Portfolio",
+    });
+    this.removeMenuItem = this.actionsMenu.getByRole("menuitem", {
+      name: "Remove Portfolio",
+    });
+
+    this.historyChartLabel = page.getByText("$100K");
+    this.lastHoldingIcon = page
+      .getByRole("row")
+      .getByRole("img", { name: "Solana icon" });
+    this.noTransactionsMessage = page.getByText("No transactions yet");
+    this.noPortfoliosMessage = page.getByText("Create your first portfolio");
+    this.loadErrorMessage = page.getByText("Couldn't load your portfolios");
   }
 
   async goto() {
     await this.page.goto("/portfolio");
   }
 
+  /** Opens the page and waits for the parts that load last. */
+  async gotoLoaded() {
+    await this.goto();
+    await expect(this.lastHoldingIcon).toBeVisible();
+    await expect(this.historyChartLabel).toBeVisible();
+  }
+
+  async toggleSidebar() {
+    await this.sidebarToggle.click();
+  }
+
+  async hideBalances() {
+    await this.hideBalancesButton.click();
+  }
+
+  async openActionsMenu() {
+    await this.actionsButton.click();
+  }
+
+  async openEditDialog() {
+    await this.openActionsMenu();
+    await this.editMenuItem.click();
+  }
+
+  async openRemoveDialog() {
+    await this.openActionsMenu();
+    await this.removeMenuItem.click();
+  }
+
+  /** Opens the dialog and waits for the default coin. */
   async openTransactionDialog() {
     await this.addTransactionButton.click();
+    await expect(this.transactionDialog.coinField).toHaveValue("Bitcoin (BTC)");
   }
 }

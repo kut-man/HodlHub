@@ -1,5 +1,6 @@
 import { test as base } from "@playwright/test";
 import { HomePage } from "./pages/home-page";
+import { NotFoundPage } from "./pages/not-found-page";
 import { PortfolioPage } from "./pages/portfolio-page";
 import { disableMotion } from "./support/disable-motion";
 import { mockApi, type MockResponses } from "./support/mock-api";
@@ -9,6 +10,7 @@ interface Fixtures {
   /** Replaces the default API responses: `test.use({ responses: { ... } })`. */
   responses: MockResponses;
   homePage: HomePage;
+  notFoundPage: NotFoundPage;
   portfolioPage: PortfolioPage;
 }
 
@@ -24,6 +26,10 @@ export const test = base.extend<Fixtures>({
 
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
+  },
+
+  notFoundPage: async ({ page }, use) => {
+    await use(new NotFoundPage(page));
   },
 
   portfolioPage: async ({ page }, use) => {
