@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { DateTimePicker } from "@/components/shared/date-time-picker";
 import { FormErrorAlert } from "@/components/shared/form-error-alert";
@@ -36,7 +37,6 @@ export function TransactionForm({
 }: TransactionFormProps) {
   const {
     control,
-    setError,
     setValue,
     register,
     handleSubmit,
@@ -49,15 +49,10 @@ export function TransactionForm({
     name: ["amount", "pricePerCoin"],
   });
   const totalValue = amount && pricePerCoin ? amount * pricePerCoin : 0;
+  const isOverLimit = totalValue > MAX_TRANSACTION_VALUE;
 
   const handleTransaction = handleSubmit(({ coin, date, ...values }) => {
-    if (totalValue > MAX_TRANSACTION_VALUE) {
-      setError("root", {
-        message:
-          "Transaction total exceeds the maximum supported limit. Double-check the quantity and price per coin.",
-      });
-      return;
-    }
+    if (isOverLimit) return;
 
     mutate(
       {
@@ -77,7 +72,13 @@ export function TransactionForm({
       noValidate
       className="flex flex-col gap-4"
     >
-      <FormErrorAlert message={errors.root?.message || error?.message} />
+      <FormErrorAlert
+        message={
+          isOverLimit
+            ? "Transaction total exceeds the maximum supported limit. Double-check the quantity and price per coin."
+            : error?.message
+        }
+      />
 
       <FieldGroup className="gap-4">
         <Controller
@@ -126,7 +127,12 @@ export function TransactionForm({
           <span className="text-xs font-medium text-muted-foreground">
             Total {type === "buy" ? "Spent" : "Received"}
           </span>
-          <span className="text-base font-semibold tabular-nums">
+          <span
+            className={cn(
+              "text-base font-semibold tabular-nums",
+              isOverLimit && "text-destructive"
+            )}
+          >
             {formatUsd(totalValue)}
           </span>
         </CardContent>
