@@ -40,13 +40,7 @@ export function AuthLoginForm({ onSuccess }: AuthLoginFormProps) {
           autoFocus
         />
         <FormField
-          {...register("password", {
-            required: "Password is required",
-            minLength: {
-              value: 6,
-              message: "Password must be at least 6 characters",
-            },
-          })}
+          {...register("password", { required: "Password is required" })}
           id="login-password"
           label="Password"
           type="password"

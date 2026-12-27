@@ -98,6 +98,10 @@ export function AuthRegistrationForm({ onSuccess }: AuthRegistrationFormProps) {
               value: 8,
               message: "Password must be at least 8 characters",
             },
+            maxLength: {
+              value: 72,
+              message: "Password cannot exceed 72 characters",
+            },
             pattern: {
               value: /^(?=.*\d).*$/,
               message: "Password must include at least one number",
