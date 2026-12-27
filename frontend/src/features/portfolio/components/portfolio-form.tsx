@@ -51,6 +51,7 @@ export function PortfolioForm({
       <FieldGroup>
         <FormField
           {...register("name", {
+            setValueAs: (value: string) => value.trim(),
             required: "Portfolio name is required",
             maxLength: {
               value: 24,

@@ -3,7 +3,7 @@ package com.example.hodlhub.dto.request;
 import jakarta.validation.constraints.*;
 
 public class RequestHolderDTO {
-  @NotEmpty(message = "Name is missing!")
+  @NotBlank(message = "Name is missing!")
   @Size(min = 2, max = 100, message = "Invalid Name!")
   private String name;
 

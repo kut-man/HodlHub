@@ -2,6 +2,7 @@ package com.example.hodlhub.controller;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -285,5 +286,23 @@ class PortfolioControllerTest {
 
     verify(portfolioService, times(1))
         .removeAssetFromPortfolio(portfolioId, ticker, "test@example.com");
+  }
+
+  @Test
+  void createPortfolio_BlankName_ReturnsBadRequest() throws Exception {
+    RequestPortfolioDTO portfolioDTO = new RequestPortfolioDTO();
+    portfolioDTO.setName(" ");
+    portfolioDTO.setColor("red");
+    portfolioDTO.setAvatar("A");
+
+    mockMvc
+        .perform(
+            post("/portfolio")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(portfolioDTO)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].message").value("Portfolio name is missing!"));
+
+    verify(portfolioService, never()).save(any(Portfolio.class), any());
   }
 }

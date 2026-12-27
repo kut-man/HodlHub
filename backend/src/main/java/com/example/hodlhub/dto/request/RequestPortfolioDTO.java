@@ -1,10 +1,11 @@
 package com.example.hodlhub.dto.request;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 
 public class RequestPortfolioDTO {
-  @NotEmpty(message = "Portfolio name is missing!")
+  @NotBlank(message = "Portfolio name is missing!")
   @Size(max = 24, message = "Portfolio name should be less then 24 characters!")
   private String name;
 

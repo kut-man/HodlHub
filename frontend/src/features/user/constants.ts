@@ -1,4 +1,5 @@
 export const USER_NAME_RULES = {
+  setValueAs: (value: string) => value.trim(),
   required: "Name is required",
   minLength: {
     value: 2,
