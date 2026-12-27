@@ -6,9 +6,10 @@ import { FormField } from "@/components/shared/form-field";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
-import { AUTH_EMAIL_PATTERN } from "@/features/auth/constants";
+import { AUTH_EMAIL_RULES } from "@/features/auth/constants";
 import { useAuthRegister } from "@/features/auth/hooks/use-auth-register";
 import type { AuthRegistrationInput } from "@/features/auth/types";
+import { USER_NAME_RULES } from "@/features/user/constants";
 import { AuthEmailVerificationForm } from "./auth-email-verification-form";
 
 type AuthRegistrationFormValues = Omit<
@@ -73,31 +74,20 @@ export function AuthRegistrationForm({ onSuccess }: AuthRegistrationFormProps) {
 
       <FieldGroup className="gap-4">
         <FormField
-          {...register("name", {
-            required: "Name is required",
-            minLength: {
-              value: 2,
-              message: "Name must be at least 2 characters",
-            },
-          })}
+          {...register("name", USER_NAME_RULES)}
           id="register-name"
           label="Name"
-          type="text"
+          autoComplete="name"
           placeholder="Your name"
           errorMessage={errors.name?.message}
           autoFocus
         />
         <FormField
-          {...register("email", {
-            required: "Email is required",
-            pattern: {
-              value: AUTH_EMAIL_PATTERN,
-              message: "Enter a valid email address",
-            },
-          })}
+          {...register("email", AUTH_EMAIL_RULES)}
           id="register-email"
           label="Email"
           type="email"
+          autoComplete="email"
           placeholder="you@example.com"
           errorMessage={errors.email?.message}
         />
@@ -116,6 +106,7 @@ export function AuthRegistrationForm({ onSuccess }: AuthRegistrationFormProps) {
           id="register-password"
           label="Password"
           type="password"
+          autoComplete="new-password"
           placeholder="At least 8 characters & 1 number"
           errorMessage={errors.password?.message}
         />
@@ -128,6 +119,7 @@ export function AuthRegistrationForm({ onSuccess }: AuthRegistrationFormProps) {
           id="register-repeat-password"
           label="Confirm Password"
           type="password"
+          autoComplete="new-password"
           placeholder="Re-enter your password"
           errorMessage={errors.repeatPassword?.message}
         />

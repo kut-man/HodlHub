@@ -34,7 +34,6 @@ export function PortfolioActionsMenu({ portfolio }: PortfolioActionsMenuProps) {
         <DropdownMenuTrigger
           render={
             <Button
-              data-testid="portfolio-actions-menu-trigger"
               variant="outline"
               size="icon-sm"
               aria-label="Portfolio actions"
