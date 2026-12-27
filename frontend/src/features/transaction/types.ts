@@ -1,3 +1,5 @@
+import type { Coin } from "@/features/coin/types";
+
 export type TransactionType = "buy" | "sell";
 
 export interface TransactionInput {
@@ -9,7 +11,10 @@ export interface TransactionInput {
   date: string;
 }
 
-export type TransactionFormValues = Pick<
+export interface TransactionFormValues extends Pick<
   TransactionInput,
   "amount" | "pricePerCoin"
->;
+> {
+  coin: Coin;
+  date: Date;
+}
