@@ -51,6 +51,7 @@ export function PortfolioForm({
       <FieldGroup>
         <FormField
           {...register("name", {
+            setValueAs: (value: string) => value.trim(),
             required: "Portfolio name is required",
             maxLength: {
               value: 24,
@@ -60,16 +61,14 @@ export function PortfolioForm({
           })}
           id="portfolio-name"
           label="Portfolio Name"
+          autoComplete="off"
           placeholder="e.g. Main Portfolio"
           errorMessage={errors.name?.message}
         />
       </FieldGroup>
 
       <DialogFooter>
-        <FormSubmitButton
-          isPending={isPending}
-          data-testid="portfolio-form-submit-button"
-        >
+        <FormSubmitButton isPending={isPending}>
           {portfolioId ? "Save Changes" : "Create Portfolio"}
         </FormSubmitButton>
       </DialogFooter>

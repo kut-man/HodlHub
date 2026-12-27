@@ -21,6 +21,7 @@ export function AuthEmailVerificationForm({
   onSuccess,
 }: AuthEmailVerificationFormProps) {
   const { mutate, isPending, error } = useAuthVerifyEmail();
+  const isInvalid = Boolean(error);
 
   return (
     <div className="flex flex-col gap-5 py-2 text-center">
@@ -34,23 +35,26 @@ export function AuthEmailVerificationForm({
 
       <div className="flex justify-center">
         <InputOTP
+          aria-label="Verification code"
+          aria-invalid={isInvalid}
           pattern={REGEXP_ONLY_DIGITS}
-          disabled={isPending}
+          readOnly={isPending}
           onComplete={(code: string) =>
             mutate({ email, password, code }, { onSuccess })
           }
           maxLength={6}
+          autoFocus
         >
           <InputOTPGroup>
-            <InputOTPSlot index={0} />
-            <InputOTPSlot index={1} />
-            <InputOTPSlot index={2} />
+            <InputOTPSlot index={0} aria-invalid={isInvalid} />
+            <InputOTPSlot index={1} aria-invalid={isInvalid} />
+            <InputOTPSlot index={2} aria-invalid={isInvalid} />
           </InputOTPGroup>
           <InputOTPSeparator />
           <InputOTPGroup>
-            <InputOTPSlot index={3} />
-            <InputOTPSlot index={4} />
-            <InputOTPSlot index={5} />
+            <InputOTPSlot index={3} aria-invalid={isInvalid} />
+            <InputOTPSlot index={4} aria-invalid={isInvalid} />
+            <InputOTPSlot index={5} aria-invalid={isInvalid} />
           </InputOTPGroup>
         </InputOTP>
       </div>

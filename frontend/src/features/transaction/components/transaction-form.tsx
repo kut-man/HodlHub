@@ -1,13 +1,17 @@
-import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { cn } from "cn";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { DateTimePicker } from "@/components/shared/date-time-picker";
 import { FormErrorAlert } from "@/components/shared/form-error-alert";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { CoinSelect } from "@/features/coin/components/coin-select";
-import type { Coin } from "@/features/coin/types";
 import { useTransactionCreate } from "@/features/transaction/hooks/use-transaction-create";
 import type {
   TransactionFormValues,
@@ -36,12 +40,8 @@ export function TransactionForm({
     setValue,
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm<TransactionFormValues>();
-  const [selectedCoin, setSelectedCoin] = useState<Coin>();
-  const [date, setDate] = useState(new Date());
-  const [dateError, setDateError] = useState<string>();
-  const [validationError, setValidationError] = useState<string | null>(null);
+    formState: { errors, isSubmitted },
+  } = useForm<TransactionFormValues>({ defaultValues: { date: new Date() } });
   const { mutate, isPending, error } = useTransactionCreate();
 
   const [amount, pricePerCoin] = useWatch({
@@ -49,32 +49,16 @@ export function TransactionForm({
     name: ["amount", "pricePerCoin"],
   });
   const totalValue = amount && pricePerCoin ? amount * pricePerCoin : 0;
+  const isOverLimit = totalValue > MAX_TRANSACTION_VALUE;
 
-  const handleTransaction = handleSubmit((values) => {
-    setValidationError(null);
-
-    if (totalValue > MAX_TRANSACTION_VALUE) {
-      setValidationError(
-        "Transaction total exceeds the maximum supported limit. Double-check the quantity and price per coin."
-      );
-      return;
-    }
-
-    if (!selectedCoin) {
-      setValidationError("Please select an asset before submitting.");
-      return;
-    }
-
-    if (date > new Date()) {
-      setDateError("Can't be in the future");
-      return;
-    }
+  const handleTransaction = handleSubmit(({ coin, date, ...values }) => {
+    if (isOverLimit) return;
 
     mutate(
       {
         ...values,
         portfolioId,
-        coin: selectedCoin.ticker,
+        coin: coin.ticker,
         transactionType: type,
         date: date.toString(),
       },
@@ -88,39 +72,67 @@ export function TransactionForm({
       noValidate
       className="flex flex-col gap-4"
     >
-      <FormErrorAlert message={validationError || error?.message} />
+      <FormErrorAlert
+        message={
+          isOverLimit
+            ? "Transaction total exceeds the maximum supported limit. Double-check the quantity and price per coin."
+            : error?.message
+        }
+      />
 
       <FieldGroup className="gap-4">
-        <Field>
-          <FieldLabel htmlFor="coin">Asset</FieldLabel>
-          <CoinSelect
-            id="coin"
-            defaultTicker={defaultTicker}
-            onCoinChange={(coin) => {
-              setSelectedCoin(coin);
-              setValue("pricePerCoin", coin.currentPrice);
-            }}
-          />
-        </Field>
+        <Controller
+          control={control}
+          name="coin"
+          rules={{ required: "Asset is required" }}
+          render={({ field, fieldState: { invalid, error } }) => (
+            <Field data-invalid={invalid || undefined}>
+              <FieldLabel htmlFor="coin">Asset</FieldLabel>
+              <CoinSelect
+                id="coin"
+                defaultTicker={defaultTicker}
+                isInvalid={invalid}
+                onCoinChange={(coin) => {
+                  field.onChange(coin);
+                  setValue("pricePerCoin", coin.currentPrice, {
+                    shouldValidate: isSubmitted,
+                  });
+                }}
+              />
+              {invalid ? <FieldError>{error?.message}</FieldError> : null}
+            </Field>
+          )}
+        />
 
         <TransactionFields register={register} errors={errors} />
 
-        <DateTimePicker
-          value={date}
-          onValueChange={(date) => {
-            setDate(date);
-            setDateError(undefined);
+        <Controller
+          control={control}
+          name="date"
+          rules={{
+            validate: (date) => date <= new Date() || "Can't be in the future",
           }}
-          errorMessage={dateError}
+          render={({ field, fieldState: { error } }) => (
+            <DateTimePicker
+              value={field.value}
+              onValueChange={field.onChange}
+              errorMessage={error?.message}
+            />
+          )}
         />
       </FieldGroup>
 
       <Card size="sm" className="bg-muted/50 py-3 shadow-none">
-        <CardContent className="flex items-center justify-between px-4">
-          <span className="text-xs font-medium text-muted-foreground">
+        <CardContent className="flex items-center justify-between gap-3 px-4">
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">
             Total {type === "buy" ? "Spent" : "Received"}
           </span>
-          <span className="text-base font-semibold tabular-nums">
+          <span
+            className={cn(
+              "truncate text-base font-semibold tabular-nums",
+              isOverLimit && "text-destructive"
+            )}
+          >
             {formatUsd(totalValue)}
           </span>
         </CardContent>

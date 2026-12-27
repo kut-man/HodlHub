@@ -19,12 +19,14 @@ interface CoinSelectProps {
   id?: string;
   onCoinChange: (coin: Coin) => void;
   defaultTicker?: string;
+  isInvalid?: boolean;
 }
 
 export function CoinSelect({
   id,
   onCoinChange,
   defaultTicker,
+  isInvalid,
 }: CoinSelectProps) {
   const [selectedCoin, setSelectedCoin] = useState<Coin>();
   const { data: coins, isPending, isError, refetch } = useCoinList();
@@ -101,6 +103,7 @@ export function CoinSelect({
         id={id}
         className="w-full"
         disabled={isPending}
+        aria-invalid={isInvalid}
         placeholder={isPending ? "Loading assets..." : "Search assets..."}
       />
       <ComboboxContent>

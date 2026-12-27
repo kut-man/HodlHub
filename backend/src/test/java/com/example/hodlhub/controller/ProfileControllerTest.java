@@ -2,6 +2,7 @@ package com.example.hodlhub.controller;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.hodlhub.dto.request.RequestProfileDTO;
 import com.example.hodlhub.dto.response.ResponseHolderDTO;
 import com.example.hodlhub.model.Holder;
 import com.example.hodlhub.security.HolderDetails;
@@ -106,5 +108,21 @@ class ProfileControllerTest {
 
     verify(holderService, times(1)).getHolder("test@example.com");
     verify(holderService, times(1)).editHolder(any(Holder.class));
+  }
+
+  @Test
+  void editHolder_BlankName_ReturnsBadRequest() throws Exception {
+    RequestProfileDTO profileDTO = new RequestProfileDTO();
+    profileDTO.setName("  ");
+
+    mockMvc
+        .perform(
+            put("/user")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(profileDTO)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].message").value("Name is missing!"));
+
+    verify(holderService, never()).editHolder(any(Holder.class));
   }
 }

@@ -6,6 +6,7 @@ import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { ImageAvatar } from "@/components/shared/image-avatar";
 import { DialogFooter } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
+import { USER_NAME_RULES } from "@/features/user/constants";
 import { useUserUpdate } from "@/features/user/hooks/use-user-update";
 import type { User } from "@/features/user/types";
 
@@ -55,15 +56,12 @@ export function UserForm({
       <FieldGroup>
         <FormField
           {...register("name", {
-            required: "Name is required",
-            maxLength: {
-              value: 24,
-              message: "Name cannot exceed 24 characters",
-            },
+            ...USER_NAME_RULES,
             onChange: (event) => onNameChange(event.target.value),
           })}
           id="profile-name"
           label="Display Name"
+          autoComplete="name"
           placeholder="Your display name"
           errorMessage={errors.name?.message}
         />

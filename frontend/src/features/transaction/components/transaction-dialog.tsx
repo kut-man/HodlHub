@@ -41,7 +41,7 @@ export function TransactionDialog({
             Record a buy or sell to update your portfolio holdings and P&amp;L.
           </DialogDescription>
         </DialogHeader>
-        <Tabs defaultValue="buy">
+        <Tabs defaultValue="buy" className="min-w-0">
           <TabsList activateOnFocus className="grid w-full grid-cols-2">
             <TabsTrigger value="buy">Buy</TabsTrigger>
             <TabsTrigger value="sell">Sell</TabsTrigger>
