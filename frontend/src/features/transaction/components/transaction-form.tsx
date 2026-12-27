@@ -123,13 +123,13 @@ export function TransactionForm({
       </FieldGroup>
 
       <Card size="sm" className="bg-muted/50 py-3 shadow-none">
-        <CardContent className="flex items-center justify-between px-4">
-          <span className="text-xs font-medium text-muted-foreground">
+        <CardContent className="flex items-center justify-between gap-3 px-4">
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">
             Total {type === "buy" ? "Spent" : "Received"}
           </span>
           <span
             className={cn(
-              "text-base font-semibold tabular-nums",
+              "truncate text-base font-semibold tabular-nums",
               isOverLimit && "text-destructive"
             )}
           >
