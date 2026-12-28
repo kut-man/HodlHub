@@ -117,6 +117,5 @@ public class Statistic {
   public static class AreaChart {
 
     public AreaChart() {}
-
   }
 }

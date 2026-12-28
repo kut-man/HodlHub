@@ -6,20 +6,19 @@ import com.example.hodlhub.repository.EmailVerificationRepository;
 import com.example.hodlhub.repository.HolderRepository;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-
-import java.security.SecureRandom;
-import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Optional;
+import org.springframework.web.client.RestTemplate;
 
 @Service
 public class RegistrationService {
@@ -28,7 +27,8 @@ public class RegistrationService {
   private final EmailVerificationRepository emailVerificationRepository;
   private final EmailService emailService;
   private final String recaptchaSecret;
-  private static final String RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
+  private static final String RECAPTCHA_VERIFY_URL =
+      "https://www.google.com/recaptcha/api/siteverify";
 
   @Autowired
   public RegistrationService(
@@ -123,10 +123,9 @@ public class RegistrationService {
     EmailVerification verification =
         emailVerificationRepository
             .findByEmail(email)
-            .orElseThrow(
-                () ->
-                    new ResourceNotFoundException(
-                        "Verification record for email " + email + " not found", "/auth"));
+            .orElseThrow(() ->
+                new ResourceNotFoundException(
+                    "Verification record for email " + email + " not found", "/auth"));
 
     if (verification.getVerificationCode().equals(verificationCode)
         && verification.getExpiresAt().isAfter(LocalDateTime.now())) {

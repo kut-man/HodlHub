@@ -1,106 +1,123 @@
 package com.example.hodlhub.model;
 
 import com.example.hodlhub.util.enums.TransactionType;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "Transaction")
 public class Transaction {
-    @Id
-    @Column(name = "id")
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+  @Id
+  @Column(name = "id")
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private int id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type", columnDefinition = "transaction_type")
-    private TransactionType transactionType;
-    @Min(value = 0, message = "")
-    @Column(name = "amount")
-    private double amount;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "type", columnDefinition = "transaction_type")
+  private TransactionType transactionType;
 
-    @ManyToOne
-    @JoinColumn(name = "coin_id", referencedColumnName = "id")
-    private Coin coin;
+  @Min(value = 0, message = "")
+  @Column(name = "amount")
+  private double amount;
 
-    @Min(value = 0)
-    @Column(name = "price_per_unit")
-    private float pricePerCoin;
+  @ManyToOne
+  @JoinColumn(name = "coin_id", referencedColumnName = "id")
+  private Coin coin;
 
-    @ManyToOne
-    @JoinColumn(name = "portfolio_id", referencedColumnName = "id")
-    private Portfolio portfolio;
+  @Min(value = 0)
+  @Column(name = "price_per_unit")
+  private float pricePerCoin;
 
-    @Column(name = "date")
-    private OffsetDateTime date;
+  @ManyToOne
+  @JoinColumn(name = "portfolio_id", referencedColumnName = "id")
+  private Portfolio portfolio;
 
-    public int getId() {
-        return id;
-    }
+  @Column(name = "date")
+  private OffsetDateTime date;
 
-    public void setId(int id) {
-        this.id = id;
-    }
+  public int getId() {
+    return id;
+  }
 
-    public TransactionType getTransactionType() {
-        return transactionType;
-    }
+  public void setId(int id) {
+    this.id = id;
+  }
 
-    public void setTransactionType(TransactionType transactionType) {
-        this.transactionType = transactionType;
-    }
+  public TransactionType getTransactionType() {
+    return transactionType;
+  }
 
-    public double getAmount() {
-        return amount;
-    }
+  public void setTransactionType(TransactionType transactionType) {
+    this.transactionType = transactionType;
+  }
 
-    public void setAmount(double amount) {
-        this.amount = amount;
-    }
+  public double getAmount() {
+    return amount;
+  }
 
-    public Coin getCoin() {
-        return coin;
-    }
+  public void setAmount(double amount) {
+    this.amount = amount;
+  }
 
-    public void setCoin(Coin coin) {
-        this.coin = coin;
-    }
+  public Coin getCoin() {
+    return coin;
+  }
 
-    public float getPricePerCoin() {
-        return pricePerCoin;
-    }
+  public void setCoin(Coin coin) {
+    this.coin = coin;
+  }
 
-    public void setPricePerCoin(float pricePerCoin) {
-        this.pricePerCoin = pricePerCoin;
-    }
+  public float getPricePerCoin() {
+    return pricePerCoin;
+  }
 
-    public Portfolio getPortfolio() {
-        return portfolio;
-    }
+  public void setPricePerCoin(float pricePerCoin) {
+    this.pricePerCoin = pricePerCoin;
+  }
 
-    public void setPortfolio(Portfolio portfolio) {
-        this.portfolio = portfolio;
-    }
+  public Portfolio getPortfolio() {
+    return portfolio;
+  }
 
-    public OffsetDateTime getDate() {
-        return date;
-    }
+  public void setPortfolio(Portfolio portfolio) {
+    this.portfolio = portfolio;
+  }
 
-    public void setDate(OffsetDateTime date) {
-        this.date = date;
-    }
+  public OffsetDateTime getDate() {
+    return date;
+  }
 
-    @Override
-    public String toString() {
-        return "Transaction{" +
-                "id=" + id +
-                ", transactionType=" + transactionType +
-                ", amount=" + amount +
-                ", coin=" + coin +
-                ", pricePerCoin=" + pricePerCoin +
-                ", portfolio=" + portfolio +
-                ", date=" + date +
-                '}';
-    }
+  public void setDate(OffsetDateTime date) {
+    this.date = date;
+  }
+
+  @Override
+  public String toString() {
+    return "Transaction{"
+        + "id="
+        + id
+        + ", transactionType="
+        + transactionType
+        + ", amount="
+        + amount
+        + ", coin="
+        + coin
+        + ", pricePerCoin="
+        + pricePerCoin
+        + ", portfolio="
+        + portfolio
+        + ", date="
+        + date
+        + '}';
+  }
 }

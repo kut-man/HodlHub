@@ -65,8 +65,6 @@ public class EmailService {
       mailSender.send(message);
     } catch (MessagingException e) {
 
-
-
       System.err.println("=== MESSAGING EXCEPTION ===");
       System.err.println("Failed to send email to: " + toEmail);
       System.err.println("Error message: " + e.getMessage());
@@ -90,7 +88,6 @@ public class EmailService {
           System.err.println(">>> SSL/TLS ERROR - Check port and security settings");
         }
       }
-
 
       System.err.println("Full stack trace:");
       e.printStackTrace();

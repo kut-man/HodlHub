@@ -29,9 +29,7 @@ public class CoinController {
   public ResponseEntity<ApiResponse<List<ResponseCoinDTO>>> getCoins() {
     List<Coin> coinList = coinService.getCoinsWithPrices();
     List<ResponseCoinDTO> coinDTOList =
-        coinList.stream()
-            .map(coin -> modelMapper.map(coin, ResponseCoinDTO.class))
-            .toList();
+        coinList.stream().map(coin -> modelMapper.map(coin, ResponseCoinDTO.class)).toList();
 
     HttpStatus status = HttpStatus.OK;
     ApiResponse<List<ResponseCoinDTO>> response = new ApiResponse<>(status, coinDTOList, "/coin");

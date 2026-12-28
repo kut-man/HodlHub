@@ -11,27 +11,25 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 
 public class CustomAuthenticationFailureHandler implements AuthenticationFailureHandler {
-    private final ObjectMapper objectMapper;
+  private final ObjectMapper objectMapper;
 
-    public CustomAuthenticationFailureHandler(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-    }
+  public CustomAuthenticationFailureHandler(ObjectMapper objectMapper) {
+    this.objectMapper = objectMapper;
+  }
 
-    @Override
-    public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
-            throws IOException {
+  @Override
+  public void onAuthenticationFailure(
+      HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
+      throws IOException {
 
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType("application/json");
+    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+    response.setContentType("application/json");
 
-        ApiResponse<Void> apiResponse = new ApiResponse<>(
-                HttpStatus.UNAUTHORIZED,
-                exception.getMessage(),
-                request.getRequestURI()
-        );
+    ApiResponse<Void> apiResponse =
+        new ApiResponse<>(HttpStatus.UNAUTHORIZED, exception.getMessage(), request.getRequestURI());
 
-        PrintWriter out = response.getWriter();
-        out.print(objectMapper.writeValueAsString(apiResponse));
-        out.flush();
-    }
+    PrintWriter out = response.getWriter();
+    out.print(objectMapper.writeValueAsString(apiResponse));
+    out.flush();
+  }
 }

@@ -3,12 +3,10 @@ package com.example.hodlhub.service;
 import com.example.hodlhub.model.Holding;
 import com.example.hodlhub.model.Statistic;
 import com.example.hodlhub.model.Transaction;
-
+import com.example.hodlhub.util.enums.TransactionType;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-
-import com.example.hodlhub.util.enums.TransactionType;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -34,7 +32,7 @@ public class StatisticService {
     statistic.setBestTicker(bestPerformer.getTicker());
     statistic.setBestPlValue(bestPerformer.getPlValue());
     statistic.setBestPlPercentValue(bestPerformer.getPlPercentValue());
-    
+
     statistic.setWorstName(worstPerformer.getName());
     statistic.setWorstTicker(worstPerformer.getTicker());
     statistic.setWorstPlValue(worstPerformer.getPlValue());
@@ -60,12 +58,10 @@ public class StatisticService {
   }
 
   private Optional<Holding> findBestPerformer(List<Holding> holdingList) {
-    return holdingList.stream()
-            .max(Comparator.comparingDouble(Holding::getPlValue));
+    return holdingList.stream().max(Comparator.comparingDouble(Holding::getPlValue));
   }
 
   private Optional<Holding> findWorstPerformer(List<Holding> holdingList) {
-    return holdingList.stream()
-            .min(Comparator.comparingDouble(Holding::getPlValue));
+    return holdingList.stream().min(Comparator.comparingDouble(Holding::getPlValue));
   }
 }

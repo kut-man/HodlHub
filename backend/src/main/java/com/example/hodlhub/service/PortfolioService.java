@@ -2,7 +2,11 @@ package com.example.hodlhub.service;
 
 import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
 
-import com.example.hodlhub.model.*;
+import com.example.hodlhub.model.Coin;
+import com.example.hodlhub.model.Holder;
+import com.example.hodlhub.model.Holding;
+import com.example.hodlhub.model.Portfolio;
+import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.CoinRepository;
 import com.example.hodlhub.repository.PortfolioRepository;
 import com.example.hodlhub.repository.TransactionRepository;
@@ -12,7 +16,12 @@ import com.example.hodlhub.util.exceptions.CoinNotExistsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service

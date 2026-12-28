@@ -12,7 +12,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/user")
@@ -26,7 +30,7 @@ public class ProfileController {
     this.modelMapper = modelMapper;
   }
 
-  @GetMapping()
+  @GetMapping
   public ResponseEntity<ApiResponse<ResponseHolderDTO>> getHolder(
       @AuthenticationPrincipal HolderDetails holderDetails) {
     Holder holder = holderService.getHolder(holderDetails.getUsername());
@@ -38,7 +42,7 @@ public class ProfileController {
     return new ResponseEntity<>(response, status);
   }
 
-  @PutMapping()
+  @PutMapping
   public ResponseEntity<ApiResponse<Void>> editHolder(
       @RequestBody @Valid RequestProfileDTO profileDTO,
       BindingResult bindingResult,

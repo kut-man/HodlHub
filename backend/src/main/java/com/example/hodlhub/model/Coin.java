@@ -1,6 +1,13 @@
 package com.example.hodlhub.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
@@ -20,8 +27,7 @@ public class Coin {
   @Column(name = "ticker")
   private String ticker;
 
-  @Transient
-  private Double currentPrice;
+  @Transient private Double currentPrice;
 
   @OneToMany(mappedBy = "coin")
   private List<Transaction> transactionList;

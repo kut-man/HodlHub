@@ -1,128 +1,86 @@
 package com.example.hodlhub.controller;
 
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.doNothing;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.hodlhub.dto.request.RequestProfileDTO;
-import com.example.hodlhub.dto.response.ResponseHolderDTO;
 import com.example.hodlhub.model.Holder;
-import com.example.hodlhub.security.HolderDetails;
 import com.example.hodlhub.service.HolderService;
-
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.modelmapper.ModelMapper;
+import org.mockito.ArgumentCaptor;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+@WebMvcTest(ProfileController.class)
+class ProfileControllerTest extends ControllerTest {
 
-class ProfileControllerTest {
-
-  private MockMvc mockMvc;
-  private HolderService holderService;
-  private ModelMapper modelMapper;
-  private ProfileController profileController;
-  private ObjectMapper objectMapper;
-
-  @BeforeEach
-  void setUp() {
-    holderService = Mockito.mock(HolderService.class);
-    modelMapper = Mockito.mock(ModelMapper.class);
-    objectMapper = new ObjectMapper();
-
-    profileController = new ProfileController(holderService, modelMapper);
-
-    mockMvc = MockMvcBuilders.standaloneSetup(profileController).build();
-  }
+  @MockitoBean private HolderService holderService;
 
   @Test
-  @WithMockUser(username = "test@example.com")
-  void getHolder_ReturnsHolderDetails() throws Exception {
-    Holder holder = new Holder();
-    holder.setId(1);
-    holder.setEmail("test@example.com");
-    holder.setName("Test User");
-    holder.setAvatar("avatar.jpg");
-
-    ResponseHolderDTO holderDTO = new ResponseHolderDTO();
-    holderDTO.setEmail("test@example.com");
-    holderDTO.setName("Test User");
-    holderDTO.setAvatar("avatar.jpg");
-
-    when(holderService.getHolder("test@example.com")).thenReturn(holder);
-    when(modelMapper.map(holder, ResponseHolderDTO.class)).thenReturn(holderDTO);
-
-    HolderDetails holderDetails = new HolderDetails(new Holder());
-    holderDetails.getHolder().setEmail("test@example.com");
+  void getHolder_ReturnsHolder() throws Exception {
+    when(holderService.getHolder(EMAIL)).thenReturn(holder());
 
     mockMvc
-        .perform(get("/user").with(SecurityMockMvcRequestPostProcessors.user(holderDetails)))
+        .perform(get("/user").with(loggedIn()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.id").value(1))
-        .andExpect(jsonPath("$.data.email").value("test@example.com"))
+        .andExpect(jsonPath("$.data.email").value(EMAIL))
         .andExpect(jsonPath("$.data.name").value("Test User"))
-        .andExpect(jsonPath("$.data.avatar").value("avatar.jpg"));
-
-    verify(holderService, times(1)).getHolder("test@example.com");
+        .andExpect(jsonPath("$.data.avatar").value("A"))
+        .andExpect(jsonPath("$.data.password").doesNotExist());
   }
 
   @Test
-  @WithMockUser(username = "test@example.com")
   void editHolder_ValidEdit_ReturnsOk() throws Exception {
-    ResponseHolderDTO holderDTO = new ResponseHolderDTO();
-    holderDTO.setName("Updated Name");
-    holderDTO.setAvatar("updated-avatar.jpg");
-
-    Holder holder = new Holder();
-    holder.setEmail("test@example.com");
-    holder.setName("Test User");
-    holder.setAvatar("avatar.jpg");
-
-    when(holderService.getHolder("test@example.com")).thenReturn(holder);
-    doNothing().when(holderService).editHolder(any(Holder.class));
-
-    HolderDetails holderDetails = new HolderDetails(new Holder());
-    holderDetails.getHolder().setEmail("test@example.com");
+    when(holderService.getHolder(EMAIL)).thenReturn(holder());
 
     mockMvc
         .perform(
             put("/user")
-                .with(SecurityMockMvcRequestPostProcessors.user(holderDetails))
+                .with(loggedIn())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(holderDTO)))
+                .content(
+                    """
+                    {"name": "Updated Name", "avatar": "B"}
+                    """))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.message").value("Profile edited successfully"));
 
-    verify(holderService, times(1)).getHolder("test@example.com");
-    verify(holderService, times(1)).editHolder(any(Holder.class));
+    ArgumentCaptor<Holder> saved = ArgumentCaptor.forClass(Holder.class);
+    verify(holderService).editHolder(saved.capture());
+    assertThat(saved.getValue().getName()).isEqualTo("Updated Name");
+    assertThat(saved.getValue().getAvatar()).isEqualTo("B");
   }
 
   @Test
   void editHolder_BlankName_ReturnsBadRequest() throws Exception {
-    RequestProfileDTO profileDTO = new RequestProfileDTO();
-    profileDTO.setName("  ");
-
     mockMvc
         .perform(
             put("/user")
+                .with(loggedIn())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(profileDTO)))
+                .content(
+                    """
+                    {"name": "  "}
+                    """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors[0].message").value("Name is missing!"));
 
     verify(holderService, never()).editHolder(any(Holder.class));
+  }
+
+  private static Holder holder() {
+    Holder holder = new Holder();
+    holder.setEmail(EMAIL);
+    holder.setName("Test User");
+    holder.setAvatar("A");
+    holder.setPassword("hash");
+    return holder;
   }
 }
