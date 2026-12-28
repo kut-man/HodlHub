@@ -2,21 +2,29 @@ package com.example.hodlhub.service;
 
 import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
 
-import com.example.hodlhub.dto.response.ResponseChartDataDTO;
-import com.example.hodlhub.model.Holder;
+import com.example.hodlhub.dto.response.PortfolioHistoryPoint;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.Transaction;
+import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
-import java.time.*;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class PortfolioChartService {
+public class PortfolioHistoryService {
   private static final Map<String, TimeFrame> INTERVAL_MAP = new HashMap<>();
   private static final int MAX_DATA_POINTS = 300;
 
@@ -41,33 +49,32 @@ public class PortfolioChartService {
   }
 
   private final TransactionRepository transactionRepository;
-  private final HolderService holderService;
+  private final UserService userService;
   private final PortfolioService portfolioService;
   private final BinanceApiClient binanceApiClient;
 
-  @Autowired
-  public PortfolioChartService(
+  public PortfolioHistoryService(
       TransactionRepository transactionRepository,
-      HolderService holderService,
+      UserService userService,
       PortfolioService portfolioService,
       BinanceApiClient binanceApiClient) {
     this.transactionRepository = transactionRepository;
-    this.holderService = holderService;
+    this.userService = userService;
     this.portfolioService = portfolioService;
     this.binanceApiClient = binanceApiClient;
   }
 
-  public List<ResponseChartDataDTO> getPortfolioHistoricalValue(
+  public List<PortfolioHistoryPoint> getPortfolioHistory(
       int portfolioId, String email, String interval) {
     if (!INTERVAL_MAP.containsKey(interval)) {
       throw new IllegalArgumentException("Invalid interval: " + interval);
     }
 
-    Holder holder = holderService.getHolder(email);
+    User user = userService.getUser(email);
 
     Portfolio portfolio =
         portfolioService
-            .getByIdAndUsername(portfolioId, holder.getId())
+            .getByIdAndUserId(portfolioId, user.getId())
             .orElseThrow(() -> new PortfolioNotExistsException("/portfolio"));
 
     List<Transaction> transactions = transactionRepository.findByPortfolioId(portfolio.getId());
@@ -91,18 +98,18 @@ public class PortfolioChartService {
               coin + BASE_CURRENCY, interval, startDate, endDate));
     }
 
-    List<ResponseChartDataDTO> chartData = new ArrayList<>();
+    List<PortfolioHistoryPoint> history = new ArrayList<>();
     LocalDateTime currentDate = startDate;
 
     while (!currentDate.isAfter(endDate)) {
       double portfolioValue =
           calculatePortfolioValueForDate(currentDate, transactions, historicalPrices);
 
-      chartData.add(new ResponseChartDataDTO(currentDate, portfolioValue));
+      history.add(new PortfolioHistoryPoint(currentDate, portfolioValue));
       currentDate = timeFrame.addToDate(currentDate);
     }
 
-    return chartData;
+    return history;
   }
 
   private LocalDateTime calculateStartDate(LocalDateTime endDate, TimeFrame timeFrame) {
@@ -147,7 +154,7 @@ public class PortfolioChartService {
     return totalValue;
   }
 
-  public Optional<Double> getPriceNearestTo(
+  private Optional<Double> getPriceNearestTo(
       LocalDateTime dateTime, TreeMap<LocalDateTime, Double> prices) {
     Double exactPrice = prices.get(dateTime);
     if (exactPrice != null) {
@@ -168,10 +175,6 @@ public class PortfolioChartService {
   }
 
   private record TimeFrame(long amount, ChronoUnit unit) {
-    LocalDateTime subtractFromDate(LocalDateTime date) {
-      return date.minus(amount, unit);
-    }
-
     LocalDateTime addToDate(LocalDateTime date) {
       return date.plus(amount, unit);
     }

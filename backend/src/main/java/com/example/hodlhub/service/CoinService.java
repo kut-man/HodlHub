@@ -1,25 +1,24 @@
 package com.example.hodlhub.service;
 
 import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
+
 import com.example.hodlhub.model.Coin;
 import com.example.hodlhub.repository.CoinRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CoinService {
 
   private final CoinRepository coinRepository;
-  private final HoldingService holdingService;
+  private final PortfolioHoldingService portfolioHoldingService;
 
-  @Autowired
-  public CoinService(CoinRepository coinRepository, HoldingService holdingService) {
+  public CoinService(
+      CoinRepository coinRepository, PortfolioHoldingService portfolioHoldingService) {
     this.coinRepository = coinRepository;
-    this.holdingService = holdingService;
+    this.portfolioHoldingService = portfolioHoldingService;
   }
 
   public Coin getCoinByTicker(String ticker) {
@@ -32,12 +31,13 @@ public class CoinService {
 
   public List<Coin> getCoinsWithPrices() {
     List<Coin> coinList = getCoins();
-    List<String> tickers = coinList.stream()
+    List<String> tickers =
+        coinList.stream()
             .map(Coin::getTicker)
             .map(ticker -> ticker + BASE_CURRENCY)
             .collect(Collectors.toList());
 
-    Map<String, Double> priceMap = holdingService.fetchPricesForTickers(tickers);
+    Map<String, Double> priceMap = portfolioHoldingService.fetchPricesForTickers(tickers);
 
     coinList.forEach(coin -> {
       Double currentPrice = priceMap.get(coin.getTicker() + BASE_CURRENCY);

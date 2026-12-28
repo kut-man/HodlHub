@@ -2,31 +2,37 @@ package com.example.hodlhub.service;
 
 import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
 
-import com.example.hodlhub.model.Holding;
 import com.example.hodlhub.model.Portfolio;
+import com.example.hodlhub.model.PortfolioHolding;
 import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import com.example.hodlhub.util.enums.TransactionType;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
-public class HoldingService {
+public class PortfolioHoldingService {
+  private static final Logger log = LoggerFactory.getLogger(PortfolioHoldingService.class);
 
+  private final RestClient restClient = RestClient.create();
   private final ObjectMapper objectMapper;
   private final TransactionRepository transactionRepository;
   private final BinanceApiClient binanceApiClient;
 
-  @Autowired
-  public HoldingService(
+  public PortfolioHoldingService(
       ObjectMapper objectMapper,
       TransactionRepository transactionRepository,
       BinanceApiClient binanceApiClient) {
@@ -35,12 +41,12 @@ public class HoldingService {
     this.binanceApiClient = binanceApiClient;
   }
 
-  public List<Holding> getHoldings(Portfolio portfolio) {
+  public List<PortfolioHolding> getHoldings(Portfolio portfolio) {
     List<Transaction> transactions = transactionRepository.findByPortfolioId(portfolio.getId());
     List<CoinNetAmountProjection> coinNetAmountProjectionList =
         transactionRepository.findNetAmountsByPortfolio(portfolio.getId());
 
-    List<Holding> holdings = new ArrayList<>();
+    List<PortfolioHolding> holdings = new ArrayList<>();
 
     List<String> tickers = getTickers(coinNetAmountProjectionList);
     Map<String, Double> allCoinPricesMap = fetchPricesForTickers(tickers);
@@ -73,7 +79,7 @@ public class HoldingService {
       double price1hAgo = size >= 1 ? pricesList.get(size - 1) : -1; // 1 hour ago
 
       if (price7dAgo == -1 || price24hAgo == -1 || price1hAgo == -1) {
-        System.out.println("Not enough data to fetch historical prices.");
+        log.warn("Not enough price history for {}", tradingPair);
       }
 
       double priceChange1h = ((allCoinPricesMap.get(tradingPair) - price1hAgo) / price1hAgo) * 100;
@@ -92,7 +98,7 @@ public class HoldingService {
       double totalCost = averagePurchasePrice * quantity;
       double plPercentValue = (totalCost != 0) ? (profitLoss / totalCost) * 100 : 0.0;
 
-      Holding holding = new Holding();
+      PortfolioHolding holding = new PortfolioHolding();
       holding.setTicker(ticker);
       holding.setName(projection.getCoinTicker());
       holding.setQuantity(quantity);
@@ -112,7 +118,6 @@ public class HoldingService {
   }
 
   public Map<String, Double> fetchPricesForTickers(List<String> tradingPair) {
-    RestTemplate restTemplate = new RestTemplate();
     if (tradingPair.isEmpty()) return Collections.emptyMap();
 
     String symbolsParam =
@@ -120,12 +125,11 @@ public class HoldingService {
             .map(ticker -> "\"" + ticker + "\"")
             .collect(Collectors.joining(",", "[", "]"));
     String url = "https://testnet.binance.vision/api/v3/ticker/price?symbols=" + symbolsParam;
-    System.out.println(url);
     try {
-      String response = restTemplate.getForObject(url, String.class);
+      String response = restClient.get().uri(url).retrieve().body(String.class);
       return parsePricesFromResponse(response);
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Failed to fetch prices from {}", url, e);
       return Collections.emptyMap();
     }
   }

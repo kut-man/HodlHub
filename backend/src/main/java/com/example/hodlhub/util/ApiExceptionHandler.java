@@ -1,7 +1,10 @@
 package com.example.hodlhub.util;
 
-import com.example.hodlhub.util.exceptions.*;
-
+import com.example.hodlhub.util.exceptions.CoinNotExistsException;
+import com.example.hodlhub.util.exceptions.EmailSendingException;
+import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
+import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
+import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.time.format.DateTimeParseException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,21 +30,24 @@ public class ApiExceptionHandler {
   }
 
   @ExceptionHandler(value = {RecaptchaVerificationException.class})
-  public ResponseEntity<ApiResponse<Void>> handleRecaptchaVerificationException(RecaptchaVerificationException e) {
+  public ResponseEntity<ApiResponse<Void>> handleRecaptchaVerificationException(
+      RecaptchaVerificationException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
     return new ResponseEntity<>(response, status);
   }
 
   @ExceptionHandler(value = {ResourceNotFoundException.class})
-  public ResponseEntity<ApiResponse<Void>> handleResourceNotFoundException(ResourceNotFoundException e) {
+  public ResponseEntity<ApiResponse<Void>> handleResourceNotFoundException(
+      ResourceNotFoundException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
     return new ResponseEntity<>(response, status);
   }
 
   @ExceptionHandler(value = {EmailSendingException.class})
-  public ResponseEntity<ApiResponse<Void>> handleResourceNotFoundException(EmailSendingException e) {
+  public ResponseEntity<ApiResponse<Void>> handleResourceNotFoundException(
+      EmailSendingException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
     return new ResponseEntity<>(response, status);
@@ -59,13 +65,10 @@ public class ApiExceptionHandler {
   }
 
   @ExceptionHandler(value = {IllegalArgumentException.class})
-  public ResponseEntity<ApiResponse<Void>> handleIllegalArgumentException(IllegalArgumentException e) {
+  public ResponseEntity<ApiResponse<Void>> handleIllegalArgumentException(
+      IllegalArgumentException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
-    ApiResponse<Void> response =
-            new ApiResponse<>(
-                    status,
-                    e.getMessage(),
-                    "/portfolio");
+    ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), "/portfolio");
     return new ResponseEntity<>(response, status);
   }
 }

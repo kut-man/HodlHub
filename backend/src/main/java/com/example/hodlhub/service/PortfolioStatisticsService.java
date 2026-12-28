@@ -1,21 +1,20 @@
 package com.example.hodlhub.service;
 
-import com.example.hodlhub.model.Holding;
-import com.example.hodlhub.model.Statistic;
+import com.example.hodlhub.model.PortfolioHolding;
+import com.example.hodlhub.model.PortfolioStatistics;
 import com.example.hodlhub.model.Transaction;
-
+import com.example.hodlhub.util.enums.TransactionType;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-
-import com.example.hodlhub.util.enums.TransactionType;
 import org.springframework.stereotype.Service;
 
 @Service
-public class StatisticService {
+public class PortfolioStatisticsService {
 
-  public Statistic getStatistics(List<Transaction> transactions, List<Holding> holdingList) {
-    Statistic statistic = new Statistic();
+  public PortfolioStatistics getStatistics(
+      List<Transaction> transactions, List<PortfolioHolding> holdingList) {
+    PortfolioStatistics statistic = new PortfolioStatistics();
     double totalPlValue = calculateTotalPlValue(holdingList);
     statistic.setTotalPlValue(totalPlValue);
     double allTotalBuySpent = calculateCostBasis(transactions);
@@ -27,14 +26,15 @@ public class StatisticService {
       statistic.setTotalPlPercentValue(0);
     }
 
-    Holding bestPerformer = findBestPerformer(holdingList).orElse(new Holding());
-    Holding worstPerformer = findWorstPerformer(holdingList).orElse(new Holding());
+    PortfolioHolding bestPerformer = findBestPerformer(holdingList).orElse(new PortfolioHolding());
+    PortfolioHolding worstPerformer =
+        findWorstPerformer(holdingList).orElse(new PortfolioHolding());
 
     statistic.setBestName(bestPerformer.getName());
     statistic.setBestTicker(bestPerformer.getTicker());
     statistic.setBestPlValue(bestPerformer.getPlValue());
     statistic.setBestPlPercentValue(bestPerformer.getPlPercentValue());
-    
+
     statistic.setWorstName(worstPerformer.getName());
     statistic.setWorstTicker(worstPerformer.getTicker());
     statistic.setWorstPlValue(worstPerformer.getPlValue());
@@ -42,8 +42,8 @@ public class StatisticService {
     return statistic;
   }
 
-  private double calculateTotalPlValue(List<Holding> holdingList) {
-    return holdingList.stream().mapToDouble(Holding::getPlValue).sum();
+  private double calculateTotalPlValue(List<PortfolioHolding> holdingList) {
+    return holdingList.stream().mapToDouble(PortfolioHolding::getPlValue).sum();
   }
 
   private double calculateCostBasis(List<Transaction> transactions) {
@@ -59,13 +59,11 @@ public class StatisticService {
     return totalCost;
   }
 
-  private Optional<Holding> findBestPerformer(List<Holding> holdingList) {
-    return holdingList.stream()
-            .max(Comparator.comparingDouble(Holding::getPlValue));
+  private Optional<PortfolioHolding> findBestPerformer(List<PortfolioHolding> holdingList) {
+    return holdingList.stream().max(Comparator.comparingDouble(PortfolioHolding::getPlValue));
   }
 
-  private Optional<Holding> findWorstPerformer(List<Holding> holdingList) {
-    return holdingList.stream()
-            .min(Comparator.comparingDouble(Holding::getPlValue));
+  private Optional<PortfolioHolding> findWorstPerformer(List<PortfolioHolding> holdingList) {
+    return holdingList.stream().min(Comparator.comparingDouble(PortfolioHolding::getPlValue));
   }
 }

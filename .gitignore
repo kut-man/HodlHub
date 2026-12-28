@@ -20,7 +20,6 @@ playwright/.cache/
 # Backend (Java / Maven)
 HELP.md
 target/
-!backend/.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 build/

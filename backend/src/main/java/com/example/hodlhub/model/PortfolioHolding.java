@@ -1,6 +1,6 @@
 package com.example.hodlhub.model;
 
-public class Holding {
+public class PortfolioHolding {
   private String ticker;
   private String name;
   private double quantity;
@@ -12,8 +12,6 @@ public class Holding {
   private double sevenDaysChangePercent;
   private double plValue;
   private double plPercentValue;
-
-  public Holding() {}
 
   public String getTicker() {
     return ticker;

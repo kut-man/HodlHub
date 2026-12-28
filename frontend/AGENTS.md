@@ -37,11 +37,11 @@ A feature is **one backend resource and everything the UI needs to work with it*
 
 | Feature | Backend controller | Endpoints |
 | --- | --- | --- |
-| `auth` | `AuthenticationController` and Spring Security | `/auth`, `/login`, `/logout` |
+| `auth` | `AuthController` and Spring Security | `/auth`, `/login`, `/logout` |
 | `coin` | `CoinController` | `/coin` |
 | `portfolio` | `PortfolioController` | `/portfolio` |
 | `transaction` | `TransactionController` | `/transaction` |
-| `user` | `ProfileController` | `/user` |
+| `user` | `UserController` | `/user` |
 
 If it has no controller, it is not a feature. A screen is a page. A dialog, chart or table is a component of the feature whose data it shows. Dark mode is shared UI.
 

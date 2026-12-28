@@ -2,7 +2,12 @@ package com.example.hodlhub.service;
 
 import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
 
-import com.example.hodlhub.model.*;
+import com.example.hodlhub.dto.request.PortfolioInput;
+import com.example.hodlhub.model.Coin;
+import com.example.hodlhub.model.Portfolio;
+import com.example.hodlhub.model.PortfolioHolding;
+import com.example.hodlhub.model.Transaction;
+import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.CoinRepository;
 import com.example.hodlhub.repository.PortfolioRepository;
 import com.example.hodlhub.repository.TransactionRepository;
@@ -12,7 +17,12 @@ import com.example.hodlhub.util.exceptions.CoinNotExistsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,46 +30,49 @@ public class PortfolioService {
   private final PortfolioRepository portfolioRepository;
   private final TransactionRepository transactionRepository;
   private final CoinRepository coinRepository;
-  private final HolderService holderService;
-  private final StatisticService statisticService;
-  private final HoldingService holdingService;
+  private final UserService userService;
+  private final PortfolioStatisticsService portfolioStatisticsService;
+  private final PortfolioHoldingService portfolioHoldingService;
 
   public PortfolioService(
       PortfolioRepository portfolioRepository,
-      HolderService holderService,
+      UserService userService,
       TransactionRepository transactionRepository,
       CoinRepository coinRepository,
-      StatisticService statisticService,
-      HoldingService holdingService) {
+      PortfolioStatisticsService portfolioStatisticsService,
+      PortfolioHoldingService portfolioHoldingService) {
     this.portfolioRepository = portfolioRepository;
-    this.holderService = holderService;
+    this.userService = userService;
     this.transactionRepository = transactionRepository;
     this.coinRepository = coinRepository;
-    this.statisticService = statisticService;
-    this.holdingService = holdingService;
+    this.portfolioStatisticsService = portfolioStatisticsService;
+    this.portfolioHoldingService = portfolioHoldingService;
   }
 
-  public void save(Portfolio portfolio, String email) {
-    Holder holder = holderService.getHolder(email);
-    portfolio.setHolder(holder);
+  public void create(PortfolioInput input, String email) {
+    Portfolio portfolio = new Portfolio();
+    portfolio.setName(input.name());
+    portfolio.setColor(input.color());
+    portfolio.setAvatar(input.avatar());
+    portfolio.setUser(userService.getUser(email));
     portfolio.setCreated(new Date());
     portfolioRepository.save(portfolio);
   }
 
-  public void edit(Portfolio portfolio, int portfolioId, String email) {
-    Holder holder = holderService.getHolder(email);
-    Portfolio portfolioToEdit =
+  public void update(PortfolioInput input, int portfolioId, String email) {
+    User user = userService.getUser(email);
+    Portfolio portfolio =
         portfolioRepository
-            .findByIdAndHolderId(portfolioId, holder.getId())
+            .findByIdAndUserId(portfolioId, user.getId())
             .orElseThrow(() -> new PortfolioNotExistsException("/portfolio"));
-    portfolioToEdit.setName(portfolio.getName());
-    portfolioToEdit.setColor(portfolio.getColor());
-    portfolioToEdit.setAvatar(portfolio.getAvatar());
-    portfolioRepository.save(portfolioToEdit);
+    portfolio.setName(input.name());
+    portfolio.setColor(input.color());
+    portfolio.setAvatar(input.avatar());
+    portfolioRepository.save(portfolio);
   }
 
-  public List<Portfolio> getUserPortfolioSummaries(String email) {
-    List<Portfolio> portfolioList = holderService.getHolder(email).getPortfolioList();
+  public List<Portfolio> getPortfolios(String email) {
+    List<Portfolio> portfolioList = userService.getUser(email).getPortfolioList();
 
     for (Portfolio portfolio : portfolioList) {
       double totalAmount = calculateTotalAmount(portfolio);
@@ -70,10 +83,10 @@ public class PortfolioService {
   }
 
   public Portfolio getById(int portfolioId, String email) {
-    Holder holder = holderService.getHolder(email);
+    User user = userService.getUser(email);
     Portfolio portfolio =
         portfolioRepository
-            .findByIdAndHolderId(portfolioId, holder.getId())
+            .findByIdAndUserId(portfolioId, user.getId())
             .orElseThrow(() -> new PortfolioNotExistsException("/portfolio"));
 
     List<CoinNetAmountProjection> coinNetAmountProjectionList =
@@ -84,11 +97,11 @@ public class PortfolioService {
       return portfolio;
     }
 
-    List<Holding> holdings = holdingService.getHoldings(portfolio);
+    List<PortfolioHolding> holdings = portfolioHoldingService.getHoldings(portfolio);
     portfolio.setHoldings(holdings);
 
     List<Transaction> transactions = transactionRepository.findByPortfolioId(portfolio.getId());
-    portfolio.setStatistics(statisticService.getStatistics(transactions, holdings));
+    portfolio.setStatistics(portfolioStatisticsService.getStatistics(transactions, holdings));
 
     double totalAmount = calculateTotalAmount(holdings);
     portfolio.setTotalAmount(totalAmount);
@@ -107,26 +120,26 @@ public class PortfolioService {
     return portfolio;
   }
 
-  public void removePortfolioByNameAndHolder(int portfolioId, String email) {
+  public void delete(int portfolioId, String email) {
     Optional<Portfolio> portfolio = portfolioRepository.findById(portfolioId);
-    if (portfolio.isPresent() && Objects.equals(portfolio.get().getHolder().getEmail(), email)) {
+    if (portfolio.isPresent() && Objects.equals(portfolio.get().getUser().getEmail(), email)) {
       portfolioRepository.delete(portfolio.get());
     } else {
       throw new PortfolioNotExistsException("/portfolio");
     }
   }
 
-  public Optional<Portfolio> getByIdAndUsername(int portfolioId, int holderId) {
-    return portfolioRepository.findByIdAndHolderId(portfolioId, holderId);
+  public Optional<Portfolio> getByIdAndUserId(int portfolioId, int userId) {
+    return portfolioRepository.findByIdAndUserId(portfolioId, userId);
   }
 
-  public void removeAssetFromPortfolio(int portfolioId, String assetTicker, String email) {
+  public void deleteHolding(int portfolioId, String ticker, String email) {
 
     Optional<Portfolio> portfolio = portfolioRepository.findById(portfolioId);
-    if (portfolio.isPresent() && Objects.equals(portfolio.get().getHolder().getEmail(), email)) {
+    if (portfolio.isPresent() && Objects.equals(portfolio.get().getUser().getEmail(), email)) {
       Coin coin =
           coinRepository
-              .findByTicker(assetTicker)
+              .findByTicker(ticker)
               .orElseThrow(() -> new CoinNotExistsException("/portfolio"));
 
       List<Transaction> transactions =
@@ -146,8 +159,8 @@ public class PortfolioService {
     double totalAmount = 0.0;
     List<CoinNetAmountProjection> coinNetAmountProjectionList =
         transactionRepository.findNetAmountsByPortfolio(portfolio.getId());
-    List<String> tickers = holdingService.getTickers(coinNetAmountProjectionList);
-    Map<String, Double> allCoinPricesMap = holdingService.fetchPricesForTickers(tickers);
+    List<String> tickers = portfolioHoldingService.getTickers(coinNetAmountProjectionList);
+    Map<String, Double> allCoinPricesMap = portfolioHoldingService.fetchPricesForTickers(tickers);
 
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
       String ticker = projection.getCoinTicker();
@@ -160,10 +173,10 @@ public class PortfolioService {
     return totalAmount;
   }
 
-  private double calculateTotalAmount(List<Holding> holdingList) {
+  private double calculateTotalAmount(List<PortfolioHolding> holdingList) {
     double totalAmount = 0.0;
 
-    for (Holding holding : holdingList) {
+    for (PortfolioHolding holding : holdingList) {
       double quantity = holding.getQuantity();
       double currentPrice = holding.getCurrentPrice();
       totalAmount += quantity * currentPrice;
@@ -175,7 +188,7 @@ public class PortfolioService {
   private double calculateValue24HoursAgoAdjusted(
       List<Transaction> transactions,
       List<CoinNetAmountProjection> coinNetAmountProjectionList,
-      List<Holding> holdings) {
+      List<PortfolioHolding> holdings) {
     double value24HoursAgo = 0.0;
     Map<String, Double> netAmounts24hAgo = new HashMap<>();
 
@@ -196,7 +209,7 @@ public class PortfolioService {
       }
     }
 
-    for (Holding holding : holdings) {
+    for (PortfolioHolding holding : holdings) {
       double netAmount = netAmounts24hAgo.getOrDefault(holding.getTicker(), 0.0);
       double currentPrice = holding.getCurrentPrice();
       double percentageChange = holding.getYesterdayChangePercent() / 100;
