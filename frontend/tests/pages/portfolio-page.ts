@@ -18,6 +18,7 @@ export class PortfolioPage {
   readonly historyChartLabel: Locator;
   readonly lastHoldingIcon: Locator;
   readonly noTransactionsMessage: Locator;
+  readonly noAssetsMessage: Locator;
   readonly noPortfoliosMessage: Locator;
   readonly loadErrorMessage: Locator;
 
@@ -56,6 +57,7 @@ export class PortfolioPage {
       .getByRole("row")
       .getByRole("img", { name: "Solana icon" });
     this.noTransactionsMessage = page.getByText("No transactions yet");
+    this.noAssetsMessage = page.getByText("No assets right now");
     this.noPortfoliosMessage = page.getByText("Create your first portfolio");
     this.loadErrorMessage = page.getByText("Couldn't load your portfolios");
   }

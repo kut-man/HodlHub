@@ -30,7 +30,10 @@ export function PortfolioAllocationChart({
   const { isBalanceVisible } = usePortfolioContext();
 
   const sortedHoldings = useMemo(
-    () => [...holdings].sort((a, b) => b.totalValue - a.totalValue),
+    () =>
+      holdings
+        .filter((holding) => holding.quantity > 0)
+        .sort((a, b) => b.totalValue - a.totalValue),
     [holdings]
   );
 
@@ -83,6 +86,14 @@ export function PortfolioAllocationChart({
       },
     ];
   }, [sortedHoldings]);
+
+  if (!sortedHoldings.length) {
+    return (
+      <p className="flex h-56 items-center justify-center text-sm text-muted-foreground xl:h-64">
+        No assets right now
+      </p>
+    );
+  }
 
   return (
     <div className="flex w-full flex-col items-center gap-4 xl:flex-row">

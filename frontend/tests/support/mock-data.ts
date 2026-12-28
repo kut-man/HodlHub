@@ -114,3 +114,16 @@ export const PORTFOLIO_HISTORY: PortfolioHistoryPoint[] = [
   ).toISOString(),
   value,
 }));
+
+export const SOLD_PORTFOLIO: Portfolio = {
+  ...PORTFOLIO,
+  totalAmount: 0,
+  valueChange24h: 0,
+  valueChangePercentage24h: 0,
+  holdings: HOLDINGS.map((holding) => ({
+    ...holding,
+    quantity: 0,
+    averagePurchasePrice: 0,
+    totalValue: 0,
+  })),
+};
