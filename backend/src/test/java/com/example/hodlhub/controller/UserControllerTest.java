@@ -10,22 +10,22 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.hodlhub.model.Holder;
-import com.example.hodlhub.service.HolderService;
+import com.example.hodlhub.model.User;
+import com.example.hodlhub.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-@WebMvcTest(ProfileController.class)
-class ProfileControllerTest extends ControllerTest {
+@WebMvcTest(UserController.class)
+class UserControllerTest extends ControllerTest {
 
-  @MockitoBean private HolderService holderService;
+  @MockitoBean private UserService userService;
 
   @Test
-  void getHolder_ReturnsHolder() throws Exception {
-    when(holderService.getHolder(EMAIL)).thenReturn(holder());
+  void getUser_ReturnsUser() throws Exception {
+    when(userService.getUser(EMAIL)).thenReturn(user());
 
     mockMvc
         .perform(get("/user").with(loggedIn()))
@@ -37,8 +37,8 @@ class ProfileControllerTest extends ControllerTest {
   }
 
   @Test
-  void editHolder_ValidEdit_ReturnsOk() throws Exception {
-    when(holderService.getHolder(EMAIL)).thenReturn(holder());
+  void updateUser_ValidInput_ReturnsOk() throws Exception {
+    when(userService.getUser(EMAIL)).thenReturn(user());
 
     mockMvc
         .perform(
@@ -52,14 +52,14 @@ class ProfileControllerTest extends ControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.message").value("Profile edited successfully"));
 
-    ArgumentCaptor<Holder> saved = ArgumentCaptor.forClass(Holder.class);
-    verify(holderService).editHolder(saved.capture());
+    ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
+    verify(userService).update(saved.capture());
     assertThat(saved.getValue().getName()).isEqualTo("Updated Name");
     assertThat(saved.getValue().getAvatar()).isEqualTo("B");
   }
 
   @Test
-  void editHolder_BlankName_ReturnsBadRequest() throws Exception {
+  void updateUser_BlankName_ReturnsBadRequest() throws Exception {
     mockMvc
         .perform(
             put("/user")
@@ -72,15 +72,15 @@ class ProfileControllerTest extends ControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors[0].message").value("Name is missing!"));
 
-    verify(holderService, never()).editHolder(any(Holder.class));
+    verify(userService, never()).update(any(User.class));
   }
 
-  private static Holder holder() {
-    Holder holder = new Holder();
-    holder.setEmail(EMAIL);
-    holder.setName("Test User");
-    holder.setAvatar("A");
-    holder.setPassword("hash");
-    return holder;
+  private static User user() {
+    User user = new User();
+    user.setEmail(EMAIL);
+    user.setName("Test User");
+    user.setAvatar("A");
+    user.setPassword("hash");
+    return user;
   }
 }

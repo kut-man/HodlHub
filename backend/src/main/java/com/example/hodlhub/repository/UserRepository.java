@@ -1,13 +1,13 @@
 package com.example.hodlhub.repository;
 
-import com.example.hodlhub.model.Holder;
+import com.example.hodlhub.model.User;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface HolderRepository extends JpaRepository<Holder, Integer> {
-  Optional<Holder> findByEmail(String email);
+public interface UserRepository extends JpaRepository<User, Integer> {
+  Optional<User> findByEmail(String email);
 
   boolean existsByEmail(String email);
 }

@@ -41,9 +41,9 @@ public class Portfolio {
 
   @Transient private Double valueChangePercentage24h;
 
-  @Transient private List<Holding> holdings;
+  @Transient private List<PortfolioHolding> holdings;
 
-  @Transient private Statistic statistics;
+  @Transient private PortfolioStatistics statistics;
 
   @Column(name = "bg_color")
   @NotEmpty
@@ -51,7 +51,7 @@ public class Portfolio {
 
   @ManyToOne
   @JoinColumn(name = "holder_id", referencedColumnName = "id")
-  private Holder holder;
+  private User user;
 
   @Column(name = "created_at")
   @Temporal(TemporalType.TIMESTAMP)
@@ -108,19 +108,19 @@ public class Portfolio {
     this.valueChangePercentage24h = valueChangePercentage24h;
   }
 
-  public List<Holding> getHoldings() {
+  public List<PortfolioHolding> getHoldings() {
     return holdings;
   }
 
-  public void setHoldings(List<Holding> holdings) {
+  public void setHoldings(List<PortfolioHolding> holdings) {
     this.holdings = holdings;
   }
 
-  public Statistic getStatistics() {
+  public PortfolioStatistics getStatistics() {
     return statistics;
   }
 
-  public void setStatistics(Statistic statistics) {
+  public void setStatistics(PortfolioStatistics statistics) {
     this.statistics = statistics;
   }
 
@@ -132,12 +132,12 @@ public class Portfolio {
     this.color = color;
   }
 
-  public Holder getHolder() {
-    return holder;
+  public User getUser() {
+    return user;
   }
 
-  public void setHolder(Holder holder) {
-    this.holder = holder;
+  public void setUser(User user) {
+    this.user = user;
   }
 
   public Date getCreated() {
@@ -146,13 +146,5 @@ public class Portfolio {
 
   public void setCreated(Date created) {
     this.created = created;
-  }
-
-  public List<Transaction> getTransactionList() {
-    return transactionList;
-  }
-
-  public void setTransactionList(List<Transaction> transactionList) {
-    this.transactionList = transactionList;
   }
 }

@@ -1,6 +1,6 @@
 package com.example.hodlhub.service;
 
-import com.example.hodlhub.dto.request.RequestTransactionDTO;
+import com.example.hodlhub.dto.request.TransactionInput;
 import com.example.hodlhub.model.Coin;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.Transaction;
@@ -12,7 +12,6 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,48 +19,48 @@ public class TransactionService {
   private final TransactionRepository transactionRepository;
   private final PortfolioService portfolioService;
   private final CoinService coinService;
-  private final HolderService holderService;
+  private final UserService userService;
 
-  @Autowired
   public TransactionService(
       TransactionRepository transactionRepository,
       PortfolioService portfolioService,
       CoinService coinService,
-      HolderService holderService) {
+      UserService userService) {
     this.transactionRepository = transactionRepository;
     this.portfolioService = portfolioService;
     this.coinService = coinService;
-    this.holderService = holderService;
+    this.userService = userService;
   }
 
-  public Transaction mapToEntity(RequestTransactionDTO dto) {
+  private Transaction toEntity(TransactionInput input) {
     Transaction transaction = new Transaction();
-    transaction.setTransactionType(TransactionType.valueOf(dto.getTransactionType().toUpperCase()));
-    transaction.setAmount(dto.getAmount());
-    transaction.setPricePerCoin(dto.getPricePerCoin());
+    transaction.setTransactionType(TransactionType.valueOf(input.transactionType().toUpperCase()));
+    transaction.setAmount(input.amount());
+    transaction.setPricePerCoin(input.pricePerCoin());
 
     Coin coin = new Coin();
-    coin.setTicker(dto.getCoin());
+    coin.setTicker(input.coin());
     transaction.setCoin(coin);
 
     Portfolio portfolio = new Portfolio();
-    portfolio.setId(dto.getPortfolioId());
+    portfolio.setId(input.portfolioId());
     transaction.setPortfolio(portfolio);
 
-    if (dto.getDate() != null) {
+    if (input.date() != null) {
       DateTimeFormatter formatter =
           DateTimeFormatter.ofPattern("EEE MMM dd yyyy HH:mm:ss 'GMT'Z (zzzz)", Locale.ENGLISH);
-      transaction.setDate(OffsetDateTime.parse(dto.getDate(), formatter));
+      transaction.setDate(OffsetDateTime.parse(input.date(), formatter));
     } else {
       transaction.setDate(OffsetDateTime.now());
     }
     return transaction;
   }
 
-  public void save(Transaction transaction, String username) {
+  public void create(TransactionInput input, String email) {
+    Transaction transaction = toEntity(input);
     Optional<Portfolio> portfolio =
-        portfolioService.getByIdAndUsername(
-            transaction.getPortfolio().getId(), holderService.getHolder(username).getId());
+        portfolioService.getByIdAndUserId(
+            transaction.getPortfolio().getId(), userService.getUser(email).getId());
     if (portfolio.isEmpty()) throw new PortfolioNotExistsException("/transaction");
 
     Coin coin = coinService.getCoinByTicker(transaction.getCoin().getTicker());

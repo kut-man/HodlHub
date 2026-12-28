@@ -100,24 +100,4 @@ public class Transaction {
   public void setDate(OffsetDateTime date) {
     this.date = date;
   }
-
-  @Override
-  public String toString() {
-    return "Transaction{"
-        + "id="
-        + id
-        + ", transactionType="
-        + transactionType
-        + ", amount="
-        + amount
-        + ", coin="
-        + coin
-        + ", pricePerCoin="
-        + pricePerCoin
-        + ", portfolio="
-        + portfolio
-        + ", date="
-        + date
-        + '}';
-  }
 }

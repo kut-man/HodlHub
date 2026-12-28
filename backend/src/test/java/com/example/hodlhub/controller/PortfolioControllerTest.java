@@ -13,9 +13,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.hodlhub.dto.response.ResponseChartDataDTO;
+import com.example.hodlhub.dto.request.PortfolioInput;
+import com.example.hodlhub.dto.response.PortfolioHistoryPoint;
 import com.example.hodlhub.model.Portfolio;
-import com.example.hodlhub.service.PortfolioChartService;
+import com.example.hodlhub.service.PortfolioHistoryService;
 import com.example.hodlhub.service.PortfolioService;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import java.time.LocalDateTime;
@@ -34,7 +35,7 @@ class PortfolioControllerTest extends ControllerTest {
       """;
 
   @MockitoBean private PortfolioService portfolioService;
-  @MockitoBean private PortfolioChartService portfolioChartService;
+  @MockitoBean private PortfolioHistoryService portfolioHistoryService;
 
   @Test
   void createPortfolio_ValidPortfolio_ReturnsCreated() throws Exception {
@@ -47,7 +48,7 @@ class PortfolioControllerTest extends ControllerTest {
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.message").value("Portfolio created successfully"));
 
-    verify(portfolioService).save(any(Portfolio.class), eq(EMAIL));
+    verify(portfolioService).create(any(PortfolioInput.class), eq(EMAIL));
   }
 
   @Test
@@ -69,7 +70,7 @@ class PortfolioControllerTest extends ControllerTest {
 
   @Test
   void getPortfolios_ReturnsPortfolios() throws Exception {
-    when(portfolioService.getUserPortfolioSummaries(EMAIL))
+    when(portfolioService.getPortfolios(EMAIL))
         .thenReturn(List.of(portfolio(1, "First"), portfolio(2, "Second")));
 
     mockMvc
@@ -94,13 +95,13 @@ class PortfolioControllerTest extends ControllerTest {
   }
 
   @Test
-  void getPortfolioChart_ReturnsChartData() throws Exception {
+  void getPortfolioHistory_ReturnsHistory() throws Exception {
     LocalDateTime now = LocalDateTime.now();
-    when(portfolioChartService.getPortfolioHistoricalValue(1, EMAIL, "1d"))
+    when(portfolioHistoryService.getPortfolioHistory(1, EMAIL, "1d"))
         .thenReturn(
             List.of(
-                new ResponseChartDataDTO(now.minusDays(1), 10000.0),
-                new ResponseChartDataDTO(now, 12000.0)));
+                new PortfolioHistoryPoint(now.minusDays(1), 10000.0),
+                new PortfolioHistoryPoint(now, 12000.0)));
 
     mockMvc
         .perform(get("/portfolio/1/chart/1d").with(loggedIn()))
@@ -110,7 +111,7 @@ class PortfolioControllerTest extends ControllerTest {
   }
 
   @Test
-  void editPortfolio_ValidEdit_ReturnsOk() throws Exception {
+  void updatePortfolio_ValidInput_ReturnsOk() throws Exception {
     mockMvc
         .perform(
             put("/portfolio/1")
@@ -120,24 +121,22 @@ class PortfolioControllerTest extends ControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.message").value("Portfolio updated successfully"));
 
-    verify(portfolioService).edit(any(Portfolio.class), eq(1), eq(EMAIL));
+    verify(portfolioService).update(any(PortfolioInput.class), eq(1), eq(EMAIL));
   }
 
   @Test
-  void removePortfolio_ExistingPortfolio_ReturnsOk() throws Exception {
+  void deletePortfolio_ExistingPortfolio_ReturnsOk() throws Exception {
     mockMvc
         .perform(delete("/portfolio/1").with(loggedIn()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.message").value("Portfolio removed successfully"));
 
-    verify(portfolioService).removePortfolioByNameAndHolder(1, EMAIL);
+    verify(portfolioService).delete(1, EMAIL);
   }
 
   @Test
-  void removePortfolio_MissingPortfolio_ReturnsBadRequest() throws Exception {
-    doThrow(new PortfolioNotExistsException("/portfolio"))
-        .when(portfolioService)
-        .removePortfolioByNameAndHolder(99, EMAIL);
+  void deletePortfolio_MissingPortfolio_ReturnsBadRequest() throws Exception {
+    doThrow(new PortfolioNotExistsException("/portfolio")).when(portfolioService).delete(99, EMAIL);
 
     mockMvc
         .perform(delete("/portfolio/99").with(loggedIn()))
@@ -148,13 +147,13 @@ class PortfolioControllerTest extends ControllerTest {
   }
 
   @Test
-  void removeAsset_ExistingAsset_ReturnsOk() throws Exception {
+  void deleteHolding_ExistingHolding_ReturnsOk() throws Exception {
     mockMvc
         .perform(delete("/portfolio/1/BTC").with(loggedIn()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.message").value("Asset removed successfully"));
 
-    verify(portfolioService).removeAssetFromPortfolio(1, "BTC", EMAIL);
+    verify(portfolioService).deleteHolding(1, "BTC", EMAIL);
   }
 
   private static Portfolio portfolio(int id, String name) {

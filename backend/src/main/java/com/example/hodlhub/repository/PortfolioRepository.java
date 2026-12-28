@@ -7,5 +7,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PortfolioRepository extends JpaRepository<Portfolio, Integer> {
-  Optional<Portfolio> findByIdAndHolderId(long portfolioId, int holderId);
+  Optional<Portfolio> findByIdAndUserId(long portfolioId, int userId);
 }

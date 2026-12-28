@@ -5,11 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
-import java.util.List;
 
 @Entity
 @Table(name = "Coin")
@@ -28,9 +26,6 @@ public class Coin {
   private String ticker;
 
   @Transient private Double currentPrice;
-
-  @OneToMany(mappedBy = "coin")
-  private List<Transaction> transactionList;
 
   public int getId() {
     return id;
@@ -62,13 +57,5 @@ public class Coin {
 
   public void setCurrentPrice(Double currentPrice) {
     this.currentPrice = currentPrice;
-  }
-
-  public List<Transaction> getTransactionList() {
-    return transactionList;
-  }
-
-  public void setTransactionList(List<Transaction> transactionList) {
-    this.transactionList = transactionList;
   }
 }

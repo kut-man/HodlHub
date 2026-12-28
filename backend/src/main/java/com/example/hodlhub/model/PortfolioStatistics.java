@@ -1,8 +1,6 @@
 package com.example.hodlhub.model;
 
-import java.util.List;
-
-public class Statistic {
+public class PortfolioStatistics {
   private double totalPlValue;
   private double totalPlPercentValue;
   private double allTotalBuySpent;
@@ -14,9 +12,6 @@ public class Statistic {
   private double worstPlPercentValue;
   private String worstName;
   private String worstTicker;
-  private List<AreaChart> areaChart;
-
-  public Statistic() {}
 
   public double getTotalPlValue() {
     return totalPlValue;
@@ -104,18 +99,5 @@ public class Statistic {
 
   public void setWorstTicker(String worstTicker) {
     this.worstTicker = worstTicker;
-  }
-
-  public List<AreaChart> getAreaChart() {
-    return areaChart;
-  }
-
-  public void setAreaChart(List<AreaChart> areaChart) {
-    this.areaChart = areaChart;
-  }
-
-  public static class AreaChart {
-
-    public AreaChart() {}
   }
 }

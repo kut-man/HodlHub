@@ -15,12 +15,14 @@ HodlHub/
 
 ### Backend (`hodlhub-backend`)
 
-Create `backend/src/main/resources/application-local.properties` (gitignored) with your local PostgreSQL, mail, and reCAPTCHA settings, then run:
+Needs JDK 25 or newer. Create `backend/src/main/resources/application-local.properties` (gitignored) with your local PostgreSQL, mail, and reCAPTCHA settings, then run:
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
+
+Conventions and checks are in [backend/AGENTS.md](./backend/AGENTS.md).
 
 ### Frontend (`hodlhub-frontend`)
 

@@ -8,7 +8,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -16,7 +15,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "Holder")
-public class Holder {
+public class User {
   @Id
   @Column(name = "id")
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,11 +38,9 @@ public class Holder {
   @Column(name = "avatar_url")
   private String avatar;
 
-  @OneToMany(mappedBy = "holder")
+  @OneToMany(mappedBy = "user")
   @OrderBy("id")
   private List<Portfolio> portfolioList;
-
-  @Transient private String recaptchaToken;
 
   public int getId() {
     return id;
@@ -91,13 +88,5 @@ public class Holder {
 
   public void setPortfolioList(List<Portfolio> portfolioList) {
     this.portfolioList = portfolioList;
-  }
-
-  public String getRecaptchaToken() {
-    return recaptchaToken;
-  }
-
-  public void setRecaptchaToken(String recaptchaToken) {
-    this.recaptchaToken = recaptchaToken;
   }
 }

@@ -1,0 +1,52 @@
+# Backend Conventions
+
+The backend uses the same vocabulary as the [frontend](../frontend/AGENTS.md), so a concept has one name in the whole repository.
+
+## Structure
+
+```text
+com.example.hodlhub
+├── controller/     One per resource, named after its endpoint: HTTP in, HTTP out
+├── service/        Business logic and calls to other systems
+├── repository/     Spring Data interfaces
+├── model/          JPA entities and calculated models
+├── dto/request/    Request bodies, named <Resource>Input
+├── dto/response/   Response bodies, named <Resource>Response
+├── security/       Login handlers and the logged-in user
+├── config/         Spring configuration
+└── util/           API envelope, exceptions, validators
+```
+
+## Naming
+
+| Say | Not |
+| --- | --- |
+| `User` | `Holder`, `Profile` |
+| `Holding` | `Asset` |
+| `History` | `Chart` |
+| `create`, `update`, `delete` | `save` or `add`, `edit`, `remove` |
+
+- The database still says `Holder` and `holder_id`. Only `@Table` and `@JoinColumn` may use those names.
+- The API still says `/chart` in its history URL, and user-facing messages may use other words.
+- Models that belong to a resource start with its name: `PortfolioHolding`, `PortfolioStatistics`.
+
+## Code
+
+- DTOs are records. A response has a static `from(entity)` method. Never return an entity from a controller.
+- Dependencies come in through the constructor, into `final` fields. A single constructor needs no `@Autowired`.
+- Log with SLF4J: `private static final Logger log`. Never `System.out` or `printStackTrace`. Pass the exception as the last argument, and never log passwords, codes or tokens.
+- No wildcard imports. Spotless formats everything with google-java-format.
+
+## Tests
+
+- Controller tests use `@WebMvcTest`, extend `ControllerTest` and mock only the services, so requests pass through the real security config. Use `loggedIn()` for a logged-in user.
+- Test names are `method_Situation_Result`.
+- `HodlHubApplicationTests` starts the whole application and needs a running Postgres.
+
+## Checks
+
+```bash
+./mvnw spotless:apply && ./mvnw verify
+```
+
+`verify` runs the tests and the format check, as CI does. Never set `spring.sql.init.mode=always` on a database you want to keep: `schema.sql` starts by dropping the schema.

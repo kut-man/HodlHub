@@ -391,7 +391,7 @@
 			"response": []
 		},
 		{
-			"name": "Get holder",
+			"name": "Get user",
 			"event": [
 				{
 					"listen": "test",
@@ -433,7 +433,7 @@
 			"response": []
 		},
 		{
-			"name": "Edit holder",
+			"name": "Edit user",
 			"event": [
 				{
 					"listen": "test",

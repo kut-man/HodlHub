@@ -1,13 +1,10 @@
 package com.example.hodlhub.controller;
 
-import com.example.hodlhub.dto.request.RequestHolderDTO;
-import com.example.hodlhub.model.Holder;
+import com.example.hodlhub.dto.request.AuthRegistrationInput;
 import com.example.hodlhub.service.RegistrationService;
 import com.example.hodlhub.util.ApiResponse;
-import com.example.hodlhub.util.validators.HolderValidator;
+import com.example.hodlhub.util.validators.UserValidator;
 import jakarta.validation.Valid;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -20,35 +17,28 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/auth")
-public class AuthenticationController {
+public class AuthController {
 
   private final RegistrationService registrationService;
-  private final ModelMapper modelMapper;
-  private final HolderValidator holderValidator;
+  private final UserValidator userValidator;
 
-  @Autowired
-  public AuthenticationController(
-      RegistrationService registrationService,
-      ModelMapper modelMapper,
-      HolderValidator holderValidator) {
+  public AuthController(RegistrationService registrationService, UserValidator userValidator) {
     this.registrationService = registrationService;
-    this.modelMapper = modelMapper;
-    this.holderValidator = holderValidator;
+    this.userValidator = userValidator;
   }
 
   @PostMapping("/register")
   public ResponseEntity<ApiResponse<Void>> register(
-      @RequestBody @Valid RequestHolderDTO requestHolderDTO, BindingResult bindingResult) {
+      @RequestBody @Valid AuthRegistrationInput input, BindingResult bindingResult) {
 
-    Holder holder = modelMapper.map(requestHolderDTO, Holder.class);
-    holderValidator.validate(holder, bindingResult);
+    userValidator.validate(input, bindingResult);
     if (bindingResult.hasErrors()) {
       HttpStatus status = HttpStatus.BAD_REQUEST;
       ApiResponse<Void> response = new ApiResponse<>(status, bindingResult, "/portfolio");
       return new ResponseEntity<>(response, status);
     }
 
-    registrationService.registerHolder(holder);
+    registrationService.registerUser(input);
 
     HttpStatus status = HttpStatus.CREATED;
     ApiResponse<Void> response =

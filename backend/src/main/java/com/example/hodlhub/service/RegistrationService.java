@@ -1,16 +1,17 @@
 package com.example.hodlhub.service;
 
+import com.example.hodlhub.dto.request.AuthRegistrationInput;
 import com.example.hodlhub.model.EmailVerification;
-import com.example.hodlhub.model.Holder;
+import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.EmailVerificationRepository;
-import com.example.hodlhub.repository.HolderRepository;
+import com.example.hodlhub.repository.UserRepository;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
@@ -23,30 +24,31 @@ import org.springframework.web.client.RestClient;
 
 @Service
 public class RegistrationService {
+  private static final Logger log = LoggerFactory.getLogger(RegistrationService.class);
+  private static final String RECAPTCHA_VERIFY_URL =
+      "https://www.google.com/recaptcha/api/siteverify";
+
   private final RestClient restClient = RestClient.create();
-  private final HolderRepository holderRepository;
+  private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final EmailVerificationRepository emailVerificationRepository;
   private final EmailService emailService;
   private final String recaptchaSecret;
-  private static final String RECAPTCHA_VERIFY_URL =
-      "https://www.google.com/recaptcha/api/siteverify";
 
-  @Autowired
   public RegistrationService(
-      HolderRepository holderRepository,
+      UserRepository userRepository,
       PasswordEncoder passwordEncoder,
       EmailVerificationRepository emailVerificationRepository,
       EmailService emailService,
       @Value("${google.recaptcha.secret}") String recaptchaSecret) {
-    this.holderRepository = holderRepository;
+    this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.emailVerificationRepository = emailVerificationRepository;
     this.emailService = emailService;
     this.recaptchaSecret = recaptchaSecret;
   }
 
-  public boolean verifyRecaptchaToken(String token) {
+  private boolean verifyRecaptchaToken(String token) {
     try {
       MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
       params.add("secret", recaptchaSecret);
@@ -72,45 +74,32 @@ public class RegistrationService {
 
       return score != null && score >= threshold;
     } catch (Exception e) {
+      log.error("Failed to verify the reCAPTCHA token", e);
       return false;
     }
   }
 
   @Transactional
-  public void registerHolder(Holder holder) {
-    System.out.println("RegisterHolder is called!!!");
-    if (!verifyRecaptchaToken(holder.getRecaptchaToken())) {
+  public void registerUser(AuthRegistrationInput input) {
+    if (!verifyRecaptchaToken(input.recaptchaToken())) {
       throw new RecaptchaVerificationException("/auth");
     }
-    System.out.println("Recaptcha token verified.");
 
-    String encodedPassword = passwordEncoder.encode(holder.getPassword());
+    String encodedPassword = passwordEncoder.encode(input.password());
     String verificationCode = generateVerificationCode();
     LocalDateTime now = LocalDateTime.now();
 
-    Optional<EmailVerification> existingVerificationOpt =
-        emailVerificationRepository.findByEmail(holder.getEmail());
+    EmailVerification verification =
+        emailVerificationRepository.findByEmail(input.email()).orElseGet(EmailVerification::new);
+    verification.setEmail(input.email());
+    verification.setName(input.name());
+    verification.setEncodedPassword(encodedPassword);
+    verification.setVerificationCode(verificationCode);
+    verification.setCreatedAt(now);
+    verification.setExpiresAt(now.plusHours(24));
+    emailVerificationRepository.save(verification);
 
-    if (existingVerificationOpt.isPresent()) {
-      EmailVerification existingVerification = existingVerificationOpt.get();
-      existingVerification.setName(holder.getName());
-      existingVerification.setEncodedPassword(encodedPassword);
-      existingVerification.setVerificationCode(verificationCode);
-      existingVerification.setCreatedAt(now);
-      existingVerification.setExpiresAt(now.plusHours(24));
-      emailVerificationRepository.save(existingVerification);
-    } else {
-      EmailVerification verification = new EmailVerification();
-      verification.setEmail(holder.getEmail());
-      verification.setName(holder.getName());
-      verification.setEncodedPassword(encodedPassword);
-      verification.setVerificationCode(verificationCode);
-      verification.setCreatedAt(now);
-      verification.setExpiresAt(now.plusHours(24));
-      emailVerificationRepository.save(verification);
-    }
-
-    emailService.sendVerificationEmail(holder.getEmail(), verificationCode);
+    emailService.sendVerificationEmail(input.email(), verificationCode);
   }
 
   private String generateVerificationCode() {
@@ -121,7 +110,7 @@ public class RegistrationService {
 
   @Transactional
   public boolean verifyEmail(String email, String verificationCode) {
-    if (holderRepository.existsByEmail(email)) {
+    if (userRepository.existsByEmail(email)) {
       return true;
     }
 
@@ -135,12 +124,12 @@ public class RegistrationService {
     if (verification.getVerificationCode().equals(verificationCode)
         && verification.getExpiresAt().isAfter(LocalDateTime.now())) {
 
-      Holder holder = new Holder();
-      holder.setEmail(verification.getEmail());
-      holder.setName(verification.getName());
-      holder.setPassword(verification.getEncodedPassword());
+      User user = new User();
+      user.setEmail(verification.getEmail());
+      user.setName(verification.getName());
+      user.setPassword(verification.getEncodedPassword());
 
-      holderRepository.save(holder);
+      userRepository.save(user);
       emailVerificationRepository.delete(verification);
 
       return true;

@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.TreeMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -13,12 +15,13 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class BinanceApiClient {
+  private static final Logger log = LoggerFactory.getLogger(BinanceApiClient.class);
+
   private static final String BASE_URL = "https://api.binance.com/api/v3/klines";
   private final RestClient restClient = RestClient.create();
   private final ObjectMapper objectMapper;
 
   public BinanceApiClient(ObjectMapper objectMapper) {
-
     this.objectMapper = objectMapper;
   }
 
@@ -58,7 +61,6 @@ public class BinanceApiClient {
 
   private TreeMap<LocalDateTime, Double> fetchPrices(String url) {
     try {
-      System.out.println("Fetching prices from: " + url);
       String response = restClient.get().uri(url).retrieve().body(String.class);
       List<List<Object>> klineData = objectMapper.readValue(response, new TypeReference<>() {});
       TreeMap<LocalDateTime, Double> priceMap = new TreeMap<>();
@@ -74,7 +76,7 @@ public class BinanceApiClient {
 
       return priceMap;
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Failed to fetch price history from {}", url, e);
       return new TreeMap<>();
     }
   }

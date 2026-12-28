@@ -1,12 +1,10 @@
 package com.example.hodlhub.controller;
 
-import com.example.hodlhub.dto.request.RequestTransactionDTO;
-import com.example.hodlhub.model.Transaction;
-import com.example.hodlhub.security.HolderDetails;
+import com.example.hodlhub.dto.request.TransactionInput;
+import com.example.hodlhub.security.UserPrincipal;
 import com.example.hodlhub.service.TransactionService;
 import com.example.hodlhub.util.ApiResponse;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,23 +20,21 @@ public class TransactionController {
 
   private final TransactionService transactionService;
 
-  @Autowired
   public TransactionController(TransactionService transactionService) {
     this.transactionService = transactionService;
   }
 
   @PostMapping
-  public ResponseEntity<ApiResponse<Void>> add(
-      @RequestBody @Valid RequestTransactionDTO requestTransactionDTO,
+  public ResponseEntity<ApiResponse<Void>> createTransaction(
+      @RequestBody @Valid TransactionInput input,
       BindingResult bindingResult,
-      @AuthenticationPrincipal HolderDetails holderDetails) {
+      @AuthenticationPrincipal UserPrincipal principal) {
     if (bindingResult.hasErrors()) {
       HttpStatus status = HttpStatus.BAD_REQUEST;
       ApiResponse<Void> response = new ApiResponse<>(status, bindingResult, "/transaction");
       return new ResponseEntity<>(response, status);
     }
-    Transaction transaction = transactionService.mapToEntity(requestTransactionDTO);
-    transactionService.save(transaction, holderDetails.getUsername());
+    transactionService.create(input, principal.getUsername());
 
     HttpStatus status = HttpStatus.CREATED;
     ApiResponse<Void> response =

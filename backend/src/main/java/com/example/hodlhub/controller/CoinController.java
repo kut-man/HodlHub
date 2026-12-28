@@ -1,12 +1,9 @@
 package com.example.hodlhub.controller;
 
-import com.example.hodlhub.dto.response.ResponseCoinDTO;
-import com.example.hodlhub.model.Coin;
+import com.example.hodlhub.dto.response.CoinResponse;
 import com.example.hodlhub.service.CoinService;
 import com.example.hodlhub.util.ApiResponse;
 import java.util.List;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,22 +14,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/coin")
 public class CoinController {
   private final CoinService coinService;
-  private final ModelMapper modelMapper;
 
-  @Autowired
-  public CoinController(CoinService coinService, ModelMapper modelMapper) {
+  public CoinController(CoinService coinService) {
     this.coinService = coinService;
-    this.modelMapper = modelMapper;
   }
 
   @GetMapping
-  public ResponseEntity<ApiResponse<List<ResponseCoinDTO>>> getCoins() {
-    List<Coin> coinList = coinService.getCoinsWithPrices();
-    List<ResponseCoinDTO> coinDTOList =
-        coinList.stream().map(coin -> modelMapper.map(coin, ResponseCoinDTO.class)).toList();
+  public ResponseEntity<ApiResponse<List<CoinResponse>>> getCoins() {
+    List<CoinResponse> coins =
+        coinService.getCoinsWithPrices().stream().map(CoinResponse::from).toList();
 
     HttpStatus status = HttpStatus.OK;
-    ApiResponse<List<ResponseCoinDTO>> response = new ApiResponse<>(status, coinDTOList, "/coin");
+    ApiResponse<List<CoinResponse>> response = new ApiResponse<>(status, coins, "/coin");
 
     return new ResponseEntity<>(response, status);
   }
