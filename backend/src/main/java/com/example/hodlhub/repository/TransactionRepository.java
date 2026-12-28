@@ -18,7 +18,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Intege
           + "GROUP BY c.ticker")
   List<CoinNetAmountProjection> findNetAmountsByPortfolio(@Param("portfolioId") int portfolioId);
 
-  List<Transaction> findByPortfolioId(int portfolioId);
+  List<Transaction> findByPortfolioIdOrderByDateAscIdAsc(int portfolioId);
 
   List<Transaction> findByPortfolioIdAndCoin(int portfolioId, Coin coin);
 }

@@ -87,7 +87,8 @@ public class PortfolioService {
     List<PortfolioHolding> holdings = portfolioHoldingService.getHoldings(portfolio);
     portfolio.setHoldings(holdings);
 
-    List<Transaction> transactions = transactionRepository.findByPortfolioId(portfolio.getId());
+    List<Transaction> transactions =
+        transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(portfolio.getId());
     portfolio.setStatistics(portfolioStatisticsService.getStatistics(transactions, holdings));
 
     double totalAmount = calculateTotalAmount(holdings);
