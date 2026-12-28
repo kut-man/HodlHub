@@ -216,7 +216,9 @@ public class PortfolioHoldingService {
         amountHeld += transaction.getAmount();
       } else if (amountHeld > 0) {
         double amountSold = Math.min(transaction.getAmount(), amountHeld);
-        totalCost -= totalCost / amountHeld * amountSold;
+        double averagePricePaid = totalCost / amountHeld;
+        // Cross out what I once paid for the coins I no longer have.
+        totalCost -= averagePricePaid * amountSold;
         amountHeld -= amountSold;
       }
     }
