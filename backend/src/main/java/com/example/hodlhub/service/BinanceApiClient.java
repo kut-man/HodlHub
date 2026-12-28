@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.TreeMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -14,16 +14,12 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class BinanceApiClient {
-  private static final Logger log = LoggerFactory.getLogger(BinanceApiClient.class);
-
   private static final String BASE_URL = "https://api.binance.com/api/v3/klines";
   private final RestClient restClient = RestClient.create();
   private final ObjectMapper objectMapper;
-
-  public BinanceApiClient(ObjectMapper objectMapper) {
-    this.objectMapper = objectMapper;
-  }
 
   private String buildUrl(String symbol, String interval, int limit) {
     return UriComponentsBuilder.fromUriString(BASE_URL)

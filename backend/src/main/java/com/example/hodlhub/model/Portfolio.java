@@ -17,9 +17,13 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "Portfolio")
+@Getter
+@Setter
 public class Portfolio {
   @Id
   @Column(name = "id")
@@ -59,92 +63,4 @@ public class Portfolio {
 
   @OneToMany(mappedBy = "portfolio", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Transaction> transactionList;
-
-  public int getId() {
-    return id;
-  }
-
-  public void setId(int id) {
-    this.id = id;
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public void setName(String name) {
-    this.name = name;
-  }
-
-  public String getAvatar() {
-    return avatar;
-  }
-
-  public void setAvatar(String avatar) {
-    this.avatar = avatar;
-  }
-
-  public Double getTotalAmount() {
-    return totalAmount;
-  }
-
-  public void setTotalAmount(Double totalAmount) {
-    this.totalAmount = totalAmount;
-  }
-
-  public Double getValueChange24h() {
-    return valueChange24h;
-  }
-
-  public void setValueChange24h(Double valueChange24h) {
-    this.valueChange24h = valueChange24h;
-  }
-
-  public Double getValueChangePercentage24h() {
-    return valueChangePercentage24h;
-  }
-
-  public void setValueChangePercentage24h(Double valueChangePercentage24h) {
-    this.valueChangePercentage24h = valueChangePercentage24h;
-  }
-
-  public List<PortfolioHolding> getHoldings() {
-    return holdings;
-  }
-
-  public void setHoldings(List<PortfolioHolding> holdings) {
-    this.holdings = holdings;
-  }
-
-  public PortfolioStatistics getStatistics() {
-    return statistics;
-  }
-
-  public void setStatistics(PortfolioStatistics statistics) {
-    this.statistics = statistics;
-  }
-
-  public String getColor() {
-    return color;
-  }
-
-  public void setColor(String color) {
-    this.color = color;
-  }
-
-  public User getUser() {
-    return user;
-  }
-
-  public void setUser(User user) {
-    this.user = user;
-  }
-
-  public Date getCreated() {
-    return created;
-  }
-
-  public void setCreated(Date created) {
-    this.created = created;
-  }
 }

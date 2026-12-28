@@ -5,6 +5,7 @@ import com.example.hodlhub.service.RegistrationService;
 import com.example.hodlhub.util.ApiResponse;
 import com.example.hodlhub.util.validators.UserValidator;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -17,15 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
   private final RegistrationService registrationService;
   private final UserValidator userValidator;
-
-  public AuthController(RegistrationService registrationService, UserValidator userValidator) {
-    this.registrationService = registrationService;
-    this.userValidator = userValidator;
-  }
 
   @PostMapping("/register")
   public ResponseEntity<ApiResponse<Void>> register(

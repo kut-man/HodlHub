@@ -9,6 +9,7 @@ import com.example.hodlhub.service.PortfolioService;
 import com.example.hodlhub.util.ApiResponse;
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,16 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/portfolio")
+@RequiredArgsConstructor
 public class PortfolioController {
 
   private final PortfolioService portfolioService;
   private final PortfolioHistoryService portfolioHistoryService;
-
-  public PortfolioController(
-      PortfolioService portfolioService, PortfolioHistoryService portfolioHistoryService) {
-    this.portfolioService = portfolioService;
-    this.portfolioHistoryService = portfolioHistoryService;
-  }
 
   @PostMapping
   public ResponseEntity<ApiResponse<Void>> createPortfolio(

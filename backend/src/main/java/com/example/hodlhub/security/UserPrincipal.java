@@ -3,18 +3,16 @@ package com.example.hodlhub.security;
 import com.example.hodlhub.model.User;
 import java.util.Collection;
 import java.util.Collections;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+@RequiredArgsConstructor
 public class UserPrincipal implements UserDetails {
 
   private static final long serialVersionUID = 1L;
 
   private final User user;
-
-  public UserPrincipal(User user) {
-    this.user = user;
-  }
 
   @Override
   public String getUsername() {

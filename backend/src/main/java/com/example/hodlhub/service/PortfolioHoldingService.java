@@ -16,30 +16,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class PortfolioHoldingService {
-  private static final Logger log = LoggerFactory.getLogger(PortfolioHoldingService.class);
-
   private final RestClient restClient = RestClient.create();
   private final ObjectMapper objectMapper;
   private final TransactionRepository transactionRepository;
   private final BinanceApiClient binanceApiClient;
-
-  public PortfolioHoldingService(
-      ObjectMapper objectMapper,
-      TransactionRepository transactionRepository,
-      BinanceApiClient binanceApiClient) {
-    this.objectMapper = objectMapper;
-    this.transactionRepository = transactionRepository;
-    this.binanceApiClient = binanceApiClient;
-  }
 
   public List<PortfolioHolding> getHoldings(Portfolio portfolio) {
     List<Transaction> transactions = transactionRepository.findByPortfolioId(portfolio.getId());

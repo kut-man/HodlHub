@@ -13,9 +13,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import java.time.OffsetDateTime;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "Transaction")
+@Getter
+@Setter
 public class Transaction {
   @Id
   @Column(name = "id")
@@ -44,60 +48,4 @@ public class Transaction {
 
   @Column(name = "date")
   private OffsetDateTime date;
-
-  public int getId() {
-    return id;
-  }
-
-  public void setId(int id) {
-    this.id = id;
-  }
-
-  public TransactionType getTransactionType() {
-    return transactionType;
-  }
-
-  public void setTransactionType(TransactionType transactionType) {
-    this.transactionType = transactionType;
-  }
-
-  public double getAmount() {
-    return amount;
-  }
-
-  public void setAmount(double amount) {
-    this.amount = amount;
-  }
-
-  public Coin getCoin() {
-    return coin;
-  }
-
-  public void setCoin(Coin coin) {
-    this.coin = coin;
-  }
-
-  public float getPricePerCoin() {
-    return pricePerCoin;
-  }
-
-  public void setPricePerCoin(float pricePerCoin) {
-    this.pricePerCoin = pricePerCoin;
-  }
-
-  public Portfolio getPortfolio() {
-    return portfolio;
-  }
-
-  public void setPortfolio(Portfolio portfolio) {
-    this.portfolio = portfolio;
-  }
-
-  public OffsetDateTime getDate() {
-    return date;
-  }
-
-  public void setDate(OffsetDateTime date) {
-    this.date = date;
-  }
 }

@@ -21,9 +21,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class PortfolioHistoryService {
   private static final Map<String, TimeFrame> INTERVAL_MAP = new HashMap<>();
   private static final int MAX_DATA_POINTS = 300;
@@ -52,17 +54,6 @@ public class PortfolioHistoryService {
   private final UserService userService;
   private final PortfolioService portfolioService;
   private final BinanceApiClient binanceApiClient;
-
-  public PortfolioHistoryService(
-      TransactionRepository transactionRepository,
-      UserService userService,
-      PortfolioService portfolioService,
-      BinanceApiClient binanceApiClient) {
-    this.transactionRepository = transactionRepository;
-    this.userService = userService;
-    this.portfolioService = portfolioService;
-    this.binanceApiClient = binanceApiClient;
-  }
 
   public List<PortfolioHistoryPoint> getPortfolioHistory(
       int portfolioId, String email, String interval) {

@@ -23,9 +23,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class PortfolioService {
   private final PortfolioRepository portfolioRepository;
   private final TransactionRepository transactionRepository;
@@ -33,21 +35,6 @@ public class PortfolioService {
   private final UserService userService;
   private final PortfolioStatisticsService portfolioStatisticsService;
   private final PortfolioHoldingService portfolioHoldingService;
-
-  public PortfolioService(
-      PortfolioRepository portfolioRepository,
-      UserService userService,
-      TransactionRepository transactionRepository,
-      CoinRepository coinRepository,
-      PortfolioStatisticsService portfolioStatisticsService,
-      PortfolioHoldingService portfolioHoldingService) {
-    this.portfolioRepository = portfolioRepository;
-    this.userService = userService;
-    this.transactionRepository = transactionRepository;
-    this.coinRepository = coinRepository;
-    this.portfolioStatisticsService = portfolioStatisticsService;
-    this.portfolioHoldingService = portfolioHoldingService;
-  }
 
   public void create(PortfolioInput input, String email) {
     Portfolio portfolio = new Portfolio();
