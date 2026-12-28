@@ -7,19 +7,15 @@ import com.example.hodlhub.repository.CoinRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class CoinService {
 
   private final CoinRepository coinRepository;
   private final PortfolioHoldingService portfolioHoldingService;
-
-  public CoinService(
-      CoinRepository coinRepository, PortfolioHoldingService portfolioHoldingService) {
-    this.coinRepository = coinRepository;
-    this.portfolioHoldingService = portfolioHoldingService;
-  }
 
   public Coin getCoinByTicker(String ticker) {
     return coinRepository.findByTicker(ticker).orElse(null);

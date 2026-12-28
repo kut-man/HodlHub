@@ -5,6 +5,7 @@ import com.example.hodlhub.security.UserPrincipal;
 import com.example.hodlhub.service.TransactionService;
 import com.example.hodlhub.util.ApiResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,13 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/transaction")
+@RequiredArgsConstructor
 public class TransactionController {
 
   private final TransactionService transactionService;
-
-  public TransactionController(TransactionService transactionService) {
-    this.transactionService = transactionService;
-  }
 
   @PostMapping
   public ResponseEntity<ApiResponse<Void>> createTransaction(

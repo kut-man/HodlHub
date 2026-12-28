@@ -8,9 +8,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "Coin")
+@Getter
+@Setter
 public class Coin {
   @Id
   @Column(name = "id")
@@ -26,36 +30,4 @@ public class Coin {
   private String ticker;
 
   @Transient private Double currentPrice;
-
-  public int getId() {
-    return id;
-  }
-
-  public void setId(int id) {
-    this.id = id;
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public void setName(String name) {
-    this.name = name;
-  }
-
-  public String getTicker() {
-    return ticker;
-  }
-
-  public void setTicker(String ticker) {
-    this.ticker = ticker;
-  }
-
-  public Double getCurrentPrice() {
-    return currentPrice;
-  }
-
-  public void setCurrentPrice(Double currentPrice) {
-    this.currentPrice = currentPrice;
-  }
 }

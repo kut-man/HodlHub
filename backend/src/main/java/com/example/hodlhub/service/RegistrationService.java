@@ -10,8 +10,7 @@ import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
@@ -23,8 +22,8 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 @Service
+@Slf4j
 public class RegistrationService {
-  private static final Logger log = LoggerFactory.getLogger(RegistrationService.class);
   private static final String RECAPTCHA_VERIFY_URL =
       "https://www.google.com/recaptcha/api/siteverify";
 

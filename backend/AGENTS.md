@@ -34,8 +34,9 @@ com.example.hodlhub
 
 - DTOs are records. A response has a static `from(entity)` method. Never return an entity from a controller.
 - A record prints all its fields, and Spring logs request bodies at debug level. A record with a secret overrides `toString()` to leave it out.
-- Dependencies come in through the constructor, into `final` fields. A single constructor needs no `@Autowired`.
-- Log with SLF4J: `private static final Logger log`. Never `System.out` or `printStackTrace`. Pass the exception as the last argument, and never log passwords, codes or tokens.
+- Lombok writes the boilerplate, with four annotations only: `@Getter` and `@Setter` on models, `@RequiredArgsConstructor` and `@Slf4j` on Spring classes. Never `@Data` or `@ToString`: they print secrets and loop forever on entities that point at each other.
+- Dependencies come in through the constructor, into `final` fields. Write the constructor by hand only when a parameter needs `@Value`.
+- Log with `@Slf4j`. Never `System.out` or `printStackTrace`. Pass the exception as the last argument, and never log passwords, codes or tokens.
 - No wildcard imports. Spotless formats everything with google-java-format.
 
 ## Tests

@@ -12,25 +12,16 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class TransactionService {
   private final TransactionRepository transactionRepository;
   private final PortfolioService portfolioService;
   private final CoinService coinService;
   private final UserService userService;
-
-  public TransactionService(
-      TransactionRepository transactionRepository,
-      PortfolioService portfolioService,
-      CoinService coinService,
-      UserService userService) {
-    this.transactionRepository = transactionRepository;
-    this.portfolioService = portfolioService;
-    this.coinService = coinService;
-    this.userService = userService;
-  }
 
   private Transaction toEntity(TransactionInput input) {
     Transaction transaction = new Transaction();
