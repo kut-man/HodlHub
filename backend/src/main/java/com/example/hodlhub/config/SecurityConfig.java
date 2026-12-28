@@ -3,7 +3,6 @@ package com.example.hodlhub.config;
 import com.example.hodlhub.security.CustomAuthenticationFailureHandler;
 import com.example.hodlhub.security.CustomAuthenticationSuccessHandler;
 import com.example.hodlhub.util.ApiResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
 import java.util.Arrays;
@@ -22,6 +21,7 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity

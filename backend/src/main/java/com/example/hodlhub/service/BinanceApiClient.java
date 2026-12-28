@@ -1,19 +1,20 @@
 package com.example.hodlhub.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.TreeMap;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class BinanceApiClient {
   private static final String BASE_URL = "https://api.binance.com/api/v3/klines";
+  private final RestClient restClient = RestClient.create();
   private final ObjectMapper objectMapper;
 
   public BinanceApiClient(ObjectMapper objectMapper) {
@@ -58,8 +59,7 @@ public class BinanceApiClient {
   private TreeMap<LocalDateTime, Double> fetchPrices(String url) {
     try {
       System.out.println("Fetching prices from: " + url);
-      RestTemplate restTemplate = new RestTemplate();
-      String response = restTemplate.getForObject(url, String.class);
+      String response = restClient.get().uri(url).retrieve().body(String.class);
       List<List<Object>> klineData = objectMapper.readValue(response, new TypeReference<>() {});
       TreeMap<LocalDateTime, Double> priceMap = new TreeMap<>();
 

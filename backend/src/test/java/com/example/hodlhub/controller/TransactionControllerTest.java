@@ -13,7 +13,7 @@ import com.example.hodlhub.dto.request.RequestTransactionDTO;
 import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.service.TransactionService;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 

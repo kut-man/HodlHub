@@ -8,8 +8,6 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import com.example.hodlhub.util.enums.TransactionType;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -20,11 +18,14 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class HoldingService {
 
+  private final RestClient restClient = RestClient.create();
   private final ObjectMapper objectMapper;
   private final TransactionRepository transactionRepository;
   private final BinanceApiClient binanceApiClient;
@@ -116,7 +117,6 @@ public class HoldingService {
   }
 
   public Map<String, Double> fetchPricesForTickers(List<String> tradingPair) {
-    RestTemplate restTemplate = new RestTemplate();
     if (tradingPair.isEmpty()) return Collections.emptyMap();
 
     String symbolsParam =
@@ -126,7 +126,7 @@ public class HoldingService {
     String url = "https://testnet.binance.vision/api/v3/ticker/price?symbols=" + symbolsParam;
     System.out.println(url);
     try {
-      String response = restTemplate.getForObject(url, String.class);
+      String response = restClient.get().uri(url).retrieve().body(String.class);
       return parsePricesFromResponse(response);
     } catch (Exception e) {
       e.printStackTrace();

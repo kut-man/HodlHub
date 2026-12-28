@@ -12,16 +12,18 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class RegistrationService {
+  private final RestClient restClient = RestClient.create();
   private final HolderRepository holderRepository;
   private final PasswordEncoder passwordEncoder;
   private final EmailVerificationRepository emailVerificationRepository;
@@ -45,16 +47,19 @@ public class RegistrationService {
   }
 
   public boolean verifyRecaptchaToken(String token) {
-    RestTemplate restTemplate = new RestTemplate();
     try {
       MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
       params.add("secret", recaptchaSecret);
       params.add("response", token);
 
-      ResponseEntity<Map> response =
-          restTemplate.postForEntity(RECAPTCHA_VERIFY_URL, params, Map.class);
-
-      Map<String, Object> body = response.getBody();
+      Map<String, Object> body =
+          restClient
+              .post()
+              .uri(RECAPTCHA_VERIFY_URL)
+              .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+              .body(params)
+              .retrieve()
+              .body(new ParameterizedTypeReference<>() {});
 
       boolean success = Boolean.TRUE.equals(body.get("success"));
 
