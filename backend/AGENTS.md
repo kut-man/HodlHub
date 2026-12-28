@@ -33,6 +33,7 @@ com.example.hodlhub
 ## Code
 
 - DTOs are records. A response has a static `from(entity)` method. Never return an entity from a controller.
+- A record prints all its fields, and Spring logs request bodies at debug level. A record with a secret overrides `toString()` to leave it out.
 - Dependencies come in through the constructor, into `final` fields. A single constructor needs no `@Autowired`.
 - Log with SLF4J: `private static final Logger log`. Never `System.out` or `printStackTrace`. Pass the exception as the last argument, and never log passwords, codes or tokens.
 - No wildcard imports. Spotless formats everything with google-java-format.

@@ -15,4 +15,11 @@ public record AuthRegistrationInput(
         @Size(min = 8, message = "Password should be at least 8 characters!")
         @Pattern(regexp = ".*\\d.*", message = "Password must contain at least one number!")
         String password,
-    @NotBlank(message = "reCAPTCHA verification is required!") String recaptchaToken) {}
+    @NotBlank(message = "reCAPTCHA verification is required!") String recaptchaToken) {
+
+  // Spring logs request bodies at debug level, so the password and token must stay out.
+  @Override
+  public String toString() {
+    return "AuthRegistrationInput[name=" + name + ", email=" + email + "]";
+  }
+}
