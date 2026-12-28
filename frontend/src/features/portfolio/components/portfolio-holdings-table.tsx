@@ -25,6 +25,7 @@ import {
 import { getCoinIcon } from "@/features/coin/utils/get-coin-icon";
 import type { PortfolioHolding } from "@/features/portfolio/types";
 import { formatPercent } from "@/utils/format-percent";
+import { formatQuantity } from "@/utils/format-quantity";
 import { formatUsd } from "@/utils/format-usd";
 import { PortfolioBalanceLabel } from "./portfolio-balance-label";
 import { PortfolioHoldingActionsMenu } from "./portfolio-holding-actions-menu";
@@ -110,7 +111,7 @@ const columns: PortfolioHoldingsTableColumn[] = [
         />
         <PortfolioQuantityLabel
           className="text-xs text-muted-foreground"
-          quantity={`${holding.quantity} ${holding.ticker}`}
+          quantity={`${formatQuantity(holding.quantity)} ${holding.ticker}`}
         />
       </div>
     ),
