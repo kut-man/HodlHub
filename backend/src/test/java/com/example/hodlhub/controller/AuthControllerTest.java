@@ -4,7 +4,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,19 +36,6 @@ class AuthControllerTest extends ControllerTest {
   @MockitoBean private UserRepository userRepository;
 
   @Test
-  void register_ValidInput_ReturnsCreated() throws Exception {
-    mockMvc
-        .perform(
-            post("/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(VALID_REGISTRATION))
-        .andExpect(status().isCreated());
-
-    verify(registrationService)
-        .registerUser(new AuthRegistrationInput("Test User", EMAIL, "password1", "token"));
-  }
-
-  @Test
   void register_TakenEmail_ReturnsBadRequest() throws Exception {
     when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
 
@@ -62,15 +48,5 @@ class AuthControllerTest extends ControllerTest {
         .andExpect(jsonPath("$.errors[0].message").value("This email is taken!"));
 
     verify(registrationService, never()).registerUser(any(AuthRegistrationInput.class));
-  }
-
-  @Test
-  void verifyEmail_WrongCode_ReturnsBadRequest() throws Exception {
-    when(registrationService.verifyEmail(EMAIL, "000000")).thenReturn(false);
-
-    mockMvc
-        .perform(get("/auth/verify-email").param("email", EMAIL).param("code", "000000"))
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.message").value("Invalid or expired verification code"));
   }
 }

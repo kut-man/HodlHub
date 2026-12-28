@@ -39,6 +39,7 @@ com.example.hodlhub
 
 ## Tests
 
+- Test our own rules: security, validation, calculations and queries. Don't test that a controller returns what a mock was told to return.
 - Controller tests use `@WebMvcTest`, extend `ControllerTest` and mock only the services, so requests pass through the real security config. Use `loggedIn()` for a logged-in user.
 - Test names are `method_Situation_Result`.
 - `HodlHubApplicationTests` starts the whole application and needs a running Postgres.
