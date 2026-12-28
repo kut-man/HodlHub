@@ -105,6 +105,7 @@ export function AuthRegistrationForm({ onSuccess }: AuthRegistrationFormProps) {
             validate: (value) =>
               new TextEncoder().encode(value).length <= 72 ||
               "Password is too long",
+            deps: ["repeatPassword"],
           })}
           id="register-password"
           label="Password"
