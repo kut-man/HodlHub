@@ -64,6 +64,7 @@ export function PortfolioForm({
           autoComplete="off"
           placeholder="e.g. Main Portfolio"
           errorMessage={errors.name?.message}
+          autoFocus
         />
       </FieldGroup>
 

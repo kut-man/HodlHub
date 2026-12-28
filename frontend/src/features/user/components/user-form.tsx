@@ -64,6 +64,7 @@ export function UserForm({
           autoComplete="name"
           placeholder="Your display name"
           errorMessage={errors.name?.message}
+          autoFocus
         />
       </FieldGroup>
 
