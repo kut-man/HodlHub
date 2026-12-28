@@ -68,7 +68,8 @@ public class PortfolioHistoryService {
             .getByIdAndUserId(portfolioId, user.getId())
             .orElseThrow(() -> new PortfolioNotExistsException("/portfolio"));
 
-    List<Transaction> transactions = transactionRepository.findByPortfolioId(portfolio.getId());
+    List<Transaction> transactions =
+        transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(portfolio.getId());
     if (transactions.isEmpty()) {
       return Collections.emptyList();
     }

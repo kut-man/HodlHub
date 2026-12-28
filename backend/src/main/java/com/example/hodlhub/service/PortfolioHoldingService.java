@@ -33,7 +33,8 @@ public class PortfolioHoldingService {
   private final BinanceApiClient binanceApiClient;
 
   public List<PortfolioHolding> getHoldings(Portfolio portfolio) {
-    List<Transaction> transactions = transactionRepository.findByPortfolioId(portfolio.getId());
+    List<Transaction> transactions =
+        transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(portfolio.getId());
     List<CoinNetAmountProjection> coinNetAmountProjectionList =
         transactionRepository.findNetAmountsByPortfolio(portfolio.getId());
 
@@ -203,16 +204,23 @@ public class PortfolioHoldingService {
 
   public double calculateAverageCostBasis(List<Transaction> transactions, String ticker) {
     double totalCost = 0.0;
-    double totalAmountBought = 0.0;
+    double amountHeld = 0.0;
 
     for (Transaction transaction : transactions) {
-      if (transaction.getTransactionType() == TransactionType.BUY
-          && transaction.getCoin().getTicker().equals(ticker)) {
+      if (!transaction.getCoin().getTicker().equals(ticker)) {
+        continue;
+      }
+
+      if (transaction.getTransactionType() == TransactionType.BUY) {
         totalCost += transaction.getPricePerCoin() * transaction.getAmount();
-        totalAmountBought += transaction.getAmount();
+        amountHeld += transaction.getAmount();
+      } else if (amountHeld > 0) {
+        double amountSold = Math.min(transaction.getAmount(), amountHeld);
+        totalCost -= totalCost / amountHeld * amountSold;
+        amountHeld -= amountSold;
       }
     }
 
-    return totalAmountBought > 0 ? totalCost / totalAmountBought : 0.0;
+    return amountHeld > 0 ? totalCost / amountHeld : 0.0;
   }
 }
