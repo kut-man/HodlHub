@@ -24,10 +24,10 @@ JavaScript numbers hold only about 16 digits, and turn tiny ones into `5e-7`. An
 
 A moment is ISO 8601 text with an offset: `"2026-01-10T15:45:00Z"`. The frontend shows it in the user's time zone.
 
-Two places don't follow this yet. Don't copy them:
+These places don't follow this yet. Don't copy them:
 
 - The `date` of a transaction request is the text of JavaScript's `Date.toString()`.
-- The dates of the portfolio history have no offset.
+- The dates of the portfolio history, and the `timestamp` of every response, have no offset.
 
 ## Responses
 
