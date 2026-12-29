@@ -20,5 +20,5 @@ public interface TransactionRepository extends JpaRepository<Transaction, Intege
 
   List<Transaction> findByPortfolioIdOrderByDateAscIdAsc(int portfolioId);
 
-  List<Transaction> findByPortfolioIdAndCoin(int portfolioId, Coin coin);
+  List<Transaction> findByPortfolioIdAndCoinOrderById(int portfolioId, Coin coin);
 }

@@ -131,7 +131,7 @@ public class PortfolioService {
               .orElseThrow(() -> new CoinNotExistsException("/portfolio"));
 
       List<Transaction> transactions =
-          transactionRepository.findByPortfolioIdAndCoin(portfolioId, coin);
+          transactionRepository.findByPortfolioIdAndCoinOrderById(portfolioId, coin);
 
       if (transactions.isEmpty()) {
         throw new ResourceNotFoundException(
