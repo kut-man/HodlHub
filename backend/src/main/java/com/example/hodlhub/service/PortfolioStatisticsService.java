@@ -51,7 +51,7 @@ public class PortfolioStatisticsService {
 
     for (Transaction transaction : transactions) {
       if (transaction.getTransactionType() == TransactionType.BUY) {
-        double cost = transaction.getAmount() * transaction.getPricePerCoin();
+        double cost = transaction.getAmount().multiply(transaction.getPricePerCoin()).doubleValue();
         totalCost += cost;
       }
     }

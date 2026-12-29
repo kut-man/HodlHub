@@ -18,6 +18,7 @@ import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.enums.TransactionType;
 import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -63,9 +64,9 @@ class TransactionServiceTest {
         .create(
             new TransactionInput(
                 "sell",
-                amount,
+                BigDecimal.valueOf(amount),
                 "BTC",
-                100,
+                BigDecimal.TEN,
                 1,
                 "Mon Jan 05 2026 12:00:00 GMT+0000 (Coordinated Universal Time)"),
             "test@example.com");
@@ -74,7 +75,7 @@ class TransactionServiceTest {
   private static Transaction transaction(TransactionType type, double amount, String day) {
     Transaction transaction = new Transaction();
     transaction.setTransactionType(type);
-    transaction.setAmount(amount);
+    transaction.setAmount(BigDecimal.valueOf(amount));
     transaction.setDate(OffsetDateTime.parse(day + "T12:00:00Z"));
     return transaction;
   }

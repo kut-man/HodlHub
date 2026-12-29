@@ -18,6 +18,7 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import com.example.hodlhub.util.enums.TransactionType;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -52,14 +53,14 @@ class PortfolioHoldingServiceTest {
     assertThat(holdings.getFirst().getPlPercentValue()).isEqualTo(50);
   }
 
-  private static Transaction transaction(TransactionType type, float price) {
+  private static Transaction transaction(TransactionType type, long price) {
     Coin coin = new Coin();
     coin.setTicker("BTC");
     Transaction transaction = new Transaction();
     transaction.setCoin(coin);
     transaction.setTransactionType(type);
-    transaction.setAmount(1);
-    transaction.setPricePerCoin(price);
+    transaction.setAmount(BigDecimal.ONE);
+    transaction.setPricePerCoin(BigDecimal.valueOf(price));
     return transaction;
   }
 }

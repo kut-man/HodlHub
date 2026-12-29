@@ -188,7 +188,7 @@ public class PortfolioService {
 
     for (Transaction transaction : recentTransactions) {
       String ticker = transaction.getCoin().getTicker();
-      double amount = transaction.getAmount();
+      double amount = transaction.getAmount().doubleValue();
 
       if (transaction.getTransactionType() == TransactionType.BUY) {
         netAmounts24hAgo.put(ticker, netAmounts24hAgo.getOrDefault(ticker, 0.0) - amount);

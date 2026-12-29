@@ -78,11 +78,10 @@ public class TransactionService {
 
     BigDecimal amountHeld = BigDecimal.ZERO;
     for (Transaction transaction : history) {
-      BigDecimal amount = BigDecimal.valueOf(transaction.getAmount());
       amountHeld =
           transaction.getTransactionType() == TransactionType.BUY
-              ? amountHeld.add(amount)
-              : amountHeld.subtract(amount);
+              ? amountHeld.add(transaction.getAmount())
+              : amountHeld.subtract(transaction.getAmount());
       if (amountHeld.signum() < 0) throw new NotEnoughCoinsException("/transaction");
     }
   }

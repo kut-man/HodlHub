@@ -119,7 +119,7 @@ public class PortfolioHistoryService {
     Map<String, Double> holdings = new HashMap<>();
     for (Transaction t : relevantTransactions) {
       String coin = t.getCoin().getTicker();
-      double amount = t.getAmount();
+      double amount = t.getAmount().doubleValue();
 
       switch (t.getTransactionType()) {
         case BUY:

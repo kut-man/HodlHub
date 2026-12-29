@@ -37,6 +37,7 @@ com.example.hodlhub
 - Lombok writes the boilerplate, with four annotations only: `@Getter` and `@Setter` on models, `@RequiredArgsConstructor` on classes whose constructor only stores its parameters, and `@Slf4j` on classes that log. Never `@Data` or `@ToString`: they print secrets and loop forever on entities that point at each other.
 - Dependencies come in through the constructor, into `final` fields. Write the constructor by hand only when a parameter needs `@Value`.
 - Log with `@Slf4j`. Never `System.out` or `printStackTrace`. Pass the exception as the last argument, and never log passwords, codes or tokens.
+- Amounts and prices that people enter are `BigDecimal`. Live market prices, and values calculated from them, are `double`.
 - No wildcard imports. Spotless formats everything with google-java-format.
 
 ## Tests
