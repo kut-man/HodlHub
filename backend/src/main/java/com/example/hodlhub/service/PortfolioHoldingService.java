@@ -9,7 +9,7 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -51,7 +51,7 @@ public class PortfolioHoldingService {
       String tradingPair = ticker + BASE_CURRENCY;
       double quantity = projection.getNetAmount();
 
-      Map<LocalDateTime, Double> pricesMap =
+      Map<Instant, Double> pricesMap =
           binanceApiClient.fetchHistoricalPrices(tradingPair, "1h", 168); // 168 hours (7 days)
 
       if (pricesMap.isEmpty()) {

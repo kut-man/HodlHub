@@ -19,7 +19,7 @@ import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import com.example.hodlhub.util.enums.TransactionType;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -39,7 +39,7 @@ class PortfolioHoldingServiceTest {
     when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
         .thenReturn(List.of(transaction(BUY, 1000), transaction(SELL, 1500)));
     when(binanceApiClient.fetchHistoricalPrices(anyString(), anyString(), anyInt()))
-        .thenReturn(new TreeMap<>(Map.of(LocalDateTime.now(), 3000.0)));
+        .thenReturn(new TreeMap<>(Map.of(Instant.now(), 3000.0)));
     PortfolioHoldingService service =
         spy(
             new PortfolioHoldingService(

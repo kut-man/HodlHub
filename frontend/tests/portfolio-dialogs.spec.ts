@@ -122,6 +122,7 @@ test.describe("with a long quantity", () => {
 
     expect((await saved).postDataJSON()).toMatchObject({
       amount: LONG_QUANTITY,
+      date: "2025-10-01T10:00:00.000Z",
     });
   });
 });
