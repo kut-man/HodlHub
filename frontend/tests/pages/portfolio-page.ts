@@ -17,7 +17,9 @@ export class PortfolioPage {
   readonly removeMenuItem: Locator;
   readonly transactionsTab: Locator;
   readonly transactionRows: Locator;
-  readonly removeTransactionButton: Locator;
+  readonly transactionActionsButton: Locator;
+  readonly editTransactionMenuItem: Locator;
+  readonly removeTransactionMenuItem: Locator;
   readonly historyChartLabel: Locator;
   readonly lastHoldingIcon: Locator;
   readonly noTransactionsMessage: Locator;
@@ -57,8 +59,14 @@ export class PortfolioPage {
 
     this.transactionsTab = page.getByRole("tab", { name: "Transactions" });
     this.transactionRows = page.locator("tbody tr");
-    this.removeTransactionButton = page.getByRole("button", {
-      name: "Remove BTC purchase from Oct 1, 2025",
+    this.transactionActionsButton = page.getByRole("button", {
+      name: "Actions for BTC purchase from Oct 1, 2025",
+    });
+    this.editTransactionMenuItem = this.actionsMenu.getByRole("menuitem", {
+      name: "Edit Transaction",
+    });
+    this.removeTransactionMenuItem = this.actionsMenu.getByRole("menuitem", {
+      name: "Remove Transaction",
     });
 
     this.historyChartLabel = page.getByText("$100K");
@@ -108,9 +116,18 @@ export class PortfolioPage {
     await this.transactionsTab.click();
   }
 
+  /** Opens the dialog and waits for the coin list, which could change the price. */
+  async openEditTransactionDialog() {
+    await this.openTransactions();
+    await this.transactionActionsButton.click();
+    await this.editTransactionMenuItem.click();
+    await expect(this.transactionDialog.coinField).toHaveValue("Bitcoin (BTC)");
+  }
+
   async openRemoveTransactionDialog() {
     await this.openTransactions();
-    await this.removeTransactionButton.click();
+    await this.transactionActionsButton.click();
+    await this.removeTransactionMenuItem.click();
   }
 
   /** Opens the dialog and waits for the default coin. */

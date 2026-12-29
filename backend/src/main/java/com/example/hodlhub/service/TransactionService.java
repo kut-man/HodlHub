@@ -79,12 +79,27 @@ public class TransactionService {
     return transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(portfolioId).reversed();
   }
 
+  public void update(int id, TransactionInput input, String email) {
+    Transaction current = getTransaction(id, email);
+    Transaction updated = toEntity(input);
+    updated.setId(id);
+    updated.setPortfolio(current.getPortfolio());
+    updated.setCoin(current.getCoin());
+
+    List<Transaction> history = getCoinHistory(current);
+    List<Transaction> updatedHistory =
+        history.stream().map(other -> other.getId() == id ? updated : other).toList();
+    // Old portfolios can already have sold too much, and must still be able to fix a mistake.
+    if (hasEnoughCoins(history) && !hasEnoughCoins(updatedHistory)) {
+      throw new NotEnoughCoinsException(
+          "With this change, a sale would have more coins than you had. Please check the quantity and the date.",
+          "/transaction");
+    }
+    transactionRepository.save(updated);
+  }
+
   public void delete(int id, String email) {
-    Transaction transaction =
-        transactionRepository
-            .findByIdAndPortfolioUserEmail(id, email)
-            .orElseThrow(
-                () -> new ResourceNotFoundException("Transaction not found!", "/transaction"));
+    Transaction transaction = getTransaction(id, email);
 
     if (transaction.getTransactionType() == TransactionType.BUY) {
       List<Transaction> remaining =
@@ -96,6 +111,12 @@ public class TransactionService {
       }
     }
     transactionRepository.delete(transaction);
+  }
+
+  private Transaction getTransaction(int id, String email) {
+    return transactionRepository
+        .findByIdAndPortfolioUserEmail(id, email)
+        .orElseThrow(() -> new ResourceNotFoundException("Transaction not found!", "/transaction"));
   }
 
   private List<Transaction> getCoinHistory(Transaction transaction) {

@@ -12,8 +12,9 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { CoinSelect } from "@/features/coin/components/coin-select";
-import { useTransactionCreate } from "@/features/transaction/hooks/use-transaction-create";
+import { useTransactionSave } from "@/features/transaction/hooks/use-transaction-save";
 import type {
+  Transaction,
   TransactionFormValues,
   TransactionType,
 } from "@/features/transaction/types";
@@ -26,6 +27,7 @@ interface TransactionFormProps {
   type: TransactionType;
   portfolioId: number;
   defaultTicker?: string;
+  transaction?: Transaction;
   onSuccess: () => void;
 }
 
@@ -33,6 +35,7 @@ export function TransactionForm({
   type,
   portfolioId,
   defaultTicker,
+  transaction,
   onSuccess,
 }: TransactionFormProps) {
   const {
@@ -41,8 +44,17 @@ export function TransactionForm({
     register,
     handleSubmit,
     formState: { errors, isSubmitted },
-  } = useForm<TransactionFormValues>({ defaultValues: { date: new Date() } });
-  const { mutate, isPending, error } = useTransactionCreate();
+  } = useForm<TransactionFormValues>({
+    defaultValues: transaction
+      ? {
+          coin: { ticker: transaction.ticker },
+          amount: transaction.amount,
+          pricePerCoin: transaction.pricePerCoin,
+          date: new Date(transaction.date),
+        }
+      : { date: new Date() },
+  });
+  const { mutate, isPending, error } = useTransactionSave(transaction?.id);
 
   const [amount, pricePerCoin] = useWatch({
     control,
@@ -90,9 +102,12 @@ export function TransactionForm({
               <FieldLabel htmlFor="coin">Asset</FieldLabel>
               <CoinSelect
                 id="coin"
-                defaultTicker={defaultTicker}
+                defaultTicker={transaction?.ticker ?? defaultTicker}
                 isInvalid={invalid}
+                isDisabled={Boolean(transaction)}
                 onCoinChange={(coin) => {
+                  // An edit keeps its coin and the price that was paid.
+                  if (transaction) return;
                   field.onChange(coin);
                   setValue("pricePerCoin", coin.currentPrice, {
                     shouldValidate: isSubmitted,
@@ -140,7 +155,11 @@ export function TransactionForm({
 
       <DialogFooter>
         <FormSubmitButton isPending={isPending}>
-          {type === "buy" ? "Add Buy Transaction" : "Add Sell Transaction"}
+          {transaction
+            ? "Save Changes"
+            : type === "buy"
+              ? "Add Buy Transaction"
+              : "Add Sell Transaction"}
         </FormSubmitButton>
       </DialogFooter>
     </form>

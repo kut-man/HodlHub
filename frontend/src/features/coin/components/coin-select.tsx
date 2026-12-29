@@ -20,6 +20,7 @@ interface CoinSelectProps {
   onCoinChange: (coin: Coin) => void;
   defaultTicker?: string;
   isInvalid?: boolean;
+  isDisabled?: boolean;
 }
 
 export function CoinSelect({
@@ -27,6 +28,7 @@ export function CoinSelect({
   onCoinChange,
   defaultTicker,
   isInvalid,
+  isDisabled,
 }: CoinSelectProps) {
   const [selectedCoin, setSelectedCoin] = useState<Coin>();
   const { data: coins, isPending, isError, refetch } = useCoinList();
@@ -102,7 +104,7 @@ export function CoinSelect({
         onKeyDown={handleKeyDown}
         id={id}
         className="w-full"
-        disabled={isPending}
+        disabled={isPending || isDisabled}
         aria-invalid={isInvalid}
         placeholder={isPending ? "Loading assets..." : "Search assets..."}
       />

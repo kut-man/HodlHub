@@ -12,13 +12,21 @@ import type { Transaction } from "@/features/transaction/types";
 import { formatQuantity } from "@/utils/format-quantity";
 import { formatUsd } from "@/utils/format-usd";
 import { maskValue } from "@/utils/mask-value";
-import { TransactionDeleteButton } from "./transaction-delete-button";
+import { TransactionActionsMenu } from "./transaction-actions-menu";
 
 type TransactionTableColumn = ComponentProps<
   typeof DataTable<Transaction>
 >["columns"][number];
 
-function createColumns(isBalanceVisible: boolean): TransactionTableColumn[] {
+interface TransactionTableProps {
+  portfolioId: number;
+  isBalanceVisible: boolean;
+}
+
+function createColumns({
+  portfolioId,
+  isBalanceVisible,
+}: TransactionTableProps): TransactionTableColumn[] {
   return [
     {
       accessorKey: "name",
@@ -89,17 +97,13 @@ function createColumns(isBalanceVisible: boolean): TransactionTableColumn[] {
       id: "actions",
       header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
-        <div className="flex justify-end">
-          <TransactionDeleteButton transaction={row.original} />
-        </div>
+        <TransactionActionsMenu
+          portfolioId={portfolioId}
+          transaction={row.original}
+        />
       ),
     },
   ];
-}
-
-interface TransactionTableProps {
-  portfolioId: number;
-  isBalanceVisible: boolean;
 }
 
 export function TransactionTable({
@@ -113,8 +117,8 @@ export function TransactionTable({
   } = useTransactionList(portfolioId);
 
   const columns = useMemo(
-    () => createColumns(isBalanceVisible),
-    [isBalanceVisible]
+    () => createColumns({ portfolioId, isBalanceVisible }),
+    [portfolioId, isBalanceVisible]
   );
 
   if (isError) {
