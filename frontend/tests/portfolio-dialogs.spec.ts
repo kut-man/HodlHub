@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { COINS } from "./support/mock-data";
+import { COINS, TRANSACTIONS } from "./support/mock-data";
 
 test.beforeEach(async ({ portfolioPage }) => {
   await portfolioPage.gotoLoaded();
@@ -70,4 +70,32 @@ test("remove portfolio confirmation", async ({ portfolioPage }) => {
   await expect(portfolioPage.removeDialog).toHaveScreenshot(
     "remove-portfolio-dialog.png"
   );
+});
+
+test("remove transaction confirmation", async ({ portfolioPage }) => {
+  await portfolioPage.openRemoveTransactionDialog();
+
+  await expect(portfolioPage.removeDialog).toHaveScreenshot(
+    "remove-transaction-dialog.png"
+  );
+});
+
+test("remove transaction dialog keeps its transaction when the list changes", async ({
+  page,
+  portfolioPage,
+}) => {
+  await portfolioPage.openRemoveTransactionDialog();
+  await expect(portfolioPage.removeDialog).toContainText("BTC purchase");
+
+  await page.route("**/api/transaction?*", (route) =>
+    route.fulfill({ json: { data: TRANSACTIONS.slice(1) } })
+  );
+  const refreshed = page.waitForResponse("**/api/transaction?*");
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }))
+  );
+  await refreshed;
+
+  await expect(portfolioPage.transactionRows).toHaveCount(3);
+  await expect(portfolioPage.removeDialog).toContainText("BTC purchase");
 });

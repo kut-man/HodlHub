@@ -5,6 +5,7 @@ import type {
   PortfolioHolding,
   PortfolioSummary,
 } from "@/features/portfolio/types";
+import type { Transaction } from "@/features/transaction/types";
 import type { User } from "@/features/user/types";
 
 export const NOW = new Date("2026-01-15T12:00:00Z");
@@ -127,3 +128,42 @@ export const SOLD_PORTFOLIO: Portfolio = {
     totalValue: 0,
   })),
 };
+
+export const TRANSACTIONS: Transaction[] = [
+  {
+    id: 4,
+    transactionType: "sell",
+    ticker: "BTC",
+    name: "Bitcoin",
+    amount: 0.2,
+    pricePerCoin: 92_000,
+    date: "2026-01-10T15:45:00Z",
+  },
+  {
+    id: 3,
+    transactionType: "buy",
+    ticker: "SOL",
+    name: "Solana",
+    amount: 50,
+    pricePerCoin: 230,
+    date: "2025-12-20T08:05:00Z",
+  },
+  {
+    id: 2,
+    transactionType: "buy",
+    ticker: "ETH",
+    name: "Ethereum",
+    amount: 10,
+    pricePerCoin: 2_900,
+    date: "2025-11-03T18:20:00Z",
+  },
+  {
+    id: 1,
+    transactionType: "buy",
+    ticker: "BTC",
+    name: "Bitcoin",
+    amount: 1,
+    pricePerCoin: 60_000,
+    date: "2025-10-01T09:30:00Z",
+  },
+];

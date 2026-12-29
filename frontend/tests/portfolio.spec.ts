@@ -19,6 +19,15 @@ test.describe("with holdings", () => {
     });
   });
 
+  test("transactions", async ({ page, portfolioPage }) => {
+    await portfolioPage.openTransactions();
+
+    await expect(portfolioPage.removeTransactionButton).toBeVisible();
+    await expect(page).toHaveScreenshot("portfolio-transactions.png", {
+      fullPage: true,
+    });
+  });
+
   test("toggled sidebar", async ({ page, portfolioPage }) => {
     await portfolioPage.toggleSidebar();
 
@@ -56,6 +65,20 @@ test.describe("with everything sold", () => {
 
     await expect(portfolioPage.noAssetsMessage).toBeVisible();
     await expect(page).toHaveScreenshot("portfolio-sold.png", {
+      fullPage: true,
+    });
+  });
+});
+
+test.describe("while transactions load", () => {
+  test.use({ responses: { "/transaction": "pending" } });
+
+  test("transactions skeleton", async ({ page, portfolioPage }) => {
+    await portfolioPage.gotoLoaded();
+    await portfolioPage.openTransactions();
+
+    await expect(portfolioPage.transactionRows).toHaveCount(1);
+    await expect(page).toHaveScreenshot("portfolio-transactions-loading.png", {
       fullPage: true,
     });
   });

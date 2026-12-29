@@ -4,6 +4,7 @@ import {
   PORTFOLIO,
   PORTFOLIO_HISTORY,
   PORTFOLIOS,
+  TRANSACTIONS,
   USER,
 } from "./mock-data";
 
@@ -18,6 +19,7 @@ const DEFAULT_RESPONSES: MockResponses = {
   "/portfolio": { data: PORTFOLIOS },
   "/portfolio/1": { data: PORTFOLIO },
   "/portfolio/1/chart/1d": { data: PORTFOLIO_HISTORY },
+  "/transaction": { data: TRANSACTIONS },
 };
 
 const AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="#8b5cf6"/></svg>`;

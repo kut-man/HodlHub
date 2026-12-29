@@ -5,6 +5,11 @@ public class NotEnoughCoinsException extends RuntimeException {
       "Not enough coins to sell! Please check the quantity and the date.";
   private final String path;
 
+  public NotEnoughCoinsException(String message, String path) {
+    super(message);
+    this.path = path;
+  }
+
   public NotEnoughCoinsException(String path) {
     super(DEFAULT_MESSAGE);
     this.path = path;
