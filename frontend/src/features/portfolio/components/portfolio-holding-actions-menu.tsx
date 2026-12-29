@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { usePortfolio } from "@/features/portfolio/hooks/use-portfolio";
 import { usePortfolioContext } from "@/features/portfolio/hooks/use-portfolio-context";
 import { usePortfolioHoldingDelete } from "@/features/portfolio/hooks/use-portfolio-holding-delete";
 import type { PortfolioHolding } from "@/features/portfolio/types";
@@ -22,7 +23,8 @@ interface PortfolioHoldingActionsMenuProps {
 export function PortfolioHoldingActionsMenu({
   holding: { name, ticker },
 }: PortfolioHoldingActionsMenuProps) {
-  const { portfolio } = usePortfolioContext();
+  const { portfolio, isBalanceVisible } = usePortfolioContext();
+  const { data: portfolioDetails } = usePortfolio(portfolio?.id);
   const [isTransactionDialogOpen, setIsTransactionDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { mutate, isPending, error, reset } = usePortfolioHoldingDelete();
@@ -73,6 +75,8 @@ export function PortfolioHoldingActionsMenu({
         onOpenChange={setIsTransactionDialogOpen}
         portfolioId={portfolio.id}
         defaultTicker={ticker}
+        holdings={portfolioDetails?.holdings}
+        isBalanceVisible={isBalanceVisible}
       />
 
       <ConfirmationDialog

@@ -18,3 +18,8 @@ export interface TransactionFormValues extends Pick<
   coin: Coin;
   date: Date;
 }
+
+export interface TransactionHolding {
+  ticker: string;
+  quantity: number;
+}

@@ -3,6 +3,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { DateTimePicker } from "@/components/shared/date-time-picker";
 import { FormErrorAlert } from "@/components/shared/form-error-alert";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DialogFooter } from "@/components/ui/dialog";
 import {
@@ -15,9 +16,12 @@ import { CoinSelect } from "@/features/coin/components/coin-select";
 import { useTransactionCreate } from "@/features/transaction/hooks/use-transaction-create";
 import type {
   TransactionFormValues,
+  TransactionHolding,
   TransactionType,
 } from "@/features/transaction/types";
+import { formatQuantity } from "@/utils/format-quantity";
 import { formatUsd } from "@/utils/format-usd";
+import { maskValue } from "@/utils/mask-value";
 import { TransactionFields } from "./transaction-fields";
 
 const MAX_TRANSACTION_VALUE = 1_000_000_000;
@@ -26,6 +30,8 @@ interface TransactionFormProps {
   type: TransactionType;
   portfolioId: number;
   defaultTicker?: string;
+  holdings?: TransactionHolding[];
+  isBalanceVisible?: boolean;
   onSuccess: () => void;
 }
 
@@ -33,23 +39,40 @@ export function TransactionForm({
   type,
   portfolioId,
   defaultTicker,
+  holdings,
+  isBalanceVisible = true,
   onSuccess,
 }: TransactionFormProps) {
   const {
     control,
     setValue,
     register,
+    trigger,
     handleSubmit,
     formState: { errors, isSubmitted },
   } = useForm<TransactionFormValues>({ defaultValues: { date: new Date() } });
   const { mutate, isPending, error } = useTransactionCreate();
 
-  const [amount, pricePerCoin] = useWatch({
+  const [amount, pricePerCoin, coin] = useWatch({
     control,
-    name: ["amount", "pricePerCoin"],
+    name: ["amount", "pricePerCoin", "coin"],
   });
   const totalValue = amount && pricePerCoin ? amount * pricePerCoin : 0;
   const isOverLimit = totalValue > MAX_TRANSACTION_VALUE;
+
+  const findHolding = (ticker?: string) =>
+    holdings?.find((holding) => holding.ticker === ticker);
+  const selectedHolding = findHolding(coin?.ticker);
+
+  const validateQuantity = (
+    quantity: number,
+    values: TransactionFormValues
+  ) => {
+    const holding = findHolding(values.coin?.ticker);
+    return (
+      !holding || quantity <= holding.quantity || `Not enough ${holding.ticker}`
+    );
+  };
 
   const handleTransaction = handleSubmit(({ coin, date, ...values }) => {
     if (isOverLimit) return;
@@ -97,6 +120,7 @@ export function TransactionForm({
                   setValue("pricePerCoin", coin.currentPrice, {
                     shouldValidate: isSubmitted,
                   });
+                  if (isSubmitted) trigger("amount");
                 }}
               />
               {invalid ? <FieldError>{error?.message}</FieldError> : null}
@@ -104,7 +128,38 @@ export function TransactionForm({
           )}
         />
 
-        <TransactionFields register={register} errors={errors} />
+        <TransactionFields
+          register={register}
+          errors={errors}
+          validateQuantity={validateQuantity}
+          quantityDescription={
+            selectedHolding ? (
+              <span className="flex items-center justify-between gap-2">
+                <span className="truncate tabular-nums">
+                  You have{" "}
+                  {maskValue(
+                    `${formatQuantity(selectedHolding.quantity)} ${selectedHolding.ticker}`,
+                    isBalanceVisible
+                  )}
+                </span>
+                {selectedHolding.quantity > 0 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    onClick={() =>
+                      setValue("amount", selectedHolding.quantity, {
+                        shouldValidate: true,
+                      })
+                    }
+                  >
+                    Max
+                  </Button>
+                ) : null}
+              </span>
+            ) : null
+          }
+        />
 
         <Controller
           control={control}

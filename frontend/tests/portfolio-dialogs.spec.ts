@@ -27,6 +27,15 @@ test.describe("transaction dialog", () => {
     );
   });
 
+  test("selling too much", async ({ portfolioPage: { transactionDialog } }) => {
+    await transactionDialog.sell("3");
+
+    await expect(transactionDialog.notEnoughCoinsError).toBeVisible();
+    await expect(transactionDialog.root).toHaveScreenshot(
+      "transaction-dialog-sell-errors.png"
+    );
+  });
+
   test("coin list", async ({ page, portfolioPage: { transactionDialog } }) => {
     await transactionDialog.openCoinList();
 

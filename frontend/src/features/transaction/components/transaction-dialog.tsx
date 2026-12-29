@@ -8,6 +8,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { TransactionHolding } from "@/features/transaction/types";
 import { TransactionForm } from "./transaction-form";
 
 interface TransactionDialogProps {
@@ -16,6 +17,8 @@ interface TransactionDialogProps {
   onOpenChange: (open: boolean) => void;
   portfolioId: number;
   defaultTicker?: string;
+  holdings?: TransactionHolding[];
+  isBalanceVisible?: boolean;
 }
 
 export function TransactionDialog({
@@ -24,6 +27,8 @@ export function TransactionDialog({
   onOpenChange,
   portfolioId,
   defaultTicker,
+  holdings,
+  isBalanceVisible,
 }: TransactionDialogProps) {
   const formProps = {
     portfolioId,
@@ -50,7 +55,12 @@ export function TransactionDialog({
             <TransactionForm type="buy" {...formProps} />
           </TabsContent>
           <TabsContent value="sell" className="mt-4">
-            <TransactionForm type="sell" {...formProps} />
+            <TransactionForm
+              type="sell"
+              holdings={holdings}
+              isBalanceVisible={isBalanceVisible}
+              {...formProps}
+            />
           </TabsContent>
         </Tabs>
       </DialogContent>

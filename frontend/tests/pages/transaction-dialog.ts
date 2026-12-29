@@ -7,7 +7,10 @@ export class TransactionDialog {
   readonly dateButton: Locator;
   readonly timeField: Locator;
   readonly submitButton: Locator;
+  readonly sellTab: Locator;
+  readonly sellButton: Locator;
   readonly futureTimeError: Locator;
+  readonly notEnoughCoinsError: Locator;
   readonly coinOptions: Locator;
   readonly calendar: Locator;
 
@@ -20,6 +23,11 @@ export class TransactionDialog {
     this.submitButton = this.root.getByRole("button", {
       name: "Add Buy Transaction",
     });
+    this.sellTab = this.root.getByRole("tab", { name: "Sell" });
+    this.sellButton = this.root.getByRole("button", {
+      name: "Add Sell Transaction",
+    });
+    this.notEnoughCoinsError = this.root.getByText("Not enough BTC");
     this.futureTimeError = this.root.getByText("Can't be in the future");
     this.coinOptions = page.getByRole("option");
     this.calendar = page.getByRole("grid");
@@ -31,6 +39,12 @@ export class TransactionDialog {
 
   async openCalendar() {
     await this.dateButton.click();
+  }
+
+  async sell(quantity: string) {
+    await this.sellTab.click();
+    await this.quantityField.fill(quantity);
+    await this.sellButton.click();
   }
 
   async submit({ quantity, time }: { quantity: string; time: string }) {

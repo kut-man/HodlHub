@@ -3,6 +3,8 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { usePortfolio } from "@/features/portfolio/hooks/use-portfolio";
+import { usePortfolioContext } from "@/features/portfolio/hooks/use-portfolio-context";
 import type { PortfolioSummary } from "@/features/portfolio/types";
 import { TransactionDialog } from "@/features/transaction/components/transaction-dialog";
 import { PortfolioActionsMenu } from "./portfolio-actions-menu";
@@ -18,6 +20,8 @@ export function PortfolioToolbar({
   isChartGridVisible,
   onChartGridVisibleChange,
 }: PortfolioToolbarProps) {
+  const { isBalanceVisible } = usePortfolioContext();
+  const { data: portfolioDetails } = usePortfolio(portfolio.id);
   const [isTransactionDialogOpen, setIsTransactionDialogOpen] = useState(false);
 
   return (
@@ -51,6 +55,8 @@ export function PortfolioToolbar({
         open={isTransactionDialogOpen}
         onOpenChange={setIsTransactionDialogOpen}
         portfolioId={portfolio.id}
+        holdings={portfolioDetails?.holdings}
+        isBalanceVisible={isBalanceVisible}
       />
 
       <PortfolioActionsMenu portfolio={portfolio} />
