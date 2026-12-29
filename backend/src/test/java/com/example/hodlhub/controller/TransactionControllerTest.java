@@ -37,6 +37,22 @@ class TransactionControllerTest extends ControllerTest {
   }
 
   @Test
+  void createTransaction_UnreadableDate_ReturnsMessageForUser() throws Exception {
+    mockMvc
+        .perform(
+            post("/transaction")
+                .with(loggedIn())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"date\": \"Thu Oct 01 2026 11:30:00 GMT+0200\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.message")
+                .value("We couldn't read your request. Please reload the page and try again."));
+
+    verifyNoInteractions(transactionService);
+  }
+
+  @Test
   void createTransaction_FutureDate_ReturnsItsMessage() throws Exception {
     mockMvc
         .perform(

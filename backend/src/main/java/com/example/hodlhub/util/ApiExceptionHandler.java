@@ -6,8 +6,10 @@ import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -58,6 +60,18 @@ public class ApiExceptionHandler {
       EmailSendingException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
+    return new ResponseEntity<>(response, status);
+  }
+
+  // For example a date in the wrong format, from a page that was open during an update.
+  @ExceptionHandler(value = {HttpMessageNotReadableException.class})
+  public ResponseEntity<ApiResponse<Void>> handleUnreadableRequest(HttpServletRequest request) {
+    HttpStatus status = HttpStatus.BAD_REQUEST;
+    ApiResponse<Void> response =
+        new ApiResponse<>(
+            status,
+            "We couldn't read your request. Please reload the page and try again.",
+            request.getRequestURI());
     return new ResponseEntity<>(response, status);
   }
 
