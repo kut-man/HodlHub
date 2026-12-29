@@ -95,6 +95,30 @@ test("edit transaction accepts a quantity with a leading zero", async ({
   expect((await saved).postDataJSON()).toMatchObject({ amount: "011" });
 });
 
+test.describe("with a tiny quantity", () => {
+  test.use({
+    responses: {
+      "/transaction": {
+        data: TRANSACTIONS.map((transaction) =>
+          transaction.id === 1 ? { ...transaction, amount: 5e-7 } : transaction
+        ),
+      },
+    },
+  });
+
+  test("edit transaction saves a changed time", async ({
+    page,
+    portfolioPage,
+  }) => {
+    await portfolioPage.openEditTransactionDialog();
+
+    const saved = page.waitForRequest("**/api/transaction/1");
+    await portfolioPage.transactionDialog.saveTime("10:00");
+
+    expect((await saved).postDataJSON()).toMatchObject({ amount: "0.0000005" });
+  });
+});
+
 test("remove transaction confirmation", async ({ portfolioPage }) => {
   await portfolioPage.openRemoveTransactionDialog();
 

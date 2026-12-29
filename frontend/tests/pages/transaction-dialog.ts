@@ -44,6 +44,14 @@ export class TransactionDialog {
     await this.saveButton.click();
   }
 
+  /** Passes through the quantity first, as someone using the Tab key would. */
+  async saveTime(time: string) {
+    await this.quantityField.focus();
+    await this.quantityField.blur();
+    await this.timeField.fill(time);
+    await this.saveButton.click();
+  }
+
   async submit({ quantity, time }: { quantity: string; time: string }) {
     await this.quantityField.fill(quantity);
     await this.timeField.fill(time);

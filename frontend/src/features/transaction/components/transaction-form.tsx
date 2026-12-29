@@ -23,6 +23,14 @@ import { TransactionFields } from "./transaction-fields";
 
 const MAX_TRANSACTION_VALUE = 1_000_000_000;
 
+// Plain String() writes tiny numbers as 5e-7, which the fields refuse.
+function toFieldValue(value: number) {
+  return value.toLocaleString("en-US", {
+    useGrouping: false,
+    maximumFractionDigits: 9,
+  });
+}
+
 interface TransactionFormProps {
   type: TransactionType;
   portfolioId: number;
@@ -48,8 +56,8 @@ export function TransactionForm({
     defaultValues: transaction
       ? {
           coin: { ticker: transaction.ticker },
-          amount: transaction.amount,
-          pricePerCoin: transaction.pricePerCoin,
+          amount: toFieldValue(transaction.amount),
+          pricePerCoin: toFieldValue(transaction.pricePerCoin),
           date: new Date(transaction.date),
         }
       : { date: new Date() },
@@ -60,7 +68,7 @@ export function TransactionForm({
     control,
     name: ["amount", "pricePerCoin"],
   });
-  const totalValue = amount && pricePerCoin ? amount * pricePerCoin : 0;
+  const totalValue = Number(amount ?? 0) * Number(pricePerCoin ?? 0);
   const isOverLimit = totalValue > MAX_TRANSACTION_VALUE;
 
   const handleTransaction = handleSubmit(({ coin, date, ...values }) => {
@@ -109,7 +117,7 @@ export function TransactionForm({
                   // An edit keeps its coin and the price that was paid.
                   if (transaction) return;
                   field.onChange(coin);
-                  setValue("pricePerCoin", coin.currentPrice, {
+                  setValue("pricePerCoin", toFieldValue(coin.currentPrice), {
                     shouldValidate: isSubmitted,
                   });
                 }}
