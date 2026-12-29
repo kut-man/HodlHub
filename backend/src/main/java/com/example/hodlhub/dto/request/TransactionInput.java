@@ -10,13 +10,13 @@ public record TransactionInput(
     @ValidTransactionType String transactionType,
     @NotNull(message = "Transaction amount is empty!")
         @Min(value = 0, message = "Transaction amount is negative!")
-        @Digits(integer = 9, fraction = 9, message = "Transaction amount has too many digits!")
+        @Digits(integer = 15, fraction = 9, message = "Transaction amount has too many digits!")
         BigDecimal amount,
     @NotNull(message = "Transaction coin is empty!") String coin,
     @NotNull(message = "Transaction price per coin is empty!")
         @Min(value = 0, message = "Transaction price per coin is negative!")
         @Digits(
-            integer = 9,
+            integer = 15,
             fraction = 9,
             message = "Transaction price per coin has too many digits!")
         BigDecimal pricePerCoin,
