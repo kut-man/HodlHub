@@ -153,7 +153,7 @@ public class PortfolioService {
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
       String ticker = projection.getCoinTicker();
       String tradingPair = ticker + BASE_CURRENCY;
-      double quantity = projection.getNetAmount().doubleValue();
+      double quantity = projection.getNetAmount();
       double currentPrice = allCoinPricesMap.get(tradingPair);
       totalAmount += quantity * currentPrice;
     }
@@ -181,14 +181,14 @@ public class PortfolioService {
     Map<String, Double> netAmounts24hAgo = new HashMap<>();
 
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
-      netAmounts24hAgo.put(projection.getCoinTicker(), projection.getNetAmount().doubleValue());
+      netAmounts24hAgo.put(projection.getCoinTicker(), projection.getNetAmount());
     }
 
     List<Transaction> recentTransactions = getTransactionsInLast24Hours(transactions);
 
     for (Transaction transaction : recentTransactions) {
       String ticker = transaction.getCoin().getTicker();
-      double amount = transaction.getAmount().doubleValue();
+      double amount = transaction.getAmount();
 
       if (transaction.getTransactionType() == TransactionType.BUY) {
         netAmounts24hAgo.put(ticker, netAmounts24hAgo.getOrDefault(ticker, 0.0) - amount);

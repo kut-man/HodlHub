@@ -9,7 +9,6 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import java.io.IOException;
-import java.math.MathContext;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,7 +49,7 @@ public class PortfolioHoldingService {
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
       String ticker = projection.getCoinTicker();
       String tradingPair = ticker + BASE_CURRENCY;
-      double quantity = projection.getNetAmount().doubleValue();
+      double quantity = projection.getNetAmount();
 
       Map<LocalDateTime, Double> pricesMap =
           binanceApiClient.fetchHistoricalPrices(tradingPair, "1h", 168); // 168 hours (7 days)
@@ -77,20 +76,15 @@ public class PortfolioHoldingService {
 
       PortfolioPosition position = positions.get(ticker);
       double averagePurchasePrice =
-          position.amountHeld().signum() > 0
-              ? position
-                  .totalCost()
-                  .divide(position.amountHeld(), MathContext.DECIMAL128)
-                  .doubleValue()
-              : 0;
+          position.amountHeld() > 0 ? position.totalCost() / position.amountHeld() : 0;
 
       double totalValue = quantity * allCoinPricesMap.get(tradingPair);
       double totalCost = averagePurchasePrice * quantity;
 
       double unrealizedProfit = quantity > 0 ? totalValue - totalCost : 0;
-      double profitLoss = position.realizedProfit().doubleValue() + unrealizedProfit;
-      double totalSpent = position.totalSpent().doubleValue();
-      double plPercentValue = totalSpent > 0 ? (profitLoss / totalSpent) * 100 : 0.0;
+      double profitLoss = position.realizedProfit() + unrealizedProfit;
+      double plPercentValue =
+          position.totalSpent() > 0 ? (profitLoss / position.totalSpent()) * 100 : 0.0;
 
       PortfolioHolding holding = new PortfolioHolding();
       holding.setTicker(ticker);

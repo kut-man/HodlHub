@@ -18,7 +18,6 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import com.example.hodlhub.util.enums.TransactionType;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +32,7 @@ class PortfolioHoldingServiceTest {
     BinanceApiClient binanceApiClient = mock();
     CoinNetAmountProjection netAmount = mock();
     when(netAmount.getCoinTicker()).thenReturn("BTC");
-    when(netAmount.getNetAmount()).thenReturn(BigDecimal.ZERO);
+    when(netAmount.getNetAmount()).thenReturn(0.0);
     when(transactionRepository.findNetAmountsByPortfolio(anyInt())).thenReturn(List.of(netAmount));
     when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
         .thenReturn(List.of(transaction(BUY, 1000), transaction(SELL, 1500)));
@@ -53,14 +52,14 @@ class PortfolioHoldingServiceTest {
     assertThat(holdings.getFirst().getPlPercentValue()).isEqualTo(50);
   }
 
-  private static Transaction transaction(TransactionType type, int price) {
+  private static Transaction transaction(TransactionType type, float price) {
     Coin coin = new Coin();
     coin.setTicker("BTC");
     Transaction transaction = new Transaction();
     transaction.setCoin(coin);
     transaction.setTransactionType(type);
-    transaction.setAmount(BigDecimal.ONE);
-    transaction.setPricePerCoin(BigDecimal.valueOf(price));
+    transaction.setAmount(1);
+    transaction.setPricePerCoin(price);
     return transaction;
   }
 }
