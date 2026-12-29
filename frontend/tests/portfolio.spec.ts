@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { PORTFOLIO } from "./support/mock-data";
+import { PORTFOLIO, SOLD_PORTFOLIO } from "./support/mock-data";
 
 test.describe("with holdings", () => {
   test.beforeEach(async ({ portfolioPage }) => {
@@ -45,6 +45,19 @@ test.describe("without holdings", () => {
 
     await expect(portfolioPage.noTransactionsMessage).toBeVisible();
     await expect(page).toHaveScreenshot("portfolio-empty.png");
+  });
+});
+
+test.describe("with everything sold", () => {
+  test.use({ responses: { "/portfolio/1": { data: SOLD_PORTFOLIO } } });
+
+  test("sold holdings", async ({ page, portfolioPage }) => {
+    await portfolioPage.gotoLoaded();
+
+    await expect(portfolioPage.noAssetsMessage).toBeVisible();
+    await expect(page).toHaveScreenshot("portfolio-sold.png", {
+      fullPage: true,
+    });
   });
 });
 

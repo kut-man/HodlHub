@@ -4,15 +4,14 @@ import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
 
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.PortfolioHolding;
+import com.example.hodlhub.model.PortfolioPosition;
 import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
-import com.example.hodlhub.util.enums.TransactionType;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -31,6 +30,7 @@ public class PortfolioHoldingService {
   private final ObjectMapper objectMapper;
   private final TransactionRepository transactionRepository;
   private final BinanceApiClient binanceApiClient;
+  private final PortfolioPositionService portfolioPositionService;
 
   public List<PortfolioHolding> getHoldings(Portfolio portfolio) {
     List<Transaction> transactions =
@@ -43,18 +43,13 @@ public class PortfolioHoldingService {
     List<String> tickers = getTickers(coinNetAmountProjectionList);
     Map<String, Double> allCoinPricesMap = fetchPricesForTickers(tickers);
 
-    Map<String, Double> realizedProfit = calculateRealizedProfit(transactions);
-    Map<String, Double> unrealizedProfit =
-        calculateUnrealizedProfit(transactions, coinNetAmountProjectionList, allCoinPricesMap);
+    Map<String, PortfolioPosition> positions =
+        portfolioPositionService.calculatePositions(transactions);
 
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
       String ticker = projection.getCoinTicker();
       String tradingPair = ticker + BASE_CURRENCY;
       double quantity = projection.getNetAmount();
-
-      if (quantity == 0) {
-        continue;
-      }
 
       Map<LocalDateTime, Double> pricesMap =
           binanceApiClient.fetchHistoricalPrices(tradingPair, "1h", 168); // 168 hours (7 days)
@@ -79,16 +74,17 @@ public class PortfolioHoldingService {
           ((allCoinPricesMap.get(tradingPair) - price24hAgo) / price24hAgo) * 100;
       double priceChange7d = ((allCoinPricesMap.get(tradingPair) - price7dAgo) / price7dAgo) * 100;
 
+      PortfolioPosition position = positions.get(ticker);
       double averagePurchasePrice =
-          calculateAverageCostBasis(transactions, projection.getCoinTicker());
+          position.amountHeld() > 0 ? position.totalCost() / position.amountHeld() : 0;
 
       double totalValue = quantity * allCoinPricesMap.get(tradingPair);
-
-      double profitLoss =
-          realizedProfit.getOrDefault(ticker, 0.0) + unrealizedProfit.getOrDefault(ticker, 0.0);
-
       double totalCost = averagePurchasePrice * quantity;
-      double plPercentValue = (totalCost != 0) ? (profitLoss / totalCost) * 100 : 0.0;
+
+      double unrealizedProfit = quantity > 0 ? totalValue - totalCost : 0;
+      double profitLoss = position.realizedProfit() + unrealizedProfit;
+      double plPercentValue =
+          position.totalSpent() > 0 ? (profitLoss / position.totalSpent()) * 100 : 0.0;
 
       PortfolioHolding holding = new PortfolioHolding();
       holding.setTicker(ticker);
@@ -139,90 +135,5 @@ public class PortfolioHoldingService {
         .map(CoinNetAmountProjection::getCoinTicker)
         .map(ticker -> ticker + BASE_CURRENCY)
         .toList();
-  }
-
-  public Map<String, Double> calculateRealizedProfit(List<Transaction> transactions) {
-    Map<String, Double> realizedProfitByCoin = new HashMap<>();
-    Map<String, Double> totalCostBasisPerCoin = new HashMap<>();
-    Map<String, Double> totalAmountBoughtPerCoin = new HashMap<>();
-
-    for (Transaction transaction : transactions) {
-      String ticker = transaction.getCoin().getTicker();
-
-      if (transaction.getTransactionType() == TransactionType.BUY) {
-        totalCostBasisPerCoin.put(
-            ticker,
-            totalCostBasisPerCoin.getOrDefault(ticker, 0.0)
-                + transaction.getPricePerCoin() * transaction.getAmount());
-        totalAmountBoughtPerCoin.put(
-            ticker, totalAmountBoughtPerCoin.getOrDefault(ticker, 0.0) + transaction.getAmount());
-
-      } else if (transaction.getTransactionType() == TransactionType.SELL) {
-        double amountSold = transaction.getAmount();
-        double sellingPrice = transaction.getPricePerCoin();
-
-        double totalCostBasis = totalCostBasisPerCoin.getOrDefault(ticker, 0.0);
-        double totalAmountBought = totalAmountBoughtPerCoin.getOrDefault(ticker, 0.0);
-
-        if (totalAmountBought > 0) {
-          double averageCostBasis = totalCostBasis / totalAmountBought;
-          double realizedProfit = (sellingPrice * amountSold) - (averageCostBasis * amountSold);
-          realizedProfitByCoin.put(
-              ticker, realizedProfitByCoin.getOrDefault(ticker, 0.0) + realizedProfit);
-
-          totalCostBasisPerCoin.put(ticker, totalCostBasis - (averageCostBasis * amountSold));
-          totalAmountBoughtPerCoin.put(ticker, totalAmountBought - amountSold);
-        }
-      }
-    }
-
-    return realizedProfitByCoin;
-  }
-
-  public Map<String, Double> calculateUnrealizedProfit(
-      List<Transaction> transactions,
-      List<CoinNetAmountProjection> projections,
-      Map<String, Double> priceMap) {
-    Map<String, Double> unrealizedProfitByCoin = new HashMap<>();
-
-    for (CoinNetAmountProjection projection : projections) {
-      String ticker = projection.getCoinTicker();
-      double amountHeld = projection.getNetAmount();
-
-      if (amountHeld > 0) {
-        double currentMarketPrice = priceMap.get(ticker + BASE_CURRENCY);
-        double averageCostBasis = calculateAverageCostBasis(transactions, ticker);
-
-        double unrealizedProfit =
-            (currentMarketPrice * amountHeld) - (averageCostBasis * amountHeld);
-        unrealizedProfitByCoin.put(ticker, unrealizedProfit);
-      }
-    }
-
-    return unrealizedProfitByCoin;
-  }
-
-  public double calculateAverageCostBasis(List<Transaction> transactions, String ticker) {
-    double totalCost = 0.0;
-    double amountHeld = 0.0;
-
-    for (Transaction transaction : transactions) {
-      if (!transaction.getCoin().getTicker().equals(ticker)) {
-        continue;
-      }
-
-      if (transaction.getTransactionType() == TransactionType.BUY) {
-        totalCost += transaction.getPricePerCoin() * transaction.getAmount();
-        amountHeld += transaction.getAmount();
-      } else if (amountHeld > 0) {
-        double amountSold = Math.min(transaction.getAmount(), amountHeld);
-        double averagePricePaid = totalCost / amountHeld;
-        // Cross out what I once paid for the coins I no longer have.
-        totalCost -= averagePricePaid * amountSold;
-        amountHeld -= amountSold;
-      }
-    }
-
-    return amountHeld > 0 ? totalCost / amountHeld : 0.0;
   }
 }

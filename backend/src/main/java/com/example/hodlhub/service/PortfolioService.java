@@ -198,6 +198,10 @@ public class PortfolioService {
     }
 
     for (PortfolioHolding holding : holdings) {
+      if (holding.getQuantity() == 0) {
+        continue;
+      }
+
       double netAmount = netAmounts24hAgo.getOrDefault(holding.getTicker(), 0.0);
       double currentPrice = holding.getCurrentPrice();
       double percentageChange = holding.getYesterdayChangePercent() / 100;

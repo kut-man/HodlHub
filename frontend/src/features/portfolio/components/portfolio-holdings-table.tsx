@@ -121,7 +121,11 @@ const columns: PortfolioHoldingsTableColumn[] = [
     header: ({ column }) => <SortableHeader label="Avg Buy" column={column} />,
     cell: ({ row }) => (
       <div className="text-right text-muted-foreground">
-        <PortfolioBalanceLabel balance={row.original.averagePurchasePrice} />
+        {row.original.quantity === 0 ? (
+          "—"
+        ) : (
+          <PortfolioBalanceLabel balance={row.original.averagePurchasePrice} />
+        )}
       </div>
     ),
   },
@@ -163,12 +167,14 @@ export function PortfolioHoldingsTable({
     state: { sorting },
   });
 
+  const heldCount = holdings.filter(({ quantity }) => quantity !== 0).length;
+
   return (
     <Card className="w-full gap-0 overflow-hidden py-0">
       <CardHeader className="flex flex-row items-center justify-between border-b border-border px-5 py-4">
         <CardTitle className="text-sm font-semibold">Assets</CardTitle>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {holdings.length} {holdings.length === 1 ? "holding" : "holdings"}
+          {heldCount} {heldCount === 1 ? "holding" : "holdings"}
         </span>
       </CardHeader>
       <CardContent className="p-0">
