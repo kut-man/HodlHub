@@ -11,6 +11,8 @@ HodlHub/
 └── backend/    # hodlhub-backend  — Java, Spring Boot, PostgreSQL
 ```
 
+How the two talk to each other is in [AGENTS.md](./AGENTS.md).
+
 ## Local Development
 
 ### Backend (`hodlhub-backend`)

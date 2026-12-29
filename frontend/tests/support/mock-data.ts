@@ -135,8 +135,8 @@ export const TRANSACTIONS: Transaction[] = [
     transactionType: "sell",
     ticker: "BTC",
     name: "Bitcoin",
-    amount: 0.2,
-    pricePerCoin: 92_000,
+    amount: "0.2",
+    pricePerCoin: "92000",
     date: "2026-01-10T15:45:00Z",
   },
   {
@@ -144,8 +144,8 @@ export const TRANSACTIONS: Transaction[] = [
     transactionType: "buy",
     ticker: "SOL",
     name: "Solana",
-    amount: 50,
-    pricePerCoin: 230,
+    amount: "50",
+    pricePerCoin: "230",
     date: "2025-12-20T08:05:00Z",
   },
   {
@@ -153,8 +153,8 @@ export const TRANSACTIONS: Transaction[] = [
     transactionType: "buy",
     ticker: "ETH",
     name: "Ethereum",
-    amount: 10,
-    pricePerCoin: 2_900,
+    amount: "10",
+    pricePerCoin: "2900",
     date: "2025-11-03T18:20:00Z",
   },
   {
@@ -162,8 +162,8 @@ export const TRANSACTIONS: Transaction[] = [
     transactionType: "buy",
     ticker: "BTC",
     name: "Bitcoin",
-    amount: 1,
-    pricePerCoin: 60_000,
+    amount: "1",
+    pricePerCoin: "60000",
     date: "2025-10-01T09:30:00Z",
   },
 ];

@@ -1,6 +1,6 @@
 # Backend Conventions
 
-The backend uses the same vocabulary as the [frontend](../frontend/AGENTS.md), so a concept has one name in the whole repository.
+The backend uses the same vocabulary as the [frontend](../frontend/AGENTS.md), so a concept has one name in the whole repository. How the two talk to each other is in [API Conventions](../AGENTS.md).
 
 ## Structure
 

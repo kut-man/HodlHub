@@ -58,7 +58,8 @@ function createColumns({
       ),
     },
     {
-      accessorKey: "pricePerCoin",
+      id: "pricePerCoin",
+      accessorFn: ({ pricePerCoin }) => Number(pricePerCoin),
       header: ({ column }) => <SortableHeader label="Price" column={column} />,
       cell: ({ row }) => (
         <div className="text-right font-medium tabular-nums">
@@ -67,14 +68,15 @@ function createColumns({
       ),
     },
     {
-      accessorKey: "amount",
+      id: "amount",
+      accessorFn: ({ amount }) => Number(amount),
       header: ({ column }) => (
         <SortableHeader label="Quantity" column={column} />
       ),
       cell: ({ row: { original: transaction } }) => (
         <div className="text-right tabular-nums">
           {maskValue(
-            `${formatQuantity(transaction.amount)} ${transaction.ticker}`,
+            `${formatQuantity(Number(transaction.amount))} ${transaction.ticker}`,
             isBalanceVisible
           )}
         </div>
@@ -82,12 +84,15 @@ function createColumns({
     },
     {
       id: "total",
-      accessorFn: ({ amount, pricePerCoin }) => amount * pricePerCoin,
+      accessorFn: ({ amount, pricePerCoin }) =>
+        Number(amount) * Number(pricePerCoin),
       header: ({ column }) => <SortableHeader label="Total" column={column} />,
       cell: ({ row: { original: transaction } }) => (
         <div className="text-right font-medium tabular-nums">
           {maskValue(
-            formatUsd(transaction.amount * transaction.pricePerCoin),
+            formatUsd(
+              Number(transaction.amount) * Number(transaction.pricePerCoin)
+            ),
             isBalanceVisible
           )}
         </div>
