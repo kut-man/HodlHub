@@ -5,8 +5,8 @@ import type { TransactionFormValues } from "@/features/transaction/types";
 const POSITIVE_DECIMAL_RULES = {
   validate: (value: number) => value > 0 || "Must be greater than 0",
   pattern: {
-    value: /^0*\d{0,9}(\.\d{0,9})?$/,
-    message: "Max 9 digits before & after decimal",
+    value: /^0*\d{0,15}(\.\d{0,9})?$/,
+    message: "Max 15 digits before and 9 after the decimal point",
   },
 };
 
