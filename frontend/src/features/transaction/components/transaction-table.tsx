@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { SortableHeader } from "@/components/shared/sortable-header";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CoinLabel } from "@/features/coin/components/coin-label";
 import { useTransactionList } from "@/features/transaction/hooks/use-transaction-list";
 import type { Transaction } from "@/features/transaction/types";
@@ -109,7 +108,6 @@ export function TransactionTable({
 }: TransactionTableProps) {
   const {
     data: transactions,
-    isPending,
     isError,
     refetch,
   } = useTransactionList(portfolioId);
@@ -118,21 +116,6 @@ export function TransactionTable({
     () => createColumns(isBalanceVisible),
     [isBalanceVisible]
   );
-
-  if (isPending) {
-    return (
-      <div className="flex flex-col gap-7 p-5">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="flex items-center gap-4">
-            <Skeleton className="size-7 rounded-full" />
-            <Skeleton className="h-4 flex-1" />
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-4 w-20" />
-          </div>
-        ))}
-      </div>
-    );
-  }
 
   if (isError) {
     return (
@@ -144,7 +127,7 @@ export function TransactionTable({
     );
   }
 
-  if (!transactions.length) {
+  if (transactions?.length === 0) {
     return (
       <EmptyState
         className="border-0"

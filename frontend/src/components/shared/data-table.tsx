@@ -11,6 +11,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -27,9 +28,12 @@ const features = tableFeatures({
   columnMeta: metaHelper<{ isLeftAligned?: boolean }>(),
 });
 
+const NO_ROWS: never[] = [];
+
 interface DataTableProps<Row extends RowData> {
   columns: ColumnDef<typeof features, Row>[];
-  data: Row[];
+  /** Leave it out while loading, to show a placeholder row. */
+  data?: Row[];
   /** Keeps an open dialog on its own row when the data changes. */
   getRowId: (row: Row) => string;
 }
@@ -42,7 +46,7 @@ export function DataTable<Row extends RowData>({
   const [sorting, setSorting] = useState<SortingState>([]);
   const table = useTable({
     features,
-    data,
+    data: data ?? NO_ROWS,
     columns,
     getRowId,
     onSortingChange: setSorting,
@@ -73,6 +77,15 @@ export function DataTable<Row extends RowData>({
         ))}
       </TableHeader>
       <TableBody>
+        {!data ? (
+          <TableRow>
+            {table.getAllLeafColumns().map((column) => (
+              <TableCell key={column.id} className="h-16 first:pl-5 last:pr-5">
+                <Skeleton className="h-4" />
+              </TableCell>
+            ))}
+          </TableRow>
+        ) : null}
         {table.getRowModel().rows.map((row) => (
           <TableRow key={row.id}>
             {row.getAllCells().map((cell) => (

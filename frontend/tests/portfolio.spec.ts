@@ -70,6 +70,20 @@ test.describe("with everything sold", () => {
   });
 });
 
+test.describe("while transactions load", () => {
+  test.use({ responses: { "/transaction": "pending" } });
+
+  test("transactions skeleton", async ({ page, portfolioPage }) => {
+    await portfolioPage.gotoLoaded();
+    await portfolioPage.openTransactions();
+
+    await expect(portfolioPage.transactionRows).toHaveCount(1);
+    await expect(page).toHaveScreenshot("portfolio-transactions-loading.png", {
+      fullPage: true,
+    });
+  });
+});
+
 test.describe("without portfolios", () => {
   test.use({ responses: { "/portfolio": { data: [] } } });
 
