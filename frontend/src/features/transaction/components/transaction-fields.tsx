@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { FormField } from "@/components/shared/form-field";
 import type { TransactionFormValues } from "@/features/transaction/types";
@@ -14,18 +13,11 @@ const POSITIVE_DECIMAL_RULES = {
 interface TransactionFieldsProps {
   register: UseFormRegister<TransactionFormValues>;
   errors: FieldErrors<TransactionFormValues>;
-  quantityDescription?: ReactNode;
-  validateQuantity: (
-    quantity: number,
-    values: TransactionFormValues
-  ) => true | string;
 }
 
 export function TransactionFields({
   register,
   errors,
-  quantityDescription,
-  validateQuantity,
 }: TransactionFieldsProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -33,10 +25,6 @@ export function TransactionFields({
         {...register("amount", {
           required: "Quantity is required",
           ...POSITIVE_DECIMAL_RULES,
-          validate: {
-            positive: POSITIVE_DECIMAL_RULES.validate,
-            available: validateQuantity,
-          },
         })}
         id="amount"
         label="Quantity"
@@ -44,7 +32,6 @@ export function TransactionFields({
         step="any"
         placeholder="0.00"
         className="tabular-nums"
-        description={quantityDescription}
         errorMessage={errors.amount?.message}
       />
       <FormField
