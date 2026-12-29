@@ -97,7 +97,7 @@ app → pages → features → components, hooks, lib, utils
 | --- | --- | --- |
 | Feature component | `<Feature>[Part]<UIElement>` | `PortfolioForm`, `PortfolioHoldingsTable`, `AuthLoginForm` |
 | Feature query hook | `use<Feature>[Part]` | `usePortfolio`, `usePortfolioList`, `usePortfolioHistory` |
-| Feature mutation hook | `use<Feature>[Part]<Action>` | `usePortfolioDelete`, `useTransactionCreate`, `useAuthLogin` |
+| Feature mutation hook | `use<Feature>[Part]<Action>` | `usePortfolioDelete`, `useTransactionSave`, `useAuthLogin` |
 | Feature type | `<Feature>[Part]` | `Portfolio`, `PortfolioHolding`, `PortfolioInput` |
 | Feature constant | `<FEATURE>_<PART>` | `PORTFOLIO_COLORS` |
 | Feature utility | `<verb><Feature>[Part]` | `getCoinIcon` |

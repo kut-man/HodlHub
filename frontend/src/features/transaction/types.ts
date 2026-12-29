@@ -25,6 +25,6 @@ export interface TransactionFormValues extends Pick<
   TransactionInput,
   "amount" | "pricePerCoin"
 > {
-  coin: Coin;
+  coin: Pick<Coin, "ticker">;
   date: Date;
 }

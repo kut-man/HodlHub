@@ -94,6 +94,58 @@ class TransactionServiceTest {
   }
 
   @Test
+  void update_LessThanLaterSaleNeeds_IsRefused() {
+    TransactionRepository transactionRepository = mock();
+
+    assertThatThrownBy(() ->
+            updateFirst(
+                transactionRepository,
+                0.5,
+                transaction(BUY, 1, "2026-01-05"),
+                transaction(SELL, 1, "2026-01-10")))
+        .isInstanceOf(NotEnoughCoinsException.class);
+    verify(transactionRepository, never()).save(any());
+  }
+
+  @Test
+  void update_PurchaseAtSameTimeAsSale_IsSaved() {
+    TransactionRepository transactionRepository = mock();
+
+    updateFirst(
+        transactionRepository,
+        1,
+        transaction(BUY, 1, "2026-01-05"),
+        transaction(SELL, 1, "2026-01-05"));
+
+    verify(transactionRepository).save(any());
+  }
+
+  @Test
+  void update_AlreadyOversold_IsSaved() {
+    TransactionRepository transactionRepository = mock();
+
+    updateFirst(
+        transactionRepository,
+        1,
+        transaction(BUY, 1, "2026-01-05"),
+        transaction(SELL, 3, "2026-01-10"));
+
+    verify(transactionRepository).save(any());
+  }
+
+  @Test
+  void update_OtherUsersTransaction_IsRefused() {
+    TransactionRepository transactionRepository = mock();
+    when(transactionRepository.findByIdAndPortfolioUserEmail(1, "test@example.com"))
+        .thenReturn(Optional.empty());
+    TransactionService service = new TransactionService(transactionRepository, null, null, null);
+
+    assertThatThrownBy(() -> service.update(1, inputOnJanuary5("buy", 1), "test@example.com"))
+        .isInstanceOf(ResourceNotFoundException.class);
+    verify(transactionRepository, never()).save(any());
+  }
+
+  @Test
   void getTransactions_OtherUsersPortfolio_IsRefused() {
     PortfolioService portfolioService = mock();
     UserService userService = mock();
@@ -104,6 +156,21 @@ class TransactionServiceTest {
 
     assertThatThrownBy(() -> service.getTransactions(1, "test@example.com"))
         .isInstanceOf(PortfolioNotExistsException.class);
+  }
+
+  private static void updateFirst(
+      TransactionRepository transactionRepository, double amount, Transaction... history) {
+    for (int i = 0; i < history.length; i++) {
+      history[i].setId(i + 1);
+      history[i].setPortfolio(new Portfolio());
+    }
+    when(transactionRepository.findByIdAndPortfolioUserEmail(1, "test@example.com"))
+        .thenReturn(Optional.of(history[0]));
+    when(transactionRepository.findByPortfolioIdAndCoinOrderById(anyInt(), any()))
+        .thenReturn(List.of(history));
+
+    new TransactionService(transactionRepository, null, null, null)
+        .update(1, inputOnJanuary5("buy", amount), "test@example.com");
   }
 
   private static void deleteFirst(
@@ -131,15 +198,17 @@ class TransactionServiceTest {
     when(userService.getUser(anyString())).thenReturn(new User());
 
     new TransactionService(transactionRepository, portfolioService, coinService, userService)
-        .create(
-            new TransactionInput(
-                "sell",
-                BigDecimal.valueOf(amount),
-                "BTC",
-                BigDecimal.TEN,
-                1,
-                "Mon Jan 05 2026 12:00:00 GMT+0000 (Coordinated Universal Time)"),
-            "test@example.com");
+        .create(inputOnJanuary5("sell", amount), "test@example.com");
+  }
+
+  private static TransactionInput inputOnJanuary5(String type, double amount) {
+    return new TransactionInput(
+        type,
+        BigDecimal.valueOf(amount),
+        "BTC",
+        BigDecimal.TEN,
+        1,
+        "Mon Jan 05 2026 12:00:00 GMT+0000 (Coordinated Universal Time)");
   }
 
   private static Transaction transaction(TransactionType type, double amount, String day) {

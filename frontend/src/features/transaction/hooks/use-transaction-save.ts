@@ -3,15 +3,17 @@ import { useApiMutation } from "@/hooks/use-api-mutation";
 import { apiRequest } from "@/lib/api-request";
 import { queryKeys } from "@/lib/query-keys";
 
-export function useTransactionCreate() {
+export function useTransactionSave(id?: number) {
   return useApiMutation({
     mutationFn: (input: TransactionInput) =>
-      apiRequest("/transaction", {
-        method: "POST",
+      apiRequest(id ? `/transaction/${id}` : "/transaction", {
+        method: id ? "PUT" : "POST",
         body: JSON.stringify(input),
-        fallbackError: "Failed to add transaction",
+        fallbackError: id
+          ? "Failed to update transaction"
+          : "Failed to add transaction",
       }),
     invalidatedKey: queryKeys.portfolioList,
-    successMessage: "Transaction added",
+    successMessage: id ? "Transaction updated" : "Transaction added",
   });
 }

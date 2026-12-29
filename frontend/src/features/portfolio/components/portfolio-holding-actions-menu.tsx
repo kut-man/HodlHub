@@ -48,7 +48,7 @@ export function PortfolioHoldingActionsMenu({
         >
           <Ellipsis />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="w-auto">
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => setIsTransactionDialogOpen(true)}>
               <Plus />

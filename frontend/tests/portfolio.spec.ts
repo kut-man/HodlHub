@@ -22,7 +22,7 @@ test.describe("with holdings", () => {
   test("transactions", async ({ page, portfolioPage }) => {
     await portfolioPage.openTransactions();
 
-    await expect(portfolioPage.removeTransactionButton).toBeVisible();
+    await expect(portfolioPage.transactionActionsButton).toBeVisible();
     await expect(page).toHaveScreenshot("portfolio-transactions.png", {
       fullPage: true,
     });

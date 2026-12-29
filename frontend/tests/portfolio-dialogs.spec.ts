@@ -72,6 +72,29 @@ test("remove portfolio confirmation", async ({ portfolioPage }) => {
   );
 });
 
+test("edit transaction form", async ({ portfolioPage }) => {
+  await portfolioPage.openEditTransactionDialog();
+
+  const { root, coinField, quantityField, priceField } =
+    portfolioPage.transactionDialog;
+  await expect(coinField).toBeDisabled();
+  await expect(quantityField).toHaveValue("1");
+  await expect(priceField).toHaveValue("60000");
+  await expect(root).toHaveScreenshot("edit-transaction-dialog.png");
+});
+
+test("edit transaction accepts a quantity with a leading zero", async ({
+  page,
+  portfolioPage,
+}) => {
+  await portfolioPage.openEditTransactionDialog();
+
+  const saved = page.waitForRequest("**/api/transaction/1");
+  await portfolioPage.transactionDialog.saveQuantity("011");
+
+  expect((await saved).postDataJSON()).toMatchObject({ amount: "011" });
+});
+
 test("remove transaction confirmation", async ({ portfolioPage }) => {
   await portfolioPage.openRemoveTransactionDialog();
 
