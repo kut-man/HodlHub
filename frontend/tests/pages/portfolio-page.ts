@@ -16,6 +16,7 @@ export class PortfolioPage {
   readonly editMenuItem: Locator;
   readonly removeMenuItem: Locator;
   readonly transactionsTab: Locator;
+  readonly transactionRows: Locator;
   readonly removeTransactionButton: Locator;
   readonly historyChartLabel: Locator;
   readonly lastHoldingIcon: Locator;
@@ -55,6 +56,7 @@ export class PortfolioPage {
     });
 
     this.transactionsTab = page.getByRole("tab", { name: "Transactions" });
+    this.transactionRows = page.locator("tbody tr");
     this.removeTransactionButton = page.getByRole("button", {
       name: "Remove BTC purchase from Oct 1, 2025",
     });

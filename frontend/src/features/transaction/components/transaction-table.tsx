@@ -155,5 +155,11 @@ export function TransactionTable({
     );
   }
 
-  return <DataTable columns={columns} data={transactions} />;
+  return (
+    <DataTable
+      columns={columns}
+      data={transactions}
+      getRowId={({ id }) => String(id)}
+    />
+  );
 }

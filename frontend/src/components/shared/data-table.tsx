@@ -30,17 +30,21 @@ const features = tableFeatures({
 interface DataTableProps<Row extends RowData> {
   columns: ColumnDef<typeof features, Row>[];
   data: Row[];
+  /** Keeps an open dialog on its own row when the data changes. */
+  getRowId: (row: Row) => string;
 }
 
 export function DataTable<Row extends RowData>({
   columns,
   data,
+  getRowId,
 }: DataTableProps<Row>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const table = useTable({
     features,
     data,
     columns,
+    getRowId,
     onSortingChange: setSorting,
     state: { sorting },
   });

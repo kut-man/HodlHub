@@ -91,7 +91,8 @@ public class TransactionService {
           getCoinHistory(transaction).stream().filter(other -> other.getId() != id).toList();
       if (!hasEnoughCoins(remaining)) {
         throw new NotEnoughCoinsException(
-            "You sold coins from this purchase! Please remove the sale first.", "/transaction");
+            "Without this purchase, a sale would have more coins than you had. Please remove the sale first.",
+            "/transaction");
       }
     }
     transactionRepository.delete(transaction);

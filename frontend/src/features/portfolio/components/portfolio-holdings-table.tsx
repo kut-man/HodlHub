@@ -116,5 +116,11 @@ interface PortfolioHoldingsTableProps {
 export function PortfolioHoldingsTable({
   holdings,
 }: PortfolioHoldingsTableProps) {
-  return <DataTable columns={columns} data={holdings} />;
+  return (
+    <DataTable
+      columns={columns}
+      data={holdings}
+      getRowId={({ ticker }) => ticker}
+    />
+  );
 }
