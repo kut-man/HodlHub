@@ -14,9 +14,9 @@ export interface Transaction {
 
 export interface TransactionInput {
   transactionType: TransactionType;
-  amount: number;
+  amount: string;
   coin: string;
-  pricePerCoin: number;
+  pricePerCoin: string;
   portfolioId: number;
   date: string;
 }
