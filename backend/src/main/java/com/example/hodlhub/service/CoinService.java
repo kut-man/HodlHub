@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class CoinService {
 
   private final CoinRepository coinRepository;
-  private final PortfolioHoldingService portfolioHoldingService;
+  private final BinanceApiClient binanceApiClient;
 
   public Coin getCoinByTicker(String ticker) {
     return coinRepository.findByTicker(ticker).orElse(null);
@@ -33,7 +33,7 @@ public class CoinService {
             .map(ticker -> ticker + BASE_CURRENCY)
             .collect(Collectors.toList());
 
-    Map<String, Double> priceMap = portfolioHoldingService.fetchPricesForTickers(tickers);
+    Map<String, Double> priceMap = binanceApiClient.fetchPrices(tickers);
 
     coinList.forEach(coin -> {
       Double currentPrice = priceMap.get(coin.getTicker() + BASE_CURRENCY);

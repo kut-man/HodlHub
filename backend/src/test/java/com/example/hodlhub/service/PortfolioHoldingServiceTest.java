@@ -5,10 +5,8 @@ import static com.example.hodlhub.util.enums.TransactionType.SELL;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doReturn;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import com.example.hodlhub.model.Coin;
@@ -19,10 +17,8 @@ import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import com.example.hodlhub.util.enums.TransactionType;
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 class PortfolioHoldingServiceTest {
@@ -38,13 +34,13 @@ class PortfolioHoldingServiceTest {
     when(transactionRepository.findNetAmountsByPortfolio(anyInt())).thenReturn(List.of(netAmount));
     when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
         .thenReturn(List.of(transaction(BUY, 1000), transaction(SELL, 1500)));
-    when(binanceApiClient.fetchHistoricalPrices(anyString(), anyString(), anyInt()))
-        .thenReturn(new TreeMap<>(Map.of(Instant.now(), 3000.0)));
+    when(binanceApiClient.fetchPrices(any())).thenReturn(Map.of("BTCUSDT", 3000.0));
+    when(binanceApiClient.fetchPriceChanges(any(), eq("1h"))).thenReturn(Map.of("BTCUSDT", 1.0));
+    when(binanceApiClient.fetchPriceChanges(any(), eq("1d"))).thenReturn(Map.of("BTCUSDT", 24.0));
+    when(binanceApiClient.fetchPriceChanges(any(), eq("7d"))).thenReturn(Map.of("BTCUSDT", 7.0));
     PortfolioHoldingService service =
-        spy(
-            new PortfolioHoldingService(
-                null, transactionRepository, binanceApiClient, new PortfolioPositionService()));
-    doReturn(Map.of("BTCUSDT", 3000.0)).when(service).fetchPricesForTickers(any());
+        new PortfolioHoldingService(
+            transactionRepository, binanceApiClient, new PortfolioPositionService());
 
     List<PortfolioHolding> holdings = service.getHoldings(new Portfolio());
 
@@ -53,6 +49,9 @@ class PortfolioHoldingServiceTest {
     assertThat(holdings.getFirst().getQuantity()).isZero();
     assertThat(holdings.getFirst().getPlValue()).isEqualTo(500);
     assertThat(holdings.getFirst().getPlPercentValue()).isEqualTo(50);
+    assertThat(holdings.getFirst().getOneHourChangePercent()).isEqualTo(1);
+    assertThat(holdings.getFirst().getYesterdayChangePercent()).isEqualTo(24);
+    assertThat(holdings.getFirst().getSevenDaysChangePercent()).isEqualTo(7);
   }
 
   private static Transaction transaction(TransactionType type, long price) {
