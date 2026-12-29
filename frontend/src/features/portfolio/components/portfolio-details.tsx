@@ -2,8 +2,8 @@ import type { Portfolio } from "@/features/portfolio/types";
 import { PortfolioChartGrid } from "./portfolio-chart-grid";
 import { PortfolioHeader } from "./portfolio-header";
 import { PortfolioHoldingsEmptyState } from "./portfolio-holdings-empty-state";
-import { PortfolioHoldingsTable } from "./portfolio-holdings-table";
 import { PortfolioPerformanceGrid } from "./portfolio-performance-grid";
+import { PortfolioTablesCard } from "./portfolio-tables-card";
 
 interface PortfolioDetailsProps {
   portfolio: Portfolio;
@@ -40,7 +40,7 @@ export function PortfolioDetails({
       {isChartGridVisible ? (
         <PortfolioChartGrid holdings={portfolio.holdings} />
       ) : null}
-      <PortfolioHoldingsTable holdings={portfolio.holdings} />
+      <PortfolioTablesCard portfolio={portfolio} />
     </>
   );
 }

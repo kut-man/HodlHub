@@ -89,7 +89,7 @@ public class PortfolioHoldingService {
 
       PortfolioHolding holding = new PortfolioHolding();
       holding.setTicker(ticker);
-      holding.setName(projection.getCoinTicker());
+      holding.setName(projection.getCoinName());
       holding.setQuantity(quantity);
       holding.setAveragePurchasePrice(averagePurchasePrice);
       holding.setCurrentPrice(allCoinPricesMap.get(tradingPair));

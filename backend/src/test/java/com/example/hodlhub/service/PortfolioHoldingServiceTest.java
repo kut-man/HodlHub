@@ -33,6 +33,7 @@ class PortfolioHoldingServiceTest {
     BinanceApiClient binanceApiClient = mock();
     CoinNetAmountProjection netAmount = mock();
     when(netAmount.getCoinTicker()).thenReturn("BTC");
+    when(netAmount.getCoinName()).thenReturn("Bitcoin");
     when(netAmount.getNetAmount()).thenReturn(0.0);
     when(transactionRepository.findNetAmountsByPortfolio(anyInt())).thenReturn(List.of(netAmount));
     when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
@@ -48,6 +49,7 @@ class PortfolioHoldingServiceTest {
     List<PortfolioHolding> holdings = service.getHoldings(new Portfolio());
 
     assertThat(holdings).hasSize(1);
+    assertThat(holdings.getFirst().getName()).isEqualTo("Bitcoin");
     assertThat(holdings.getFirst().getQuantity()).isZero();
     assertThat(holdings.getFirst().getPlValue()).isEqualTo(500);
     assertThat(holdings.getFirst().getPlPercentValue()).isEqualTo(50);

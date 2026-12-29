@@ -1,28 +1,8 @@
-import { useState } from "react";
-import {
-  type ColumnDef,
-  createSortedRowModel,
-  flexRender,
-  metaHelper,
-  rowSortingFeature,
-  sortFns,
-  type SortingState,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
+import type { ComponentProps } from "react";
+import { DataTable } from "@/components/shared/data-table";
 import { DeltaBadge } from "@/components/shared/delta-badge";
-import { ImageAvatar } from "@/components/shared/image-avatar";
 import { SortableHeader } from "@/components/shared/sortable-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { getCoinIcon } from "@/features/coin/utils/get-coin-icon";
+import { CoinLabel } from "@/features/coin/components/coin-label";
 import type { PortfolioHolding } from "@/features/portfolio/types";
 import { formatPercent } from "@/utils/format-percent";
 import { formatQuantity } from "@/utils/format-quantity";
@@ -33,17 +13,9 @@ import { PortfolioPerformanceLabel } from "./portfolio-performance-label";
 import { PortfolioProfitLossLabel } from "./portfolio-profit-loss-label";
 import { PortfolioQuantityLabel } from "./portfolio-quantity-label";
 
-const features = tableFeatures({
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  sortFns,
-  columnMeta: metaHelper<{ isLeftAligned?: boolean }>(),
-});
-
-type PortfolioHoldingsTableColumn = ColumnDef<
-  typeof features,
-  PortfolioHolding
->;
+type PortfolioHoldingsTableColumn = ComponentProps<
+  typeof DataTable<PortfolioHolding>
+>["columns"][number];
 
 function createChangeColumn(
   accessorKey:
@@ -72,21 +44,7 @@ const columns: PortfolioHoldingsTableColumn[] = [
     sortFn: (rowA, rowB) =>
       rowA.original.name.localeCompare(rowB.original.name),
     meta: { isLeftAligned: true },
-    cell: ({ row: { original: holding } }) => (
-      <div className="flex items-center gap-2.5">
-        <ImageAvatar
-          className="size-7"
-          alt={`${holding.name} icon`}
-          src={getCoinIcon(holding.ticker)}
-        />
-        <div className="flex flex-col leading-tight">
-          <span className="font-medium text-foreground">{holding.name}</span>
-          <span className="text-xs text-muted-foreground">
-            {holding.ticker}
-          </span>
-        </div>
-      </div>
-    ),
+    cell: ({ row }) => <CoinLabel coin={row.original} />,
   },
   {
     accessorKey: "currentPrice",
@@ -158,64 +116,5 @@ interface PortfolioHoldingsTableProps {
 export function PortfolioHoldingsTable({
   holdings,
 }: PortfolioHoldingsTableProps) {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const table = useTable({
-    features,
-    data: holdings,
-    columns,
-    onSortingChange: setSorting,
-    state: { sorting },
-  });
-
-  const heldCount = holdings.filter(({ quantity }) => quantity !== 0).length;
-
-  return (
-    <Card className="w-full gap-0 overflow-hidden py-0">
-      <CardHeader className="flex flex-row items-center justify-between border-b border-border px-5 py-4">
-        <CardTitle className="text-sm font-semibold">Assets</CardTitle>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {heldCount} {heldCount === 1 ? "holding" : "holdings"}
-        </span>
-      </CardHeader>
-      <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className={
-                      header.column.columnDef.meta?.isLeftAligned
-                        ? "pl-5 text-left"
-                        : "text-right last:pr-5"
-                    }
-                  >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getAllCells().map((cell) => (
-                  <TableCell
-                    key={cell.id}
-                    className="py-3.5 first:pl-5 last:pr-5"
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
-  );
+  return <DataTable columns={columns} data={holdings} />;
 }

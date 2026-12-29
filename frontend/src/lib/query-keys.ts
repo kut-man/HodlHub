@@ -9,4 +9,9 @@ export const queryKeys = {
     "history",
     interval,
   ],
+  transactionList: (portfolioId: number) => [
+    "portfolio",
+    portfolioId,
+    "transactions",
+  ],
 };

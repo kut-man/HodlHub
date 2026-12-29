@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -7,11 +8,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { FormErrorAlert } from "./form-error-alert";
 
 interface ConfirmationDialogProps {
+  trigger?: ReactElement;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -23,6 +26,7 @@ interface ConfirmationDialogProps {
 }
 
 export function ConfirmationDialog({
+  trigger,
   open,
   onOpenChange,
   title,
@@ -34,6 +38,7 @@ export function ConfirmationDialog({
 }: ConfirmationDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

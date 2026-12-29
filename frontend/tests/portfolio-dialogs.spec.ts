@@ -71,3 +71,11 @@ test("remove portfolio confirmation", async ({ portfolioPage }) => {
     "remove-portfolio-dialog.png"
   );
 });
+
+test("remove transaction confirmation", async ({ portfolioPage }) => {
+  await portfolioPage.openRemoveTransactionDialog();
+
+  await expect(portfolioPage.removeDialog).toHaveScreenshot(
+    "remove-transaction-dialog.png"
+  );
+});

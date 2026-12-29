@@ -8,6 +8,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.hodlhub.dto.request.TransactionInput;
@@ -18,6 +20,8 @@ import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.enums.TransactionType;
 import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
+import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
+import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -46,6 +50,72 @@ class TransactionServiceTest {
             sellOnJanuary5(
                 0.2, transaction(BUY, 0.3, "2026-01-01"), transaction(SELL, 0.1, "2026-01-02")))
         .doesNotThrowAnyException();
+  }
+
+  @Test
+  void delete_PurchaseThatLaterSaleNeeds_IsRefused() {
+    TransactionRepository transactionRepository = mock();
+
+    assertThatThrownBy(() ->
+            deleteFirst(
+                transactionRepository,
+                transaction(BUY, 1, "2026-01-01"),
+                transaction(SELL, 1, "2026-01-10")))
+        .isInstanceOf(NotEnoughCoinsException.class);
+    verify(transactionRepository, never()).delete(any());
+  }
+
+  @Test
+  void delete_PurchaseThatNoSaleNeeds_IsDeleted() {
+    TransactionRepository transactionRepository = mock();
+    Transaction purchase = transaction(BUY, 1, "2026-01-01");
+
+    deleteFirst(
+        transactionRepository,
+        purchase,
+        transaction(BUY, 1, "2026-01-02"),
+        transaction(SELL, 1, "2026-01-10"));
+
+    verify(transactionRepository).delete(purchase);
+  }
+
+  @Test
+  void delete_OtherUsersTransaction_IsRefused() {
+    TransactionRepository transactionRepository = mock();
+    when(transactionRepository.findById(1))
+        .thenReturn(Optional.of(transaction(SELL, 1, "2026-01-01")));
+    when(transactionRepository.findByIdAndPortfolioUserEmail(1, "test@example.com"))
+        .thenReturn(Optional.empty());
+    TransactionService service = new TransactionService(transactionRepository, null, null, null);
+
+    assertThatThrownBy(() -> service.delete(1, "test@example.com"))
+        .isInstanceOf(ResourceNotFoundException.class);
+    verify(transactionRepository, never()).delete(any());
+  }
+
+  @Test
+  void getTransactions_OtherUsersPortfolio_IsRefused() {
+    PortfolioService portfolioService = mock();
+    UserService userService = mock();
+    when(userService.getUser("test@example.com")).thenReturn(new User());
+    when(portfolioService.getByIdAndUserId(anyInt(), anyInt())).thenReturn(Optional.empty());
+    TransactionService service =
+        new TransactionService(mock(), portfolioService, null, userService);
+
+    assertThatThrownBy(() -> service.getTransactions(1, "test@example.com"))
+        .isInstanceOf(PortfolioNotExistsException.class);
+  }
+
+  private static void deleteFirst(
+      TransactionRepository transactionRepository, Transaction... history) {
+    history[0].setId(1);
+    history[0].setPortfolio(new Portfolio());
+    when(transactionRepository.findByIdAndPortfolioUserEmail(1, "test@example.com"))
+        .thenReturn(Optional.of(history[0]));
+    when(transactionRepository.findByPortfolioIdAndCoinOrderById(anyInt(), any()))
+        .thenReturn(List.of(history));
+
+    new TransactionService(transactionRepository, null, null, null).delete(1, "test@example.com");
   }
 
   private static void sellOnJanuary5(double amount, Transaction... history) {

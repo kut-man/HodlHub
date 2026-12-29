@@ -9,6 +9,7 @@ import com.example.hodlhub.util.enums.TransactionType;
 import com.example.hodlhub.util.exceptions.CoinNotExistsException;
 import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
+import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -63,26 +64,59 @@ public class TransactionService {
     if (coin == null) throw new CoinNotExistsException("/transaction");
 
     transaction.setCoin(coin);
-    if (transaction.getTransactionType() == TransactionType.SELL) checkEnoughCoins(transaction);
+    if (transaction.getTransactionType() == TransactionType.SELL) {
+      List<Transaction> history = new ArrayList<>(getCoinHistory(transaction));
+      history.add(transaction);
+      if (!hasEnoughCoins(history)) throw new NotEnoughCoinsException("/transaction");
+    }
     transactionRepository.save(transaction);
   }
 
+  public List<Transaction> getTransactions(int portfolioId, String email) {
+    portfolioService
+        .getByIdAndUserId(portfolioId, userService.getUser(email).getId())
+        .orElseThrow(() -> new PortfolioNotExistsException("/transaction"));
+    return transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(portfolioId).reversed();
+  }
+
+  public void delete(int id, String email) {
+    Transaction transaction =
+        transactionRepository
+            .findByIdAndPortfolioUserEmail(id, email)
+            .orElseThrow(
+                () -> new ResourceNotFoundException("Transaction not found!", "/transaction"));
+
+    if (transaction.getTransactionType() == TransactionType.BUY) {
+      List<Transaction> remaining =
+          getCoinHistory(transaction).stream().filter(other -> other.getId() != id).toList();
+      if (!hasEnoughCoins(remaining)) {
+        throw new NotEnoughCoinsException(
+            "You sold coins from this purchase! Please remove the sale first.", "/transaction");
+      }
+    }
+    transactionRepository.delete(transaction);
+  }
+
+  private List<Transaction> getCoinHistory(Transaction transaction) {
+    return transactionRepository.findByPortfolioIdAndCoinOrderById(
+        transaction.getPortfolio().getId(), transaction.getCoin());
+  }
+
   // Checks the whole history, because an older sale can take coins that a later one needs.
-  private void checkEnoughCoins(Transaction sale) {
-    List<Transaction> history =
-        new ArrayList<>(
-            transactionRepository.findByPortfolioIdAndCoinOrderById(
-                sale.getPortfolio().getId(), sale.getCoin()));
-    history.add(sale);
-    history.sort(Comparator.comparing(transaction -> transaction.getDate().toInstant()));
+  private boolean hasEnoughCoins(List<Transaction> history) {
+    List<Transaction> sortedHistory =
+        history.stream()
+            .sorted(Comparator.comparing(transaction -> transaction.getDate().toInstant()))
+            .toList();
 
     BigDecimal amountHeld = BigDecimal.ZERO;
-    for (Transaction transaction : history) {
+    for (Transaction transaction : sortedHistory) {
       amountHeld =
           transaction.getTransactionType() == TransactionType.BUY
               ? amountHeld.add(transaction.getAmount())
               : amountHeld.subtract(transaction.getAmount());
-      if (amountHeld.signum() < 0) throw new NotEnoughCoinsException("/transaction");
+      if (amountHeld.signum() < 0) return false;
     }
+    return true;
   }
 }

@@ -15,6 +15,8 @@ export class PortfolioPage {
   readonly actionsMenu: Locator;
   readonly editMenuItem: Locator;
   readonly removeMenuItem: Locator;
+  readonly transactionsTab: Locator;
+  readonly removeTransactionButton: Locator;
   readonly historyChartLabel: Locator;
   readonly lastHoldingIcon: Locator;
   readonly noTransactionsMessage: Locator;
@@ -50,6 +52,11 @@ export class PortfolioPage {
     });
     this.removeMenuItem = this.actionsMenu.getByRole("menuitem", {
       name: "Remove Portfolio",
+    });
+
+    this.transactionsTab = page.getByRole("tab", { name: "Transactions" });
+    this.removeTransactionButton = page.getByRole("button", {
+      name: "Remove BTC purchase from Oct 1, 2025",
     });
 
     this.historyChartLabel = page.getByText("$100K");
@@ -93,6 +100,15 @@ export class PortfolioPage {
   async openRemoveDialog() {
     await this.openActionsMenu();
     await this.removeMenuItem.click();
+  }
+
+  async openTransactions() {
+    await this.transactionsTab.click();
+  }
+
+  async openRemoveTransactionDialog() {
+    await this.openTransactions();
+    await this.removeTransactionButton.click();
   }
 
   /** Opens the dialog and waits for the default coin. */

@@ -4,5 +4,7 @@ public interface CoinNetAmountProjection {
 
   String getCoinTicker();
 
+  String getCoinName();
+
   double getNetAmount();
 }
