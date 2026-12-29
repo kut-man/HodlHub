@@ -8,26 +8,18 @@ import com.example.hodlhub.model.PortfolioPosition;
 import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
-import java.io.IOException;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class PortfolioHoldingService {
-  private final RestClient restClient = RestClient.create();
-  private final ObjectMapper objectMapper;
   private final TransactionRepository transactionRepository;
   private final BinanceApiClient binanceApiClient;
   private final PortfolioPositionService portfolioPositionService;
@@ -41,7 +33,10 @@ public class PortfolioHoldingService {
     List<PortfolioHolding> holdings = new ArrayList<>();
 
     List<String> tickers = getTickers(coinNetAmountProjectionList);
-    Map<String, Double> allCoinPricesMap = fetchPricesForTickers(tickers);
+    Map<String, Double> allCoinPricesMap = binanceApiClient.fetchPrices(tickers);
+    Map<String, Double> changes1h = binanceApiClient.fetchPriceChanges(tickers, "1h");
+    Map<String, Double> changes24h = binanceApiClient.fetchPriceChanges(tickers, "1d");
+    Map<String, Double> changes7d = binanceApiClient.fetchPriceChanges(tickers, "7d");
 
     Map<String, PortfolioPosition> positions =
         portfolioPositionService.calculatePositions(transactions);
@@ -51,28 +46,11 @@ public class PortfolioHoldingService {
       String tradingPair = ticker + BASE_CURRENCY;
       double quantity = projection.getNetAmount();
 
-      Map<Instant, Double> pricesMap =
-          binanceApiClient.fetchHistoricalPrices(tradingPair, "1h", 168); // 168 hours (7 days)
-
-      if (pricesMap.isEmpty()) {
+      if (Stream.of(allCoinPricesMap, changes1h, changes24h, changes7d)
+          .anyMatch(prices -> !prices.containsKey(tradingPair))) {
+        log.warn("No prices for {}", tradingPair);
         continue;
       }
-
-      List<Double> pricesList = new ArrayList<>(pricesMap.values());
-
-      int size = pricesList.size();
-      double price7dAgo = size >= 168 ? pricesList.get(size - 168) : -1; // 7 days ago
-      double price24hAgo = size >= 24 ? pricesList.get(size - 24) : -1; // 24 hours ago
-      double price1hAgo = size >= 1 ? pricesList.get(size - 1) : -1; // 1 hour ago
-
-      if (price7dAgo == -1 || price24hAgo == -1 || price1hAgo == -1) {
-        log.warn("Not enough price history for {}", tradingPair);
-      }
-
-      double priceChange1h = ((allCoinPricesMap.get(tradingPair) - price1hAgo) / price1hAgo) * 100;
-      double priceChange24h =
-          ((allCoinPricesMap.get(tradingPair) - price24hAgo) / price24hAgo) * 100;
-      double priceChange7d = ((allCoinPricesMap.get(tradingPair) - price7dAgo) / price7dAgo) * 100;
 
       PortfolioPosition position = positions.get(ticker);
       double amountHeld = position.amountHeld().doubleValue();
@@ -94,9 +72,9 @@ public class PortfolioHoldingService {
       holding.setAveragePurchasePrice(averagePurchasePrice);
       holding.setCurrentPrice(allCoinPricesMap.get(tradingPair));
       holding.setTotalValue(totalValue);
-      holding.setOneHourChangePercent(priceChange1h);
-      holding.setYesterdayChangePercent(priceChange24h);
-      holding.setSevenDaysChangePercent(priceChange7d);
+      holding.setOneHourChangePercent(changes1h.get(tradingPair));
+      holding.setYesterdayChangePercent(changes24h.get(tradingPair));
+      holding.setSevenDaysChangePercent(changes7d.get(tradingPair));
       holding.setPlValue(profitLoss);
       holding.setPlPercentValue(plPercentValue);
 
@@ -104,31 +82,6 @@ public class PortfolioHoldingService {
     }
 
     return holdings;
-  }
-
-  public Map<String, Double> fetchPricesForTickers(List<String> tradingPair) {
-    if (tradingPair.isEmpty()) return Collections.emptyMap();
-
-    String symbolsParam =
-        tradingPair.stream()
-            .map(ticker -> "\"" + ticker + "\"")
-            .collect(Collectors.joining(",", "[", "]"));
-    String url = "https://testnet.binance.vision/api/v3/ticker/price?symbols=" + symbolsParam;
-    try {
-      String response = restClient.get().uri(url).retrieve().body(String.class);
-      return parsePricesFromResponse(response);
-    } catch (Exception e) {
-      log.error("Failed to fetch prices from {}", url, e);
-      return Collections.emptyMap();
-    }
-  }
-
-  private Map<String, Double> parsePricesFromResponse(String response) throws IOException {
-    List<Map<String, String>> data = objectMapper.readValue(response, new TypeReference<>() {});
-    return data.stream()
-        .collect(
-            Collectors.toMap(
-                item -> item.get("symbol"), item -> Double.valueOf(item.get("price"))));
   }
 
   public List<String> getTickers(List<CoinNetAmountProjection> projections) {

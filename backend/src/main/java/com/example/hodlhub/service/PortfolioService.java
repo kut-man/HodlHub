@@ -35,6 +35,7 @@ public class PortfolioService {
   private final UserService userService;
   private final PortfolioStatisticsService portfolioStatisticsService;
   private final PortfolioHoldingService portfolioHoldingService;
+  private final BinanceApiClient binanceApiClient;
 
   public void create(PortfolioInput input, String email) {
     Portfolio portfolio = new Portfolio();
@@ -148,7 +149,7 @@ public class PortfolioService {
     List<CoinNetAmountProjection> coinNetAmountProjectionList =
         transactionRepository.findNetAmountsByPortfolio(portfolio.getId());
     List<String> tickers = portfolioHoldingService.getTickers(coinNetAmountProjectionList);
-    Map<String, Double> allCoinPricesMap = portfolioHoldingService.fetchPricesForTickers(tickers);
+    Map<String, Double> allCoinPricesMap = binanceApiClient.fetchPrices(tickers);
 
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
       String ticker = projection.getCoinTicker();
