@@ -1,6 +1,6 @@
 # Frontend Conventions
 
-Visual rules live in [DESIGN.md](./DESIGN.md). Rules marked **[lint]** fail `npm run lint`; the rest are checked in review.
+Visual rules live in [DESIGN.md](./DESIGN.md). Rules marked **[lint]** fail `npm run lint`; the rest are checked in review. How the frontend talks to the backend is in [API Conventions](../AGENTS.md).
 
 ## Folder structure [lint]
 

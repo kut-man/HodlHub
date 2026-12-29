@@ -7,8 +7,8 @@ export interface Transaction {
   transactionType: TransactionType;
   ticker: string;
   name: string;
-  amount: number;
-  pricePerCoin: number;
+  amount: string;
+  pricePerCoin: string;
   date: string;
 }
 

@@ -56,8 +56,8 @@ export function TransactionForm({
     defaultValues: transaction
       ? {
           coin: { ticker: transaction.ticker },
-          amount: toFieldValue(transaction.amount),
-          pricePerCoin: toFieldValue(transaction.pricePerCoin),
+          amount: transaction.amount,
+          pricePerCoin: transaction.pricePerCoin,
           date: new Date(transaction.date),
         }
       : { date: new Date() },

@@ -1,6 +1,9 @@
 import { expect, test } from "./fixtures";
 import { COINS, TRANSACTIONS } from "./support/mock-data";
 
+// A JavaScript number would round it.
+const LONG_QUANTITY = "12345678901.1234574";
+
 test.beforeEach(async ({ portfolioPage }) => {
   await portfolioPage.gotoLoaded();
 });
@@ -95,12 +98,14 @@ test("edit transaction accepts a quantity with a leading zero", async ({
   expect((await saved).postDataJSON()).toMatchObject({ amount: "011" });
 });
 
-test.describe("with a tiny quantity", () => {
+test.describe("with a long quantity", () => {
   test.use({
     responses: {
       "/transaction": {
         data: TRANSACTIONS.map((transaction) =>
-          transaction.id === 1 ? { ...transaction, amount: 5e-7 } : transaction
+          transaction.id === 1
+            ? { ...transaction, amount: LONG_QUANTITY, pricePerCoin: "0.003" }
+            : transaction
         ),
       },
     },
@@ -115,7 +120,9 @@ test.describe("with a tiny quantity", () => {
     const saved = page.waitForRequest("**/api/transaction/1");
     await portfolioPage.transactionDialog.saveTime("10:00");
 
-    expect((await saved).postDataJSON()).toMatchObject({ amount: "0.0000005" });
+    expect((await saved).postDataJSON()).toMatchObject({
+      amount: LONG_QUANTITY,
+    });
   });
 });
 
