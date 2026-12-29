@@ -1,8 +1,6 @@
 package com.example.hodlhub.service;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
@@ -30,44 +28,37 @@ public class BinanceApiClient {
         .toString();
   }
 
-  private String buildUrl(
-      String symbol, String interval, LocalDateTime startTime, LocalDateTime endTime) {
+  private String buildUrl(String symbol, String interval, Instant startTime, Instant endTime) {
     return UriComponentsBuilder.fromUriString(BASE_URL)
         .queryParam("symbol", symbol)
         .queryParam("interval", interval)
-        .queryParam(
-            "startTime", startTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
-        .queryParam("endTime", endTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
-        .queryParam("timeZone", "1")
+        .queryParam("startTime", startTime.toEpochMilli())
+        .queryParam("endTime", endTime.toEpochMilli())
         .build()
         .toString();
   }
 
-  public TreeMap<LocalDateTime, Double> fetchHistoricalPrices(
-      String symbol, String interval, int limit) {
+  public TreeMap<Instant, Double> fetchHistoricalPrices(String symbol, String interval, int limit) {
     String url = buildUrl(symbol, interval, limit);
     return fetchPrices(url);
   }
 
-  public TreeMap<LocalDateTime, Double> fetchHistoricalPrices(
-      String symbol, String interval, LocalDateTime startTime, LocalDateTime endTime) {
+  public TreeMap<Instant, Double> fetchHistoricalPrices(
+      String symbol, String interval, Instant startTime, Instant endTime) {
     String url = buildUrl(symbol, interval, startTime, endTime);
     return fetchPrices(url);
   }
 
-  private TreeMap<LocalDateTime, Double> fetchPrices(String url) {
+  private TreeMap<Instant, Double> fetchPrices(String url) {
     try {
       String response = restClient.get().uri(url).retrieve().body(String.class);
       List<List<Object>> klineData = objectMapper.readValue(response, new TypeReference<>() {});
-      TreeMap<LocalDateTime, Double> priceMap = new TreeMap<>();
+      TreeMap<Instant, Double> priceMap = new TreeMap<>();
 
       for (List<Object> kline : klineData) {
-        long timestamp = Long.parseLong(kline.get(0).toString());
-        LocalDateTime dateTime =
-            Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDateTime();
-
+        Instant openTime = Instant.ofEpochMilli(Long.parseLong(kline.get(0).toString()));
         double closePrice = Double.parseDouble(kline.get(4).toString());
-        priceMap.put(dateTime, closePrice);
+        priceMap.put(openTime, closePrice);
       }
 
       return priceMap;

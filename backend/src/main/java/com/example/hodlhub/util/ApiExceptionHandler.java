@@ -6,7 +6,6 @@ import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
-import java.time.format.DateTimeParseException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -59,17 +58,6 @@ public class ApiExceptionHandler {
       EmailSendingException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
-    return new ResponseEntity<>(response, status);
-  }
-
-  @ExceptionHandler(value = {DateTimeParseException.class})
-  public ResponseEntity<ApiResponse<Void>> handleDateTimeParseException(DateTimeParseException e) {
-    HttpStatus status = HttpStatus.BAD_REQUEST;
-    ApiResponse<Void> response =
-        new ApiResponse<>(
-            status,
-            "Invalid date/time format. Please ensure the date/time is in the correct format: 'EEE MMM dd yyyy HH:mm:ss 'GMT'Z (Timezone)'.",
-            "/transaction");
     return new ResponseEntity<>(response, status);
   }
 

@@ -1,5 +1,5 @@
 package com.example.hodlhub.dto.response;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
-public record PortfolioHistoryPoint(LocalDateTime date, double value) {}
+public record PortfolioHistoryPoint(Instant date, double value) {}

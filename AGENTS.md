@@ -22,12 +22,12 @@ JavaScript numbers hold only about 16 digits, and turn tiny ones into `5e-7`. An
 
 ## Dates
 
-A moment is ISO 8601 text with an offset: `"2026-01-10T15:45:00Z"`. The frontend shows it in the user's time zone.
+A moment is ISO 8601 text with an offset: `"2026-01-10T15:45:00Z"`. Without the offset, the browser reads it as the user's own time.
 
-These places don't follow this yet. Don't copy them:
-
-- The `date` of a transaction request is the text of JavaScript's `Date.toString()`.
-- The dates of the portfolio history, and the `timestamp` of every response, have no offset.
+- **Backend:** `Instant`, or `OffsetDateTime` for the date of a transaction. Never `LocalDateTime`, which doesn't say what time zone it means. The one exception is `EmailVerification`: its database columns have no time zone, and only the backend reads them.
+- **Backend:** never use the time zone of the server, such as `ZoneId.systemDefault()`.
+- **Frontend:** send `date.toISOString()`. `Date.toString()` contains words in the language of the browser.
+- **Frontend:** only here does a moment become a time in the user's time zone, when it is shown or picked.
 
 ## Responses
 

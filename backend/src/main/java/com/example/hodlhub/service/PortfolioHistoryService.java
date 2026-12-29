@@ -8,10 +8,8 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -27,27 +25,27 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class PortfolioHistoryService {
-  private static final Map<String, TimeFrame> INTERVAL_MAP = new HashMap<>();
+  private static final Map<String, Duration> INTERVAL_MAP = new HashMap<>();
   private static final int MAX_DATA_POINTS = 300;
 
   static {
-    INTERVAL_MAP.put("1m", new TimeFrame(1, ChronoUnit.MINUTES));
-    INTERVAL_MAP.put("3m", new TimeFrame(3, ChronoUnit.MINUTES));
-    INTERVAL_MAP.put("5m", new TimeFrame(5, ChronoUnit.MINUTES));
-    INTERVAL_MAP.put("15m", new TimeFrame(15, ChronoUnit.MINUTES));
-    INTERVAL_MAP.put("30m", new TimeFrame(30, ChronoUnit.MINUTES));
+    INTERVAL_MAP.put("1m", Duration.ofMinutes(1));
+    INTERVAL_MAP.put("3m", Duration.ofMinutes(3));
+    INTERVAL_MAP.put("5m", Duration.ofMinutes(5));
+    INTERVAL_MAP.put("15m", Duration.ofMinutes(15));
+    INTERVAL_MAP.put("30m", Duration.ofMinutes(30));
 
-    INTERVAL_MAP.put("1h", new TimeFrame(1, ChronoUnit.HOURS));
-    INTERVAL_MAP.put("2h", new TimeFrame(2, ChronoUnit.HOURS));
-    INTERVAL_MAP.put("4h", new TimeFrame(4, ChronoUnit.HOURS));
-    INTERVAL_MAP.put("6h", new TimeFrame(6, ChronoUnit.HOURS));
-    INTERVAL_MAP.put("8h", new TimeFrame(8, ChronoUnit.HOURS));
-    INTERVAL_MAP.put("12h", new TimeFrame(12, ChronoUnit.HOURS));
+    INTERVAL_MAP.put("1h", Duration.ofHours(1));
+    INTERVAL_MAP.put("2h", Duration.ofHours(2));
+    INTERVAL_MAP.put("4h", Duration.ofHours(4));
+    INTERVAL_MAP.put("6h", Duration.ofHours(6));
+    INTERVAL_MAP.put("8h", Duration.ofHours(8));
+    INTERVAL_MAP.put("12h", Duration.ofHours(12));
 
-    INTERVAL_MAP.put("1d", new TimeFrame(1, ChronoUnit.DAYS));
-    INTERVAL_MAP.put("3d", new TimeFrame(3, ChronoUnit.DAYS));
+    INTERVAL_MAP.put("1d", Duration.ofDays(1));
+    INTERVAL_MAP.put("3d", Duration.ofDays(3));
 
-    INTERVAL_MAP.put("1w", new TimeFrame(1, ChronoUnit.WEEKS));
+    INTERVAL_MAP.put("1w", Duration.ofDays(7));
   }
 
   private final TransactionRepository transactionRepository;
@@ -77,12 +75,12 @@ public class PortfolioHistoryService {
     Set<String> uniqueCoins =
         transactions.stream().map(t -> t.getCoin().getTicker()).collect(Collectors.toSet());
 
-    LocalDateTime endDate = OffsetDateTime.now(ZoneId.systemDefault()).toLocalDateTime();
+    Instant endDate = Instant.now();
 
-    TimeFrame timeFrame = INTERVAL_MAP.get(interval);
-    LocalDateTime startDate = calculateStartDate(endDate, timeFrame);
+    Duration step = INTERVAL_MAP.get(interval);
+    Instant startDate = endDate.minus(step.multipliedBy(MAX_DATA_POINTS));
 
-    Map<String, TreeMap<LocalDateTime, Double>> historicalPrices = new HashMap<>();
+    Map<String, TreeMap<Instant, Double>> historicalPrices = new HashMap<>();
     for (String coin : uniqueCoins) {
       historicalPrices.put(
           coin,
@@ -91,30 +89,26 @@ public class PortfolioHistoryService {
     }
 
     List<PortfolioHistoryPoint> history = new ArrayList<>();
-    LocalDateTime currentDate = startDate;
+    Instant currentDate = startDate;
 
     while (!currentDate.isAfter(endDate)) {
       double portfolioValue =
           calculatePortfolioValueForDate(currentDate, transactions, historicalPrices);
 
       history.add(new PortfolioHistoryPoint(currentDate, portfolioValue));
-      currentDate = timeFrame.addToDate(currentDate);
+      currentDate = currentDate.plus(step);
     }
 
     return history;
   }
 
-  private LocalDateTime calculateStartDate(LocalDateTime endDate, TimeFrame timeFrame) {
-    return endDate.minus(MAX_DATA_POINTS * timeFrame.amount(), timeFrame.unit());
-  }
-
   private double calculatePortfolioValueForDate(
-      LocalDateTime date,
+      Instant date,
       List<Transaction> transactions,
-      Map<String, TreeMap<LocalDateTime, Double>> historicalPrices) {
+      Map<String, TreeMap<Instant, Double>> historicalPrices) {
 
     List<Transaction> relevantTransactions =
-        transactions.stream().filter(t -> !t.getDate().toLocalDateTime().isAfter(date)).toList();
+        transactions.stream().filter(t -> !t.getDate().toInstant().isAfter(date)).toList();
 
     Map<String, Double> holdings = new HashMap<>();
     for (Transaction t : relevantTransactions) {
@@ -136,7 +130,7 @@ public class PortfolioHistoryService {
       String coin = holding.getKey();
       double amount = holding.getValue();
 
-      TreeMap<LocalDateTime, Double> coinPrices = historicalPrices.get(coin);
+      TreeMap<Instant, Double> coinPrices = historicalPrices.get(coin);
       Optional<Double> coinPrice = getPriceNearestTo(date, coinPrices);
       if (coinPrice.isPresent()) {
         totalValue += amount * coinPrice.get();
@@ -146,29 +140,22 @@ public class PortfolioHistoryService {
     return totalValue;
   }
 
-  private Optional<Double> getPriceNearestTo(
-      LocalDateTime dateTime, TreeMap<LocalDateTime, Double> prices) {
+  private Optional<Double> getPriceNearestTo(Instant dateTime, TreeMap<Instant, Double> prices) {
     Double exactPrice = prices.get(dateTime);
     if (exactPrice != null) {
       return Optional.of(exactPrice);
     }
 
-    Map.Entry<LocalDateTime, Double> floorEntry = prices.floorEntry(dateTime);
+    Map.Entry<Instant, Double> floorEntry = prices.floorEntry(dateTime);
     if (floorEntry != null) {
       return Optional.of(floorEntry.getValue());
     }
 
-    Map.Entry<LocalDateTime, Double> ceilingEntry = prices.ceilingEntry(dateTime);
+    Map.Entry<Instant, Double> ceilingEntry = prices.ceilingEntry(dateTime);
     if (ceilingEntry != null) {
       return Optional.of(ceilingEntry.getValue());
     }
 
     return Optional.empty();
-  }
-
-  private record TimeFrame(long amount, ChronoUnit unit) {
-    LocalDateTime addToDate(LocalDateTime date) {
-      return date.plus(amount, unit);
-    }
   }
 }

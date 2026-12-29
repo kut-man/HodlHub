@@ -11,12 +11,9 @@ import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -42,14 +39,7 @@ public class TransactionService {
     Portfolio portfolio = new Portfolio();
     portfolio.setId(input.portfolioId());
     transaction.setPortfolio(portfolio);
-
-    if (input.date() != null) {
-      DateTimeFormatter formatter =
-          DateTimeFormatter.ofPattern("EEE MMM dd yyyy HH:mm:ss 'GMT'Z (zzzz)", Locale.ENGLISH);
-      transaction.setDate(OffsetDateTime.parse(input.date(), formatter));
-    } else {
-      transaction.setDate(OffsetDateTime.now());
-    }
+    transaction.setDate(input.date());
     return transaction;
   }
 

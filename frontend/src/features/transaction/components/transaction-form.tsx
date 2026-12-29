@@ -80,7 +80,7 @@ export function TransactionForm({
         portfolioId,
         coin: coin.ticker,
         transactionType: type,
-        date: date.toString(),
+        date: date.toISOString(),
       },
       { onSuccess }
     );

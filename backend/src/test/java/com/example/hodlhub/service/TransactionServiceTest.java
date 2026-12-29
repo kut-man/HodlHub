@@ -208,7 +208,7 @@ class TransactionServiceTest {
         "BTC",
         BigDecimal.TEN,
         1,
-        "Mon Jan 05 2026 12:00:00 GMT+0000 (Coordinated Universal Time)");
+        OffsetDateTime.parse("2026-01-05T12:00:00Z"));
   }
 
   private static Transaction transaction(TransactionType type, double amount, String day) {
