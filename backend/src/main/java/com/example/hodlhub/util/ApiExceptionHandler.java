@@ -2,6 +2,7 @@ package com.example.hodlhub.util;
 
 import com.example.hodlhub.util.exceptions.CoinNotExistsException;
 import com.example.hodlhub.util.exceptions.EmailSendingException;
+import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
@@ -24,6 +25,14 @@ public class ApiExceptionHandler {
 
   @ExceptionHandler(value = {CoinNotExistsException.class})
   public ResponseEntity<ApiResponse<Void>> handleCoinNotFoundException(CoinNotExistsException e) {
+    HttpStatus status = HttpStatus.BAD_REQUEST;
+    ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
+    return new ResponseEntity<>(response, status);
+  }
+
+  @ExceptionHandler(value = {NotEnoughCoinsException.class})
+  public ResponseEntity<ApiResponse<Void>> handleNotEnoughCoinsException(
+      NotEnoughCoinsException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
     return new ResponseEntity<>(response, status);
