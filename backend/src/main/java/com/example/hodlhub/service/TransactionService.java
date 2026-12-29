@@ -7,9 +7,14 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.enums.TransactionType;
 import com.example.hodlhub.util.exceptions.CoinNotExistsException;
+import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +63,26 @@ public class TransactionService {
     if (coin == null) throw new CoinNotExistsException("/transaction");
 
     transaction.setCoin(coin);
+    if (transaction.getTransactionType() == TransactionType.SELL) checkEnoughCoins(transaction);
     transactionRepository.save(transaction);
+  }
+
+  // Checks the whole history, because an older sale can take coins that a later one needs.
+  private void checkEnoughCoins(Transaction sale) {
+    List<Transaction> history =
+        new ArrayList<>(
+            transactionRepository.findByPortfolioIdAndCoinOrderById(
+                sale.getPortfolio().getId(), sale.getCoin()));
+    history.add(sale);
+    history.sort(Comparator.comparing(transaction -> transaction.getDate().toInstant()));
+
+    BigDecimal amountHeld = BigDecimal.ZERO;
+    for (Transaction transaction : history) {
+      amountHeld =
+          transaction.getTransactionType() == TransactionType.BUY
+              ? amountHeld.add(transaction.getAmount())
+              : amountHeld.subtract(transaction.getAmount());
+      if (amountHeld.signum() < 0) throw new NotEnoughCoinsException("/transaction");
+    }
   }
 }

@@ -75,16 +75,17 @@ public class PortfolioHoldingService {
       double priceChange7d = ((allCoinPricesMap.get(tradingPair) - price7dAgo) / price7dAgo) * 100;
 
       PortfolioPosition position = positions.get(ticker);
+      double amountHeld = position.amountHeld().doubleValue();
       double averagePurchasePrice =
-          position.amountHeld() > 0 ? position.totalCost() / position.amountHeld() : 0;
+          amountHeld > 0 ? position.totalCost().doubleValue() / amountHeld : 0;
 
       double totalValue = quantity * allCoinPricesMap.get(tradingPair);
       double totalCost = averagePurchasePrice * quantity;
 
       double unrealizedProfit = quantity > 0 ? totalValue - totalCost : 0;
-      double profitLoss = position.realizedProfit() + unrealizedProfit;
-      double plPercentValue =
-          position.totalSpent() > 0 ? (profitLoss / position.totalSpent()) * 100 : 0.0;
+      double profitLoss = position.realizedProfit().doubleValue() + unrealizedProfit;
+      double totalSpent = position.totalSpent().doubleValue();
+      double plPercentValue = totalSpent > 0 ? (profitLoss / totalSpent) * 100 : 0.0;
 
       PortfolioHolding holding = new PortfolioHolding();
       holding.setTicker(ticker);
