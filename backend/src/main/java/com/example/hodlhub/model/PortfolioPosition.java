@@ -1,4 +1,9 @@
 package com.example.hodlhub.model;
 
+import java.math.BigDecimal;
+
 public record PortfolioPosition(
-    double amountHeld, double totalCost, double totalSpent, double realizedProfit) {}
+    BigDecimal amountHeld,
+    BigDecimal totalCost,
+    BigDecimal totalSpent,
+    BigDecimal realizedProfit) {}

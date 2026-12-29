@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,7 +33,7 @@ public class Transaction {
 
   @Min(value = 0, message = "")
   @Column(name = "amount")
-  private double amount;
+  private BigDecimal amount;
 
   @ManyToOne
   @JoinColumn(name = "coin_id", referencedColumnName = "id")
@@ -40,7 +41,7 @@ public class Transaction {
 
   @Min(value = 0)
   @Column(name = "price_per_unit")
-  private float pricePerCoin;
+  private BigDecimal pricePerCoin;
 
   @ManyToOne
   @JoinColumn(name = "portfolio_id", referencedColumnName = "id")
