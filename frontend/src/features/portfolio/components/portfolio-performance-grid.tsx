@@ -1,4 +1,3 @@
-import { getCoinIcon } from "@/features/coin/utils/get-coin-icon";
 import type { PortfolioStatistics } from "@/features/portfolio/types";
 import { PortfolioPerformanceTile } from "./portfolio-performance-tile";
 import { PortfolioProfitLossLabel } from "./portfolio-profit-loss-label";
@@ -25,19 +24,14 @@ export function PortfolioPerformanceGrid({
       />
       <PortfolioPerformanceTile
         description="Best Performer"
-        avatarUrl={
-          getCoinIcon(statistics.bestTicker) ?? getCoinIcon(statistics.bestName)
-        }
+        coin={{ name: statistics.bestName, ticker: statistics.bestTicker }}
         title={statistics.bestTicker}
         performance={statistics.bestPlPercentValue}
         profitLoss={statistics.bestPlValue}
       />
       <PortfolioPerformanceTile
         description="Worst Performer"
-        avatarUrl={
-          getCoinIcon(statistics.worstTicker) ??
-          getCoinIcon(statistics.worstName)
-        }
+        coin={{ name: statistics.worstName, ticker: statistics.worstTicker }}
         title={statistics.worstTicker}
         performance={statistics.worstPlPercentValue}
         profitLoss={statistics.worstPlValue}

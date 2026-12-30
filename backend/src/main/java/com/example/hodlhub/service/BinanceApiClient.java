@@ -25,6 +25,7 @@ import org.springframework.web.util.UriBuilder;
 @RequiredArgsConstructor
 @Slf4j
 public class BinanceApiClient {
+  // Prices are in USDT, which we show as dollars. So USDT itself is always worth 1.
   private static final String QUOTE_CURRENCY = "USDT";
   private static final Duration DEFAULT_PAUSE = Duration.ofSeconds(10);
 
@@ -38,17 +39,22 @@ public class BinanceApiClient {
   public Map<String, Double> fetchPrices() {
     List<Price> prices =
         get(uri -> uri.path("/ticker/price").build(), new ParameterizedTypeReference<>() {});
-    return prices.stream()
-        .filter(price -> price.symbol().endsWith(QUOTE_CURRENCY))
-        .collect(Collectors.toMap(price -> toTicker(price.symbol()), Price::price));
+    Map<String, Double> pricesByTicker =
+        prices.stream()
+            .filter(price -> price.symbol().endsWith(QUOTE_CURRENCY))
+            .collect(Collectors.toMap(price -> toTicker(price.symbol()), Price::price));
+    pricesByTicker.put(QUOTE_CURRENCY, 1.0);
+    return pricesByTicker;
   }
 
-  /** The change in percent over a window that ends now, such as "1h" or "7d". */
+  /** The change in percent over a window that ends now, such as "1h" or "7d". USDT has none. */
   public Map<String, Double> fetchPriceChanges(Collection<String> tickers, String window) {
-    if (tickers.isEmpty()) return Map.of();
+    List<String> tradedTickers =
+        tickers.stream().filter(ticker -> !ticker.equals(QUOTE_CURRENCY)).toList();
+    if (tradedTickers.isEmpty()) return Map.of();
 
     String symbols =
-        tickers.stream()
+        tradedTickers.stream()
             .map(ticker -> "\"" + toSymbol(ticker) + "\"")
             .collect(Collectors.joining(",", "[", "]"));
     List<PriceChange> changes =
@@ -66,6 +72,8 @@ public class BinanceApiClient {
 
   public TreeMap<Instant, Double> fetchHistoricalPrices(
       String ticker, String interval, Instant startTime, Instant endTime) {
+    if (ticker.equals(QUOTE_CURRENCY)) return new TreeMap<>(Map.of(startTime, 1.0));
+
     List<List<Object>> klines =
         get(
             uri ->

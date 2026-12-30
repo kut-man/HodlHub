@@ -1,45 +1,102 @@
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Bitcoin', 'BTC');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Ethereum', 'ETH');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('BNB', 'BNB');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('USD Coin', 'USDC');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('XRP', 'XRP');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Cardano', 'ADA');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Dogecoin', 'DOGE');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Polygon', 'POL');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Solana', 'SOL');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Polkadot', 'DOT');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Litecoin', 'LTC');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Shiba Inu', 'SHIB');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Avalanche', 'AVAX');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Wrapped Bitcoin', 'WBTC');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('TRON', 'TRX');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Chainlink', 'LINK');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Cosmos', 'ATOM');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Ethereum Classic', 'ETC');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Stellar', 'XLM');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Bitcoin Cash', 'BCH');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Internet Computer', 'ICP');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Filecoin', 'FIL');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Lido DAO', 'LDO');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Hedera', 'HBAR');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Arbitrum', 'ARB');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Aptos', 'APT');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Quant', 'QNT');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('VeChain', 'VET');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('NEAR Protocol', 'NEAR');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Optimism', 'OP');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Algorand', 'ALGO');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('The Graph', 'GRT');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Stacks', 'STX');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Aave', 'AAVE');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('MultiversX', 'EGLD');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Theta Network', 'THETA');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Tezos', 'XTZ');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Decentraland', 'MANA');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Axie Infinity', 'AXS');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Chiliz', 'CHZ');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Injective', 'INJ');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('1inch', '1INCH');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('ApeCoin', 'APE');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Basic Attention Token', 'BAT');
-INSERT INTO hodlhub.Coin (name, ticker) VALUES ('Uniswap', 'UNI');
+INSERT INTO hodlhub.Coin (name, ticker) VALUES
+  ('Bitcoin', 'BTC'),
+  ('Ethereum', 'ETH'),
+  ('BNB', 'BNB'),
+  ('USD Coin', 'USDC'),
+  ('XRP', 'XRP'),
+  ('Cardano', 'ADA'),
+  ('Dogecoin', 'DOGE'),
+  ('Polygon', 'POL'),
+  ('Solana', 'SOL'),
+  ('Polkadot', 'DOT'),
+  ('Litecoin', 'LTC'),
+  ('Shiba Inu', 'SHIB'),
+  ('Avalanche', 'AVAX'),
+  ('Wrapped Bitcoin', 'WBTC'),
+  ('TRON', 'TRX'),
+  ('Chainlink', 'LINK'),
+  ('Cosmos', 'ATOM'),
+  ('Ethereum Classic', 'ETC'),
+  ('Stellar', 'XLM'),
+  ('Bitcoin Cash', 'BCH'),
+  ('Internet Computer', 'ICP'),
+  ('Filecoin', 'FIL'),
+  ('Lido DAO', 'LDO'),
+  ('Hedera', 'HBAR'),
+  ('Arbitrum', 'ARB'),
+  ('Aptos', 'APT'),
+  ('Quant', 'QNT'),
+  ('VeChain', 'VET'),
+  ('NEAR Protocol', 'NEAR'),
+  ('Optimism', 'OP'),
+  ('Algorand', 'ALGO'),
+  ('The Graph', 'GRT'),
+  ('Stacks', 'STX'),
+  ('Aave', 'AAVE'),
+  ('MultiversX', 'EGLD'),
+  ('Theta Network', 'THETA'),
+  ('Tezos', 'XTZ'),
+  ('Decentraland', 'MANA'),
+  ('Axie Infinity', 'AXS'),
+  ('Chiliz', 'CHZ'),
+  ('Injective', 'INJ'),
+  ('1inch', '1INCH'),
+  ('ApeCoin', 'APE'),
+  ('Basic Attention Token', 'BAT'),
+  ('Uniswap', 'UNI'),
+  ('Tether', 'USDT'),
+  ('Hyperliquid', 'HYPE'),
+  ('Zcash', 'ZEC'),
+  ('Sui', 'SUI'),
+  ('Gram (Toncoin)', 'GRAM'),
+  ('Bittensor', 'TAO'),
+  ('Ethena', 'ENA'),
+  ('Pepe', 'PEPE'),
+  ('Pump.fun', 'PUMP'),
+  ('PAX Gold', 'PAXG'),
+  ('JUST', 'JST'),
+  ('Aster', 'ASTER'),
+  ('Morpho', 'MORPHO'),
+  ('Sky', 'SKY'),
+  ('Worldcoin', 'WLD'),
+  ('Midnight', 'NIGHT'),
+  ('Ondo', 'ONDO'),
+  ('Jupiter', 'JUP'),
+  ('Starknet', 'STRK'),
+  ('Render', 'RENDER'),
+  ('Pancake', 'CAKE'),
+  ('LayerZero', 'ZRO'),
+  ('Dash', 'DASH'),
+  ('Raydium', 'RAY'),
+  ('Aero', 'AERO'),
+  ('Nexo', 'NEXO'),
+  ('ether.fi', 'ETHFI'),
+  ('Pyth Network', 'PYTH'),
+  ('Official Trump', 'TRUMP'),
+  ('Sun', 'SUN'),
+  ('Monad', 'MON'),
+  ('Celestia', 'TIA'),
+  ('Sei', 'SEI'),
+  ('Pudgy Penguins', 'PENGU'),
+  ('Curve DAO Token', 'CRV'),
+  ('Sentient', 'SENT'),
+  ('Virtuals Protocol', 'VIRTUAL'),
+  ('Terra Classic', 'LUNC'),
+  ('Kite', 'KITE'),
+  ('Artificial Superintelligence Alliance', 'FET'),
+  ('World Liberty Financial', 'WLFI'),
+  ('Gnosis', 'GNO'),
+  ('Pendle', 'PENDLE'),
+  ('Bonk', 'BONK'),
+  ('THORChain', 'RUNE'),
+  ('Kaia', 'KAIA'),
+  ('Conflux', 'CFX'),
+  ('Decred', 'DCR'),
+  ('Floki', 'FLOKI'),
+  ('Arweave', 'AR'),
+  ('Immutable', 'IMX'),
+  ('JasmyCoin', 'JASMY'),
+  ('Plasma', 'XPL'),
+  ('Ethereum Name Service', 'ENS'),
+  ('Predict.fun', 'PREDICT')
+ON CONFLICT DO NOTHING;

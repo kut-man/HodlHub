@@ -11,6 +11,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -34,7 +35,8 @@ class BinanceApiClientTest {
                 """,
                 MediaType.APPLICATION_JSON));
 
-    assertThat(client.fetchPrices()).containsOnlyKeys("SHIB").containsEntry("SHIB", 0.00000306);
+    assertThat(client.fetchPrices())
+        .containsOnly(Map.entry("SHIB", 0.00000306), Map.entry("USDT", 1.0));
   }
 
   @Test
@@ -49,7 +51,7 @@ class BinanceApiClientTest {
                 """,
                 MediaType.APPLICATION_JSON));
 
-    assertThat(client.fetchPriceChanges(List.of("BTC"), "7d")).containsEntry("BTC", -1.5);
+    assertThat(client.fetchPriceChanges(List.of("BTC", "USDT"), "7d")).containsEntry("BTC", -1.5);
   }
 
   @Test
@@ -95,5 +97,11 @@ class BinanceApiClientTest {
 
     assertThat(client.fetchHistoricalPrices("BTC", "1d", Instant.EPOCH, Instant.now()))
         .containsEntry(Instant.parse("2026-01-01T00:00:00Z"), 3.5);
+  }
+
+  @Test
+  void fetchHistoricalPrices_Usdt_IsOneWithoutAskingBinance() {
+    assertThat(client.fetchHistoricalPrices("USDT", "1d", Instant.EPOCH, Instant.now()))
+        .containsOnly(Map.entry(Instant.EPOCH, 1.0));
   }
 }
