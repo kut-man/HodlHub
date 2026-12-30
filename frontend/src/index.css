@@ -8,6 +8,10 @@
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", system-ui, -apple-system, sans-serif;
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-plum: var(--brand-plum);
+  --color-brand-purple: var(--brand-purple);
   --color-positive: var(--positive);
   --color-positive-subtle: var(--positive-subtle);
   --color-negative: var(--negative);
@@ -68,6 +72,10 @@
   --accent: oklch(0.955 0.002 286.375);
   --accent-foreground: oklch(0.141 0.005 285.823);
   --destructive: oklch(0.577 0.245 27.325);
+  --brand-blue: #5985e1;
+  --brand-yellow: #eac452;
+  --brand-plum: #9b5278;
+  --brand-purple: #634fa2;
   --positive: oklch(0.596 0.145 163.225);
   --positive-subtle: oklch(0.596 0.145 163.225 / 12%);
   --negative: oklch(0.586 0.22 17.585);
@@ -107,6 +115,8 @@
   --accent: oklch(0.22 0.005 285.885);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --brand-plum: #d278a6;
+  --brand-purple: #9a86e8;
   --positive: oklch(0.765 0.177 163.223);
   --positive-subtle: oklch(0.765 0.177 163.223 / 14%);
   --negative: oklch(0.712 0.194 13.428);

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { BrandShortLogo } from "@/components/shared/brand-short-logo";
 import {
   Sidebar,
   SidebarContent,
@@ -49,9 +50,10 @@ export function PortfolioPageSidebar() {
               <SidebarMenuButton
                 render={<Link to="/" aria-label="HodlHub" />}
                 tooltip="HodlHub"
-                className="group-data-[collapsible=icon]:p-1!"
+                className="relative group-data-[collapsible=icon]:p-0! [&_svg]:transition-opacity [&_svg]:duration-150"
               >
-                <BrandLogo className="[&_span:last-child]:transition-opacity [&_span:last-child]:duration-150 [&_span:last-child]:group-data-[collapsible=icon]:opacity-0" />
+                <BrandLogo className="absolute left-2 h-[14px]! w-auto! group-data-[collapsible=icon]:opacity-0" />
+                <BrandShortLogo className="absolute top-[4.5px] left-[4.5px] size-[22.5px]! opacity-0 group-data-[collapsible=icon]:opacity-100" />
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

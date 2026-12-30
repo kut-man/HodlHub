@@ -1,4 +1,9 @@
-# HodlHub
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/logo-dark.svg">
+    <img alt="HodlHub" src="./.github/logo-light.svg" width="275">
+  </picture>
+</h1>
 
 [![CI](https://github.com/kut-man/HodlHub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kut-man/HodlHub/actions/workflows/ci.yml)
 

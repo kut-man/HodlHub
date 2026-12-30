@@ -13,7 +13,7 @@ export function HomePageHeader({ onAuthClick }: HomePageHeaderProps) {
   return (
     <AppHeader>
       <Link to="/" aria-label="HodlHub" className="flex items-center">
-        <BrandLogo />
+        <BrandLogo className="h-[14px]" />
       </Link>
       <AppHeaderGroup>
         <ThemeToggle />
