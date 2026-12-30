@@ -68,13 +68,13 @@ const HOLDINGS: PortfolioHolding[] = [
   },
 ];
 
-const MAIN_PORTFOLIO: PortfolioSummary = {
+const MAIN_PORTFOLIO = {
   id: 1,
   name: "Main Portfolio",
   color: "oklch(70.5% 0.213 47.604)",
   avatar: "🚀",
   totalAmount: 120_000,
-};
+} satisfies PortfolioSummary;
 
 export const PORTFOLIOS: PortfolioSummary[] = [
   MAIN_PORTFOLIO,

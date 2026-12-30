@@ -6,10 +6,6 @@ import { queryKeys } from "@/lib/query-keys";
 export function usePortfolioList() {
   return useQuery({
     queryKey: queryKeys.portfolioList,
-    queryFn: () =>
-      apiRequest<PortfolioSummary[]>("/portfolio", {
-        fallbackError: "Couldn't load your portfolios",
-      }),
-    refetchOnWindowFocus: false,
+    queryFn: () => apiRequest<PortfolioSummary[]>("/portfolio"),
   });
 }

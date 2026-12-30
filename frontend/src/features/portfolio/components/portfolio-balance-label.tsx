@@ -4,7 +4,7 @@ import { formatUsd } from "@/utils/format-usd";
 import { maskValue } from "@/utils/mask-value";
 
 interface PortfolioBalanceLabelProps {
-  balance: number;
+  balance?: number;
   className?: string;
 }
 
@@ -16,7 +16,9 @@ export function PortfolioBalanceLabel({
 
   return (
     <span className={cn("tabular-nums", className)}>
-      {maskValue(formatUsd(balance), isBalanceVisible)}
+      {balance === undefined
+        ? "—"
+        : maskValue(formatUsd(balance), isBalanceVisible)}
     </span>
   );
 }

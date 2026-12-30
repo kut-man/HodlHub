@@ -14,6 +14,7 @@ import com.example.hodlhub.util.CoinNetAmountProjection;
 import com.example.hodlhub.util.enums.TransactionType;
 import com.example.hodlhub.util.exceptions.CoinNotExistsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
+import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import java.time.OffsetDateTime;
 import java.util.Date;
@@ -62,8 +63,12 @@ public class PortfolioService {
     List<Portfolio> portfolioList = userService.getUser(email).getPortfolioList();
 
     for (Portfolio portfolio : portfolioList) {
-      double totalAmount = calculateTotalAmount(portfolio);
-      portfolio.setTotalAmount(totalAmount);
+      try {
+        portfolio.setTotalAmount(calculateTotalAmount(portfolio));
+      } catch (PricesUnavailableException e) {
+        // The list also carries the names, so it has to load without prices.
+        portfolio.setTotalAmount(null);
+      }
     }
 
     return portfolioList;

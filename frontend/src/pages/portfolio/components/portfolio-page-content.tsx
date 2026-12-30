@@ -3,23 +3,27 @@ import { cn } from "cn";
 import { ErrorState } from "@/components/shared/error-state";
 import { PortfolioDetails } from "@/features/portfolio/components/portfolio-details";
 import { PortfolioListEmptyState } from "@/features/portfolio/components/portfolio-list-empty-state";
+import { PortfolioOutdatedAlert } from "@/features/portfolio/components/portfolio-outdated-alert";
 import { PortfolioSkeleton } from "@/features/portfolio/components/portfolio-skeleton";
 import { usePortfolio } from "@/features/portfolio/hooks/use-portfolio";
 import { usePortfolioContext } from "@/features/portfolio/hooks/use-portfolio-context";
 import { usePortfolioList } from "@/features/portfolio/hooks/use-portfolio-list";
+import { usePortfolioRefresh } from "@/features/portfolio/hooks/use-portfolio-refresh";
 
 export function PortfolioPageContent() {
   const { portfolio } = usePortfolioContext();
   const portfoliosQuery = usePortfolioList();
   const portfolioQuery = usePortfolio(portfolio?.id);
+  const refreshPortfolios = usePortfolioRefresh();
   const [isChartGridVisible, setIsChartGridVisible] = useState(true);
 
-  if (portfoliosQuery.isError) {
+  if (portfoliosQuery.isError && !portfoliosQuery.data) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <ErrorState
           className="max-w-md"
           title="Couldn't load your portfolios"
+          error={portfoliosQuery.error}
           onRetry={() => portfoliosQuery.refetch()}
         />
       </div>
@@ -50,17 +54,27 @@ export function PortfolioPageContent() {
 
       {!isLoading ? (
         <div className="col-start-1 row-start-1 flex min-w-0 animate-in flex-col gap-6 duration-200 fade-in-0">
-          {portfolioQuery.isError ? (
+          {portfolioQuery.isError && !portfolioQuery.data ? (
             <ErrorState
               title="Couldn't load portfolio details"
-              onRetry={() => portfolioQuery.refetch()}
+              error={portfolioQuery.error}
+              onRetry={refreshPortfolios}
             />
           ) : (
-            <PortfolioDetails
-              portfolio={portfolioQuery.data}
-              isChartGridVisible={isChartGridVisible}
-              onChartGridVisibleChange={setIsChartGridVisible}
-            />
+            <>
+              {portfolioQuery.isError ? (
+                <PortfolioOutdatedAlert
+                  error={portfolioQuery.error}
+                  updatedAt={portfolioQuery.dataUpdatedAt}
+                  onRetry={refreshPortfolios}
+                />
+              ) : null}
+              <PortfolioDetails
+                portfolio={portfolioQuery.data}
+                isChartGridVisible={isChartGridVisible}
+                onChartGridVisibleChange={setIsChartGridVisible}
+              />
+            </>
           )}
         </div>
       ) : null}

@@ -19,10 +19,12 @@ export interface PortfolioInput extends PortfolioAvatarInput {
 
 export interface PortfolioSummary extends PortfolioInput {
   id: number;
-  totalAmount: number;
+  /** Missing while live prices are unavailable. */
+  totalAmount?: number;
 }
 
 export interface Portfolio extends PortfolioSummary {
+  totalAmount: number;
   valueChange24h: number;
   valueChangePercentage24h: number;
   holdings: PortfolioHolding[];

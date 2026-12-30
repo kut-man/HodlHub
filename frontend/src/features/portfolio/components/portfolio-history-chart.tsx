@@ -35,7 +35,7 @@ export function PortfolioHistoryChart({
   interval,
 }: PortfolioHistoryChartProps) {
   const { portfolio, isBalanceVisible } = usePortfolioContext();
-  const { data, isPending, isError, refetch } = usePortfolioHistory(
+  const { data, isPending, error, refetch } = usePortfolioHistory(
     portfolio?.id,
     interval
   );
@@ -44,12 +44,12 @@ export function PortfolioHistoryChart({
     return <Skeleton className="h-64 w-full rounded-lg" />;
   }
 
-  if (isError) {
+  if (error && !data) {
     return (
       <ErrorState
         className="h-64 border-none py-6"
         title="Couldn't load chart history"
-        message="Unable to fetch historical valuation data right now."
+        error={error}
         onRetry={() => refetch()}
       />
     );

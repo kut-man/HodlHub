@@ -7,8 +7,6 @@ export function useTransactionList(portfolioId: number) {
   return useQuery({
     queryKey: queryKeys.transactionList(portfolioId),
     queryFn: () =>
-      apiRequest<Transaction[]>(`/transaction?portfolioId=${portfolioId}`, {
-        fallbackError: "Failed to fetch transactions",
-      }),
+      apiRequest<Transaction[]>(`/transaction?portfolioId=${portfolioId}`),
   });
 }

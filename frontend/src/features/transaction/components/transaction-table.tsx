@@ -117,7 +117,7 @@ export function TransactionTable({
 }: TransactionTableProps) {
   const {
     data: transactions,
-    isError,
+    error,
     refetch,
   } = useTransactionList(portfolioId);
 
@@ -126,11 +126,12 @@ export function TransactionTable({
     [portfolioId, isBalanceVisible]
   );
 
-  if (isError) {
+  if (error && !transactions) {
     return (
       <ErrorState
         className="border-0"
         title="Couldn't load your transactions"
+        error={error}
         onRetry={() => refetch()}
       />
     );

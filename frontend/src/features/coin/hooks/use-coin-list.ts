@@ -6,10 +6,7 @@ import { queryKeys } from "@/lib/query-keys";
 export function useCoinList() {
   return useQuery({
     queryKey: queryKeys.coinList,
-    queryFn: () =>
-      apiRequest<Coin[]>("/coin", {
-        fallbackError: "Couldn't load available coins",
-      }),
+    queryFn: () => apiRequest<Coin[]>("/coin"),
     refetchOnWindowFocus: false,
   });
 }
