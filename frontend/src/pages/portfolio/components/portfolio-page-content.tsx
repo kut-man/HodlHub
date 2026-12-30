@@ -36,7 +36,6 @@ export function PortfolioPageContent() {
     );
   }
 
-  const refreshError = portfolioQuery.error ?? portfoliosQuery.error;
   const isLoading = portfoliosQuery.isPending || portfolioQuery.isPending;
 
   return (
@@ -61,9 +60,9 @@ export function PortfolioPageContent() {
             />
           ) : (
             <>
-              {refreshError ? (
+              {portfolioQuery.isError ? (
                 <PortfolioOutdatedAlert
-                  error={refreshError}
+                  error={portfolioQuery.error}
                   updatedAt={portfolioQuery.dataUpdatedAt}
                   onRetry={() => {
                     portfoliosQuery.refetch();

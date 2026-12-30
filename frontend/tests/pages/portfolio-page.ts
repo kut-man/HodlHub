@@ -27,6 +27,7 @@ export class PortfolioPage {
   readonly noPortfoliosMessage: Locator;
   readonly loadErrorMessage: Locator;
   readonly outdatedAlert: Locator;
+  readonly retryButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -81,6 +82,9 @@ export class PortfolioPage {
     this.outdatedAlert = page
       .getByRole("alert")
       .filter({ hasText: "These values are from" });
+    this.retryButton = this.outdatedAlert.getByRole("button", {
+      name: "Try Again",
+    });
   }
 
   async goto() {
@@ -99,11 +103,21 @@ export class PortfolioPage {
     await this.page.route("**/api/portfolio/**", (route) =>
       route.fulfill({ status: 503, json: { message } })
     );
+    await this.returnToTab();
+    // The app retries for about seven seconds before it gives up.
+    await this.outdatedAlert.waitFor({ timeout: 15_000 });
+  }
+
+  /** Answers for the open portfolio again, but not for the list. */
+  async recoverDetails() {
+    await this.page.unroute("**/api/portfolio/**");
+    await this.returnToTab();
+  }
+
+  private async returnToTab() {
     await this.page.evaluate(() =>
       document.dispatchEvent(new Event("visibilitychange", { bubbles: true }))
     );
-    // The app retries for about seven seconds before it gives up.
-    await this.outdatedAlert.waitFor({ timeout: 15_000 });
   }
 
   async toggleSidebar() {

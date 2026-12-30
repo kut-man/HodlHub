@@ -123,6 +123,41 @@ test.describe("when prices are unavailable", () => {
   });
 });
 
+test.describe("after prices were unavailable", () => {
+  test("note names the day of older values", async ({
+    page,
+    portfolioPage,
+  }) => {
+    await portfolioPage.gotoLoaded();
+    await page.clock.setFixedTime(new Date("2026-01-16T08:00:00Z"));
+
+    await portfolioPage.failRefresh("Live prices are unavailable right now.");
+
+    await expect(portfolioPage.outdatedAlert).toContainText(
+      "These values are from Jan 15, 12:00 PM"
+    );
+  });
+
+  test("note goes away although the list still has an error", async ({
+    page,
+    portfolioPage,
+  }) => {
+    await portfolioPage.gotoLoaded();
+    let failedLists = 0;
+    await page.route("**/api/portfolio", (route) => {
+      failedLists++;
+      return route.fulfill({ status: 503 });
+    });
+    await portfolioPage.failRefresh("Live prices are unavailable right now.");
+    await portfolioPage.retryButton.click();
+    await expect.poll(() => failedLists, { timeout: 15_000 }).toBe(4);
+
+    await portfolioPage.recoverDetails();
+
+    await expect(portfolioPage.outdatedAlert).toBeHidden();
+  });
+});
+
 test.describe("when loading fails", () => {
   test.use({ responses: { "/portfolio": { status: 500 } } });
 
