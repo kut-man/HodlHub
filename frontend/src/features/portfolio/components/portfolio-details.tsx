@@ -25,19 +25,31 @@ export function PortfolioDetails({
     );
   }
 
+  const hasValues = portfolio.holdings.some(
+    ({ totalValue }) => totalValue !== undefined
+  );
+
   return (
     <>
       <PortfolioHeader
         totalAmount={portfolio.totalAmount}
-        valueChange={{
-          amount: portfolio.valueChange24h,
-          percentage: portfolio.valueChangePercentage24h,
-        }}
+        valueChange={
+          hasValues
+            ? {
+                amount: portfolio.valueChange24h,
+                percentage: portfolio.valueChangePercentage24h,
+              }
+            : undefined
+        }
         isChartGridVisible={isChartGridVisible}
-        onChartGridVisibleChange={onChartGridVisibleChange}
+        onChartGridVisibleChange={
+          hasValues ? onChartGridVisibleChange : undefined
+        }
       />
-      <PortfolioPerformanceGrid statistics={portfolio.statistics} />
-      {isChartGridVisible ? (
+      {hasValues ? (
+        <PortfolioPerformanceGrid statistics={portfolio.statistics} />
+      ) : null}
+      {hasValues && isChartGridVisible ? (
         <PortfolioChartGrid holdings={portfolio.holdings} />
       ) : null}
       <PortfolioTablesCard portfolio={portfolio} />

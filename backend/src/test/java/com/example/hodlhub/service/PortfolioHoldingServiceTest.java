@@ -50,6 +50,30 @@ class PortfolioHoldingServiceTest {
     assertThat(holdings.getFirst().getSevenDaysChangePercent()).isEqualTo(7);
   }
 
+  @Test
+  void getHoldings_CoinWithoutPrice_StaysWithoutValue() {
+    TransactionRepository transactionRepository = mock();
+    CoinPriceService coinPriceService = mock();
+    CoinNetAmountProjection netAmount = mock();
+    when(netAmount.getCoinTicker()).thenReturn("BTC");
+    when(netAmount.getNetAmount()).thenReturn(1.0);
+    when(transactionRepository.findNetAmountsByPortfolio(anyInt())).thenReturn(List.of(netAmount));
+    when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
+        .thenReturn(List.of(transaction(BUY, 1000)));
+    when(coinPriceService.getPrices()).thenReturn(Map.of());
+
+    PortfolioHolding holding =
+        new PortfolioHoldingService(
+                transactionRepository, coinPriceService, new PortfolioPositionService())
+            .getHoldings(new Portfolio())
+            .getFirst();
+
+    assertThat(holding.getQuantity()).isEqualTo(1);
+    assertThat(holding.getAveragePurchasePrice()).isEqualTo(1000);
+    assertThat(holding.getTotalValue()).isNull();
+    assertThat(holding.getPlValue()).isNull();
+  }
+
   private static Transaction transaction(TransactionType type, long price) {
     Coin coin = new Coin();
     coin.setTicker("BTC");

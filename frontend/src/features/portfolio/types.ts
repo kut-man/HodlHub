@@ -36,13 +36,14 @@ export interface PortfolioHolding {
   name: string;
   quantity: number;
   averagePurchasePrice: number;
-  currentPrice: number;
-  totalValue: number;
-  oneHourChangePercent: number;
-  yesterdayChangePercent: number;
-  sevenDaysChangePercent: number;
-  plValue: number;
-  plPercentValue: number;
+  /** This and everything below is missing when the coin has no live price. */
+  currentPrice?: number;
+  totalValue?: number;
+  oneHourChangePercent?: number;
+  yesterdayChangePercent?: number;
+  sevenDaysChangePercent?: number;
+  plValue?: number;
+  plPercentValue?: number;
 }
 
 export interface PortfolioHoldingDeleteInput {

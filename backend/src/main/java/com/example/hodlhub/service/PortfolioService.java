@@ -164,15 +164,11 @@ public class PortfolioService {
   }
 
   private double calculateTotalAmount(List<PortfolioHolding> holdingList) {
-    double totalAmount = 0.0;
-
-    for (PortfolioHolding holding : holdingList) {
-      double quantity = holding.getQuantity();
-      double currentPrice = holding.getCurrentPrice();
-      totalAmount += quantity * currentPrice;
-    }
-
-    return totalAmount;
+    return holdingList.stream()
+        .map(PortfolioHolding::getTotalValue)
+        .filter(Objects::nonNull)
+        .mapToDouble(Double::doubleValue)
+        .sum();
   }
 
   private double calculateValue24HoursAgoAdjusted(
@@ -200,7 +196,7 @@ public class PortfolioService {
     }
 
     for (PortfolioHolding holding : holdings) {
-      if (holding.getQuantity() == 0) {
+      if (holding.getQuantity() == 0 || holding.getCurrentPrice() == null) {
         continue;
       }
 

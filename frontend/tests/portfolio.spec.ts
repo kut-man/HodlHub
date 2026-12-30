@@ -171,6 +171,38 @@ test.describe("after prices were unavailable", () => {
   });
 });
 
+test.describe("with only a coin without a price", () => {
+  test.use({
+    responses: {
+      "/portfolio/1": {
+        data: {
+          ...PORTFOLIO,
+          totalAmount: 0,
+          holdings: [
+            {
+              ticker: "EOS",
+              name: "EOS",
+              quantity: 1_000,
+              averagePurchasePrice: 5,
+            },
+          ],
+        },
+      },
+    },
+  });
+
+  test("coin stays with its quantity", async ({ page, portfolioPage }) => {
+    await portfolioPage.goto();
+
+    const row = page.getByRole("row", { name: "EOS" });
+    await expect(row).toContainText("1,000 EOS");
+    await expect(row).toContainText("No price");
+    await expect(page.getByText(/^Not included in your total/)).toContainText(
+      "EOS"
+    );
+  });
+});
+
 test.describe("when loading fails", () => {
   test.use({ responses: { "/portfolio": { status: 500 } } });
 

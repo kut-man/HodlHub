@@ -27,11 +27,19 @@ function createChangeColumn(
   return {
     accessorKey,
     header: ({ column }) => <SortableHeader label={label} column={column} />,
-    cell: ({ row }) => (
+    cell: ({
+      row: {
+        original: { [accessorKey]: value },
+      },
+    }) => (
       <div className="flex items-center justify-end">
-        <DeltaBadge value={row.original[accessorKey]} className="text-xs">
-          {formatPercent(row.original[accessorKey])}
-        </DeltaBadge>
+        {value === undefined ? (
+          <span className="text-muted-foreground">—</span>
+        ) : (
+          <DeltaBadge value={value} className="text-xs">
+            {formatPercent(value)}
+          </DeltaBadge>
+        )}
       </div>
     ),
   };
@@ -49,11 +57,18 @@ const columns: PortfolioHoldingsTableColumn[] = [
   {
     accessorKey: "currentPrice",
     header: ({ column }) => <SortableHeader label="Price" column={column} />,
-    cell: ({ row }) => (
-      <div className="text-right font-medium tabular-nums">
-        {formatUsd(row.original.currentPrice)}
-      </div>
-    ),
+    cell: ({
+      row: {
+        original: { currentPrice },
+      },
+    }) =>
+      currentPrice === undefined ? (
+        <div className="text-right text-muted-foreground">No price</div>
+      ) : (
+        <div className="text-right font-medium tabular-nums">
+          {formatUsd(currentPrice)}
+        </div>
+      ),
   },
   createChangeColumn("oneHourChangePercent", "1h"),
   createChangeColumn("yesterdayChangePercent", "24h"),
@@ -94,11 +109,18 @@ const columns: PortfolioHoldingsTableColumn[] = [
     ),
     cell: ({ row: { original: holding } }) => (
       <div className="flex flex-col items-end gap-0.5 text-right leading-tight">
-        <PortfolioProfitLossLabel
-          className="font-medium"
-          profitLoss={holding.plValue}
-        />
-        <PortfolioPerformanceLabel performance={holding.plPercentValue} />
+        {holding.plValue === undefined ||
+        holding.plPercentValue === undefined ? (
+          <span className="text-muted-foreground">—</span>
+        ) : (
+          <>
+            <PortfolioProfitLossLabel
+              className="font-medium"
+              profitLoss={holding.plValue}
+            />
+            <PortfolioPerformanceLabel performance={holding.plPercentValue} />
+          </>
+        )}
       </div>
     ),
   },
@@ -116,11 +138,23 @@ interface PortfolioHoldingsTableProps {
 export function PortfolioHoldingsTable({
   holdings,
 }: PortfolioHoldingsTableProps) {
+  const unvaluedTickers = holdings
+    .filter(({ totalValue }) => totalValue === undefined)
+    .map(({ ticker }) => ticker);
+
   return (
-    <DataTable
-      columns={columns}
-      data={holdings}
-      getRowId={({ ticker }) => ticker}
-    />
+    <>
+      <DataTable
+        columns={columns}
+        data={holdings}
+        getRowId={({ ticker }) => ticker}
+      />
+      {unvaluedTickers.length ? (
+        <p className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
+          Not included in your total and profit, because there is no live price:{" "}
+          {unvaluedTickers.join(", ")}
+        </p>
+      ) : null}
+    </>
   );
 }

@@ -33,6 +33,9 @@ export function PortfolioAllocationChart({
     () =>
       holdings
         .filter((holding) => holding.quantity > 0)
+        .flatMap(({ name, totalValue }) =>
+          totalValue === undefined ? [] : [{ name, totalValue }]
+        )
         .sort((a, b) => b.totalValue - a.totalValue),
     [holdings]
   );
