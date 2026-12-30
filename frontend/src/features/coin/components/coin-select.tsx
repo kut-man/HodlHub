@@ -1,6 +1,5 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +12,7 @@ import {
 } from "@/components/ui/combobox";
 import { useCoinList } from "@/features/coin/hooks/use-coin-list";
 import type { Coin } from "@/features/coin/types";
-import { getCoinIcon } from "@/features/coin/utils/get-coin-icon";
+import { CoinAvatar } from "./coin-avatar";
 
 interface CoinSelectProps {
   id?: string;
@@ -113,11 +112,7 @@ export function CoinSelect({
         <ComboboxList>
           {(coin: Coin) => (
             <ComboboxItem key={coin.ticker} value={coin}>
-              <ImageAvatar
-                className="size-5"
-                alt={`${coin.name} icon`}
-                src={getCoinIcon(coin.ticker)}
-              />
+              <CoinAvatar className="size-5" coin={coin} />
               <span>{coin.name}</span>
               <span className="text-muted-foreground">{coin.ticker}</span>
             </ComboboxItem>

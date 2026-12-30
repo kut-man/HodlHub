@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import { ImageAvatar } from "@/components/shared/image-avatar";
 import { Card, CardContent } from "@/components/ui/card";
+import { CoinAvatar } from "@/features/coin/components/coin-avatar";
+import type { Coin } from "@/features/coin/types";
 import { PortfolioPerformanceLabel } from "./portfolio-performance-label";
 import { PortfolioProfitLossLabel } from "./portfolio-profit-loss-label";
 
 interface PortfolioPerformanceTileProps {
   description: string;
-  avatarUrl?: string;
+  coin?: Pick<Coin, "name" | "ticker">;
   title: ReactNode;
   performance: number;
   profitLoss?: number;
@@ -14,7 +15,7 @@ interface PortfolioPerformanceTileProps {
 
 export function PortfolioPerformanceTile({
   description,
-  avatarUrl,
+  coin,
   title,
   performance,
   profitLoss,
@@ -26,13 +27,7 @@ export function PortfolioPerformanceTile({
           {description}
         </span>
         <div className="flex items-center gap-2">
-          {avatarUrl ? (
-            <ImageAvatar
-              className="size-5 shrink-0"
-              alt={`${description} icon`}
-              src={avatarUrl}
-            />
-          ) : null}
+          {coin ? <CoinAvatar className="size-5" coin={coin} /> : null}
           <span className="truncate text-lg leading-tight font-semibold tracking-tight">
             {title}
           </span>
