@@ -8,11 +8,13 @@ import { PortfolioSkeleton } from "@/features/portfolio/components/portfolio-ske
 import { usePortfolio } from "@/features/portfolio/hooks/use-portfolio";
 import { usePortfolioContext } from "@/features/portfolio/hooks/use-portfolio-context";
 import { usePortfolioList } from "@/features/portfolio/hooks/use-portfolio-list";
+import { usePortfolioRefresh } from "@/features/portfolio/hooks/use-portfolio-refresh";
 
 export function PortfolioPageContent() {
   const { portfolio } = usePortfolioContext();
   const portfoliosQuery = usePortfolioList();
   const portfolioQuery = usePortfolio(portfolio?.id);
+  const refreshPortfolios = usePortfolioRefresh();
   const [isChartGridVisible, setIsChartGridVisible] = useState(true);
 
   if (portfoliosQuery.isError && !portfoliosQuery.data) {
@@ -56,7 +58,7 @@ export function PortfolioPageContent() {
             <ErrorState
               title="Couldn't load portfolio details"
               error={portfolioQuery.error}
-              onRetry={() => portfolioQuery.refetch()}
+              onRetry={refreshPortfolios}
             />
           ) : (
             <>
@@ -64,10 +66,7 @@ export function PortfolioPageContent() {
                 <PortfolioOutdatedAlert
                   error={portfolioQuery.error}
                   updatedAt={portfolioQuery.dataUpdatedAt}
-                  onRetry={() => {
-                    portfoliosQuery.refetch();
-                    portfolioQuery.refetch();
-                  }}
+                  onRetry={refreshPortfolios}
                 />
               ) : null}
               <PortfolioDetails

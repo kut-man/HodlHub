@@ -156,6 +156,19 @@ test.describe("after prices were unavailable", () => {
 
     await expect(portfolioPage.outdatedAlert).toBeHidden();
   });
+
+  test("Try Again also refreshes the chart", async ({
+    page,
+    portfolioPage,
+  }) => {
+    await portfolioPage.gotoLoaded();
+    await portfolioPage.failRefresh("Live prices are unavailable right now.");
+
+    const chart = page.waitForRequest("**/api/portfolio/1/chart/1d");
+    await portfolioPage.retryButton.click();
+
+    await chart;
+  });
 });
 
 test.describe("when loading fails", () => {
