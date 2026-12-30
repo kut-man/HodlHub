@@ -8,6 +8,7 @@ import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class PortfolioHoldingService {
   private final CoinPriceService coinPriceService;
   private final PortfolioPositionService portfolioPositionService;
 
+  /** The most valuable holding comes first. */
   public List<PortfolioHolding> getHoldings(Portfolio portfolio) {
     List<Transaction> transactions =
         transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(portfolio.getId());
@@ -74,6 +76,7 @@ public class PortfolioHoldingService {
       holdings.add(holding);
     }
 
+    holdings.sort(Comparator.comparingDouble(PortfolioHolding::getTotalValue).reversed());
     return holdings;
   }
 }

@@ -32,7 +32,7 @@ class PortfolioHoldingServiceTest {
     when(netAmount.getNetAmount()).thenReturn(0.0);
     when(transactionRepository.findNetAmountsByPortfolio(anyInt())).thenReturn(List.of(netAmount));
     when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
-        .thenReturn(List.of(transaction(BUY, 1000), transaction(SELL, 1500)));
+        .thenReturn(List.of(transaction("BTC", BUY, 1000), transaction("BTC", SELL, 1500)));
     when(coinPriceService.getPrices()).thenReturn(Map.of("BTC", new CoinPrice(3000, 1, 24, 7)));
     PortfolioHoldingService service =
         new PortfolioHoldingService(
@@ -50,9 +50,35 @@ class PortfolioHoldingServiceTest {
     assertThat(holdings.getFirst().getSevenDaysChangePercent()).isEqualTo(7);
   }
 
-  private static Transaction transaction(TransactionType type, long price) {
+  @Test
+  void getHoldings_SeveralCoins_MostValuableFirst() {
+    TransactionRepository transactionRepository = mock();
+    CoinPriceService coinPriceService = mock();
+    List<CoinNetAmountProjection> netAmounts = List.of(netAmount("SOL"), netAmount("BTC"));
+    when(transactionRepository.findNetAmountsByPortfolio(anyInt())).thenReturn(netAmounts);
+    when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
+        .thenReturn(List.of(transaction("SOL", BUY, 50), transaction("BTC", BUY, 1000)));
+    when(coinPriceService.getPrices())
+        .thenReturn(Map.of("SOL", new CoinPrice(60, 0, 0, 0), "BTC", new CoinPrice(3000, 0, 0, 0)));
+    PortfolioHoldingService service =
+        new PortfolioHoldingService(
+            transactionRepository, coinPriceService, new PortfolioPositionService());
+
+    assertThat(service.getHoldings(new Portfolio()))
+        .extracting(PortfolioHolding::getTicker)
+        .containsExactly("BTC", "SOL");
+  }
+
+  private static CoinNetAmountProjection netAmount(String ticker) {
+    CoinNetAmountProjection netAmount = mock();
+    when(netAmount.getCoinTicker()).thenReturn(ticker);
+    when(netAmount.getNetAmount()).thenReturn(1.0);
+    return netAmount;
+  }
+
+  private static Transaction transaction(String ticker, TransactionType type, long price) {
     Coin coin = new Coin();
-    coin.setTicker("BTC");
+    coin.setTicker(ticker);
     Transaction transaction = new Transaction();
     transaction.setCoin(coin);
     transaction.setTransactionType(type);
