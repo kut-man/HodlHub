@@ -28,7 +28,7 @@ public class EmailService {
         <body>
           <h1>Welcome to HodlHub!</h1>
           <p>Thank you for registering. Please verify your email address by entering this verification code: <strong>{code}</strong></p>
-          <p>This code will expire in 24 hours.</p>
+          <p>This code will expire in 1 hour.</p>
           <p>Once your account is verified, you'll have full access to your account features.</p>
           <p>Didn’t request this email?</p>
           <p>Your address may have been entered by mistake. Simply ignore this email, and nothing further will happen.</p>

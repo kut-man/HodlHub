@@ -1,7 +1,9 @@
 package com.example.hodlhub.config;
 
+import com.example.hodlhub.security.AttemptLimiter;
 import com.example.hodlhub.security.CustomAuthenticationFailureHandler;
 import com.example.hodlhub.security.CustomAuthenticationSuccessHandler;
+import com.example.hodlhub.security.LoginAttemptProvider;
 import com.example.hodlhub.util.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
@@ -30,6 +32,7 @@ import tools.jackson.databind.ObjectMapper;
 public class SecurityConfig {
 
   private final ObjectMapper objectMapper;
+  private final AttemptLimiter loginAttemptLimiter = new AttemptLimiter();
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -37,10 +40,12 @@ public class SecurityConfig {
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .authorizeHttpRequests(request ->
             request.requestMatchers("/auth/**", "/login").permitAll().anyRequest().authenticated())
+        .authenticationProvider(new LoginAttemptProvider(loginAttemptLimiter))
         .formLogin(httpSecurityFormLoginConfigurer ->
             httpSecurityFormLoginConfigurer
                 .loginPage("/login")
-                .successHandler(new CustomAuthenticationSuccessHandler(objectMapper))
+                .successHandler(
+                    new CustomAuthenticationSuccessHandler(objectMapper, loginAttemptLimiter))
                 .failureHandler(new CustomAuthenticationFailureHandler(objectMapper))
                 .permitAll())
         .logout(logout ->

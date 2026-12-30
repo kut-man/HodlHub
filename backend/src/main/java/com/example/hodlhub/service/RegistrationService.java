@@ -5,8 +5,10 @@ import com.example.hodlhub.model.EmailVerification;
 import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.EmailVerificationRepository;
 import com.example.hodlhub.repository.UserRepository;
+import com.example.hodlhub.security.AttemptLimiter;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
+import com.example.hodlhub.util.exceptions.TooManyAttemptsException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -28,6 +30,7 @@ public class RegistrationService {
       "https://www.google.com/recaptcha/api/siteverify";
 
   private final RestClient restClient = RestClient.create();
+  private final AttemptLimiter attemptLimiter = new AttemptLimiter();
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final EmailVerificationRepository emailVerificationRepository;
@@ -95,7 +98,7 @@ public class RegistrationService {
     verification.setEncodedPassword(encodedPassword);
     verification.setVerificationCode(verificationCode);
     verification.setCreatedAt(now);
-    verification.setExpiresAt(now.plusHours(24));
+    verification.setExpiresAt(now.plusHours(1));
     emailVerificationRepository.save(verification);
 
     emailService.sendVerificationEmail(input.email(), verificationCode);
@@ -119,6 +122,8 @@ public class RegistrationService {
             .orElseThrow(() ->
                 new ResourceNotFoundException(
                     "Verification record for email " + email + " not found", "/auth"));
+
+    if (!attemptLimiter.tryAcquire(email)) throw new TooManyAttemptsException("/auth");
 
     if (verification.getVerificationCode().equals(verificationCode)
         && verification.getExpiresAt().isAfter(LocalDateTime.now())) {

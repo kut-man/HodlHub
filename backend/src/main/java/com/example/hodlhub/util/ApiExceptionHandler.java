@@ -7,6 +7,7 @@ import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
+import com.example.hodlhub.util.exceptions.TooManyAttemptsException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,6 +53,14 @@ public class ApiExceptionHandler {
   public ResponseEntity<ApiResponse<Void>> handleResourceNotFoundException(
       ResourceNotFoundException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
+    ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
+    return new ResponseEntity<>(response, status);
+  }
+
+  @ExceptionHandler(value = {TooManyAttemptsException.class})
+  public ResponseEntity<ApiResponse<Void>> handleTooManyAttemptsException(
+      TooManyAttemptsException e) {
+    HttpStatus status = HttpStatus.TOO_MANY_REQUESTS;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
     return new ResponseEntity<>(response, status);
   }
