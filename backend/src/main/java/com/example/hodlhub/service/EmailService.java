@@ -19,13 +19,14 @@ public class EmailService {
         <head>
           <style>
             body { font-family: sans-serif; line-height: 1.6; color: #333; }
-            h1 { color: #007bff; }
-            strong { background-color: #f0f0f0; padding: 5px; border-radius: 3px; }
+            h1 { color: #09090b; font-size: 22px; }
+            strong { background-color: #eef3fc; color: #2f57ad; padding: 5px 8px; border-radius: 3px; }
             p { margin-bottom: 15px; }
             .footer { margin-top: 20px; font-size: 0.8em; color: #777; }
           </style>
         </head>
         <body>
+          <img src="https://hodl-hub.vercel.app/email-logo.png" alt="HodlHub" width="177" height="45">
           <h1>Welcome to HodlHub!</h1>
           <p>Thank you for registering. Please verify your email address by entering this verification code: <strong>{code}</strong></p>
           <p>This code will expire in 1 hour.</p>
