@@ -1,7 +1,6 @@
 package com.example.hodlhub.service;
 
-import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
-
+import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.PortfolioHolding;
 import com.example.hodlhub.model.PortfolioPosition;
@@ -11,7 +10,6 @@ import com.example.hodlhub.util.CoinNetAmountProjection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,7 +19,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class PortfolioHoldingService {
   private final TransactionRepository transactionRepository;
-  private final BinanceApiClient binanceApiClient;
+  private final CoinPriceService coinPriceService;
   private final PortfolioPositionService portfolioPositionService;
 
   public List<PortfolioHolding> getHoldings(Portfolio portfolio) {
@@ -32,23 +30,18 @@ public class PortfolioHoldingService {
 
     List<PortfolioHolding> holdings = new ArrayList<>();
 
-    List<String> tickers = getTickers(coinNetAmountProjectionList);
-    Map<String, Double> allCoinPricesMap = binanceApiClient.fetchPrices(tickers);
-    Map<String, Double> changes1h = binanceApiClient.fetchPriceChanges(tickers, "1h");
-    Map<String, Double> changes24h = binanceApiClient.fetchPriceChanges(tickers, "1d");
-    Map<String, Double> changes7d = binanceApiClient.fetchPriceChanges(tickers, "7d");
+    Map<String, CoinPrice> prices = coinPriceService.getPrices();
 
     Map<String, PortfolioPosition> positions =
         portfolioPositionService.calculatePositions(transactions);
 
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
       String ticker = projection.getCoinTicker();
-      String tradingPair = ticker + BASE_CURRENCY;
       double quantity = projection.getNetAmount();
 
-      if (Stream.of(allCoinPricesMap, changes1h, changes24h, changes7d)
-          .anyMatch(prices -> !prices.containsKey(tradingPair))) {
-        log.warn("No prices for {}", tradingPair);
+      CoinPrice price = prices.get(ticker);
+      if (price == null) {
+        log.warn("No price for {}", ticker);
         continue;
       }
 
@@ -57,7 +50,7 @@ public class PortfolioHoldingService {
       double averagePurchasePrice =
           amountHeld > 0 ? position.totalCost().doubleValue() / amountHeld : 0;
 
-      double totalValue = quantity * allCoinPricesMap.get(tradingPair);
+      double totalValue = quantity * price.current();
       double totalCost = averagePurchasePrice * quantity;
 
       double unrealizedProfit = quantity > 0 ? totalValue - totalCost : 0;
@@ -70,11 +63,11 @@ public class PortfolioHoldingService {
       holding.setName(projection.getCoinName());
       holding.setQuantity(quantity);
       holding.setAveragePurchasePrice(averagePurchasePrice);
-      holding.setCurrentPrice(allCoinPricesMap.get(tradingPair));
+      holding.setCurrentPrice(price.current());
       holding.setTotalValue(totalValue);
-      holding.setOneHourChangePercent(changes1h.get(tradingPair));
-      holding.setYesterdayChangePercent(changes24h.get(tradingPair));
-      holding.setSevenDaysChangePercent(changes7d.get(tradingPair));
+      holding.setOneHourChangePercent(price.change1h());
+      holding.setYesterdayChangePercent(price.change24h());
+      holding.setSevenDaysChangePercent(price.change7d());
       holding.setPlValue(profitLoss);
       holding.setPlPercentValue(plPercentValue);
 
@@ -82,12 +75,5 @@ public class PortfolioHoldingService {
     }
 
     return holdings;
-  }
-
-  public List<String> getTickers(List<CoinNetAmountProjection> projections) {
-    return projections.stream()
-        .map(CoinNetAmountProjection::getCoinTicker)
-        .map(ticker -> ticker + BASE_CURRENCY)
-        .toList();
   }
 }

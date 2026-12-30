@@ -40,6 +40,14 @@ com.example.hodlhub
 - Amounts and prices that people enter are `BigDecimal`. Live market prices, and values calculated from them, are `double`.
 - No wildcard imports. Spotless formats everything with google-java-format.
 
+## Prices
+
+- Only `BinanceApiClient` talks to Binance and knows its names, such as `BTCUSDT`. Everything else uses our tickers.
+- Get current prices and changes from `CoinPriceService`. It asks Binance at most every 30 seconds, for all users together.
+- A coin that Binance removed has no price, and is left out of totals, tables and charts.
+- If Binance fails, let `PricesUnavailableException` through. It becomes a 503 with a message. Never answer with 0 or an empty list, because it looks as if the user's coins are gone.
+- After a failure the client pauses, for as long as Binance asks. Binance bans servers that don't.
+
 ## Tests
 
 - Test our own rules: security, validation, calculations and queries. Don't test that a controller returns what a mock was told to return.
