@@ -46,6 +46,7 @@ com.example.hodlhub
 - Get current prices and changes from `CoinPriceService`. It asks Binance at most every 30 seconds, for all users together.
 - A coin that Binance removed has no price, and is left out of totals, tables and charts.
 - If Binance fails, let `PricesUnavailableException` through. It becomes a 503 with a message. Never answer with 0 or an empty list, because it looks as if the user's coins are gone.
+- Where a price is only a suggestion, as in the list of coins, leave it out instead.
 - After a failure the client pauses, for as long as Binance asks. Binance bans servers that don't.
 
 ## Tests

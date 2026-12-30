@@ -3,6 +3,7 @@ package com.example.hodlhub.service;
 import com.example.hodlhub.model.Coin;
 import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.repository.CoinRepository;
+import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -25,13 +26,22 @@ public class CoinService {
 
   public List<Coin> getCoinsWithPrices() {
     List<Coin> coinList = getCoins();
-    Map<String, CoinPrice> prices = coinPriceService.getPrices();
+    Map<String, CoinPrice> prices = getPricesIfAvailable();
 
     coinList.forEach(coin -> {
       CoinPrice price = prices.get(coin.getTicker());
-      coin.setCurrentPrice(price != null ? price.current() : 0.0);
+      if (price != null) coin.setCurrentPrice(price.current());
     });
 
     return coinList;
+  }
+
+  // The price is only a suggestion here, so people can still add a transaction without it.
+  private Map<String, CoinPrice> getPricesIfAvailable() {
+    try {
+      return coinPriceService.getPrices();
+    } catch (PricesUnavailableException e) {
+      return Map.of();
+    }
   }
 }

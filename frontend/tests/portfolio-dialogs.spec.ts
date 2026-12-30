@@ -75,6 +75,56 @@ test("remove portfolio confirmation", async ({ portfolioPage }) => {
   );
 });
 
+test.describe("without live prices", () => {
+  test.use({
+    responses: {
+      "/coin": { data: COINS.map(({ ticker, name }) => ({ ticker, name })) },
+    },
+  });
+
+  test("add transaction accepts a typed price", async ({
+    page,
+    portfolioPage,
+  }) => {
+    await portfolioPage.openTransactionDialog();
+
+    const { priceField, quantityField, submitButton } =
+      portfolioPage.transactionDialog;
+    await expect(priceField).toHaveValue("");
+    await quantityField.fill("1");
+    await priceField.fill("90000");
+
+    const saved = page.waitForRequest("**/api/transaction");
+    await submitButton.click();
+
+    expect((await saved).postDataJSON()).toMatchObject({
+      coin: "BTC",
+      pricePerCoin: "90000",
+    });
+  });
+});
+
+test("portfolio stays when it can't be refreshed", async ({
+  page,
+  portfolioPage,
+}) => {
+  let failedRequests = 0;
+  await page.route("**/api/portfolio/1", (route) => {
+    failedRequests++;
+    return route.fulfill({ status: 503 });
+  });
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ status: 503 })
+  );
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }))
+  );
+  // The page gives up after three retries.
+  await expect.poll(() => failedRequests, { timeout: 15_000 }).toBe(4);
+
+  await expect(portfolioPage.lastHoldingIcon).toBeVisible();
+});
+
 test("edit transaction form", async ({ portfolioPage }) => {
   await portfolioPage.openEditTransactionDialog();
 

@@ -14,7 +14,7 @@ export function PortfolioPageContent() {
   const portfolioQuery = usePortfolio(portfolio?.id);
   const [isChartGridVisible, setIsChartGridVisible] = useState(true);
 
-  if (portfoliosQuery.isError) {
+  if (portfoliosQuery.isError && !portfoliosQuery.data) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <ErrorState
@@ -50,7 +50,7 @@ export function PortfolioPageContent() {
 
       {!isLoading ? (
         <div className="col-start-1 row-start-1 flex min-w-0 animate-in flex-col gap-6 duration-200 fade-in-0">
-          {portfolioQuery.isError ? (
+          {portfolioQuery.isError && !portfolioQuery.data ? (
             <ErrorState
               title="Couldn't load portfolio details"
               onRetry={() => portfolioQuery.refetch()}

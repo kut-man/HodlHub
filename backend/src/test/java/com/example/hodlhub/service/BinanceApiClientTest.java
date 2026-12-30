@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
@@ -13,6 +14,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
@@ -22,9 +24,9 @@ class BinanceApiClientTest {
   private final BinanceApiClient client = new BinanceApiClient(builder.build());
 
   @Test
-  void fetchPrices_AllSymbols_KeepsDollarPricesByTicker() {
+  void fetchPrices_TradingSymbols_KeepsDollarPricesByTicker() {
     binance
-        .expect(requestTo("https://binance.test/ticker/price"))
+        .expect(requestTo("https://binance.test/ticker/price?symbolStatus=TRADING"))
         .andRespond(
             withSuccess(
                 """
@@ -53,12 +55,31 @@ class BinanceApiClientTest {
   @Test
   void fetchPrices_AfterRateLimit_DoesNotAskAgain() {
     binance
-        .expect(requestTo("https://binance.test/ticker/price"))
+        .expect(requestTo("https://binance.test/ticker/price?symbolStatus=TRADING"))
         .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "60"));
 
     assertThatThrownBy(client::fetchPrices).isInstanceOf(PricesUnavailableException.class);
     assertThatThrownBy(client::fetchPrices).isInstanceOf(PricesUnavailableException.class);
     binance.verify();
+  }
+
+  @Test
+  void fetchPrices_FailsWhileBinanceAsksForLongerPause_KeepsLongerPause() {
+    binance
+        .expect(requestTo("https://binance.test/ticker/price?symbolStatus=TRADING"))
+        .andRespond(request -> {
+          assertThatThrownBy(() -> client.fetchPriceChanges(List.of("BTC"), "1h"))
+              .isInstanceOf(PricesUnavailableException.class);
+          return withServerError().createResponse(request);
+        });
+    binance
+        .expect(queryParam("windowSize", "1h"))
+        .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "600"));
+
+    assertThatThrownBy(client::fetchPrices).isInstanceOf(PricesUnavailableException.class);
+
+    assertThat((Instant) ReflectionTestUtils.getField(client, "pausedUntil"))
+        .isAfter(Instant.now().plusSeconds(500));
   }
 
   @Test

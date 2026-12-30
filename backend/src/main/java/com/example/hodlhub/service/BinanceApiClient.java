@@ -31,10 +31,15 @@ public class BinanceApiClient {
   private final RestClient binanceRestClient;
   private volatile Instant pausedUntil = Instant.MIN;
 
-  /** The prices of all coins on Binance. Asking for a list fails if one coin was removed. */
+  /**
+   * The prices of all coins that trade on Binance. It keeps the last price of a removed coin, so we
+   * ask only for trading ones. Asking for a list of coins fails if one of them is unknown.
+   */
   public Map<String, Double> fetchPrices() {
     List<Price> prices =
-        get(uri -> uri.path("/ticker/price").build(), new ParameterizedTypeReference<>() {});
+        get(
+            uri -> uri.path("/ticker/price").queryParam("symbolStatus", "TRADING").build(),
+            new ParameterizedTypeReference<>() {});
     return prices.stream()
         .filter(price -> price.symbol().endsWith(QUOTE_CURRENCY))
         .collect(Collectors.toMap(price -> toTicker(price.symbol()), Price::price));
@@ -89,12 +94,17 @@ public class BinanceApiClient {
     try {
       return binanceRestClient.get().uri(uri).retrieve().body(type);
     } catch (RestClientException e) {
-      // Binance bans servers that keep asking after it told them to wait.
       Duration pause = getPause(e);
-      pausedUntil = Instant.now().plus(pause);
+      pause(pause);
       log.error("Binance request failed, pausing for {}", pause, e);
       throw new PricesUnavailableException();
     }
+  }
+
+  // Binance bans servers that keep asking after it told them to wait, so a wait never gets shorter.
+  private synchronized void pause(Duration duration) {
+    Instant until = Instant.now().plus(duration);
+    if (until.isAfter(pausedUntil)) pausedUntil = until;
   }
 
   private static Duration getPause(RestClientException e) {
