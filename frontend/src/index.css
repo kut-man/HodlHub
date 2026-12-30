@@ -139,6 +139,38 @@
   --sidebar-ring: oklch(0.552 0.016 285.938);
 }
 
+@keyframes brand-letter {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
+/* The letters of the short logo light up one after another. */
+@utility animate-brand-letters {
+  & path {
+    animation: brand-letter 1.6s ease-in-out infinite both;
+  }
+  & path:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  & path:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  & path:nth-child(4) {
+    animation-delay: 0.6s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & path {
+      animation: none;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
