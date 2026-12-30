@@ -79,5 +79,5 @@ Every data view and form must handle all five states consistently:
 - **Never** replace them with a letter in a box, set the name in another font as a logo, or change their colors. Dark mode has a brighter plum and purple, because the original ones are hard to see on black.
 - **Sizes:** use the normal Tailwind sizes: `h-3.5` for the logo, `size-6` or `size-12` for the short logo.
 - **Only for the logo:** the pixel letters and the `brand-*` colors. Text stays in Inter, and buttons stay black and white.
-- **Files outside the app:** `public/icon.ico`, `apple-touch-icon.png`, `link-preview.png` and `email-logo.png`, and the logos for the README in `.github/`. Change them together with the components.
+- **Files outside the app:** `public/icon.ico`, `apple-touch-icon.png`, `link-preview.png` and `email-header.png`, and the logos for the README in `.github/`. Change them together with the components.
 - **Loading screen:** `index.html` has a copy of `<PageLoader />` and the short logo, shown until the app starts. Change both together, or the logo jumps while the app loads.

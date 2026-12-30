@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title>Your HodlHub code</title>
+    <style>
+      :root { color-scheme: light dark; }
+      @media (prefers-color-scheme: dark) {
+        .page { background-color: #09090b !important; }
+        .card { background-color: #18181b !important; border-color: #27272a !important; }
+        .code { background-color: #27272a !important; }
+        .text { color: #fafafa !important; }
+        .muted { color: #a1a1aa !important; }
+      }
+    </style>
+  </head>
+  <!-- Many mail apps ignore the styles above, so everything important is inline. -->
+  <body class="page" style="margin: 0; padding: 0; background-color: #f4f4f5;">
+    <table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f5;">
+      <tr>
+        <td align="center" style="padding: 24px 12px;">
+          <table role="presentation" class="card" width="480" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 480px; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; border-collapse: separate; overflow: hidden;">
+            <tr>
+              <td align="center" bgcolor="#0a0a0b" style="background-color: #0a0a0b; border-radius: 11px 11px 0 0;">
+                <img src="https://hodl-hub.vercel.app/email-header.png" alt="HodlHub" width="480" style="display: block; width: 100%; max-width: 480px; height: auto; border: 0; border-radius: 11px 11px 0 0; font-family: Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; line-height: 72px; color: #fafafa;">
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px 28px; font-family: Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                <h1 class="text" style="margin: 0 0 8px; font-size: 22px; line-height: 30px; font-weight: 600; color: #09090b;">Confirm your email</h1>
+                <p class="text" style="margin: 0 0 24px; font-size: 16px; line-height: 24px; color: #09090b;">Enter this code in HodlHub to finish creating your account.</p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td class="code text" align="center" style="padding: 20px 8px; background-color: #f4f4f5; border-radius: 8px; font-family: Menlo, Consolas, monospace; font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: 6px; color: #09090b;">{code}</td>
+                  </tr>
+                </table>
+                <p class="muted" style="margin: 16px 0 0; font-size: 14px; line-height: 22px; color: #52525b;">The code works for 1 hour. Don't share it with anyone.</p>
+                <p class="muted" style="margin: 24px 0 0; font-size: 14px; line-height: 22px; color: #52525b;">Didn't sign up for HodlHub? You can ignore this email. No account will be created.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
