@@ -1,8 +1,6 @@
 const BASE_URL =
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.MODE === "production"
-    ? "https://hodlhub-backend.onrender.com"
-    : "http://localhost:8080");
+  (import.meta.env.MODE === "production" ? "/api" : "http://localhost:8080");
 
 interface ApiResponse<T> {
   data: T;

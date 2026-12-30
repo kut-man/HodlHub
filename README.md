@@ -38,8 +38,8 @@ npm run dev
 
 ## Deployment
 
-- **Frontend (Vercel):** Set **Root Directory** to `frontend` (optionally set `VITE_API_URL` to override the default production API URL).
-- **Backend (Render / Docker):** Set **Root Directory** to `backend` (builds `backend/Dockerfile`).
+- **Frontend (Vercel):** Set **Root Directory** to `frontend` and `VITE_RECAPTCHA_SITE_KEY` to the reCAPTCHA site key. `frontend/vercel.json` forwards `/api` to the backend.
+- **Backend (Google Cloud Run):** Every merge to `main` builds `backend/Dockerfile` and deploys it. The database is on Neon.
 
 ## SQL Schema
 
