@@ -150,7 +150,7 @@ test.describe("after prices were unavailable", () => {
     });
     await portfolioPage.failRefresh("Live prices are unavailable right now.");
     await portfolioPage.retryButton.click();
-    await expect.poll(() => failedLists, { timeout: 15_000 }).toBe(4);
+    await expect.poll(() => failedLists, { timeout: 15_000 }).toBe(8);
 
     await portfolioPage.recoverDetails();
 

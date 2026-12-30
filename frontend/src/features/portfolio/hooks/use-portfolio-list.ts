@@ -7,6 +7,5 @@ export function usePortfolioList() {
   return useQuery({
     queryKey: queryKeys.portfolioList,
     queryFn: () => apiRequest<PortfolioSummary[]>("/portfolio"),
-    refetchOnWindowFocus: false,
   });
 }
