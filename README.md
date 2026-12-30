@@ -51,11 +51,15 @@ spring.datasource.url=jdbc:postgresql://localhost:5432/postgres
 spring.datasource.username=postgres
 spring.datasource.password=postgres
 
-# Only needed to sign up
+# Required to start, but any text will do
+google.recaptcha.secret=your-recaptcha-v3-secret
+
+# Sends the code that confirms a new account
 spring.mail.username=you@gmail.com
 spring.mail.password=your-gmail-app-password
-google.recaptcha.secret=your-recaptcha-v3-secret
 ```
+
+A new database has no users, so you need a real reCAPTCHA v3 key and real mail settings to create the first account and see a portfolio.
 
 **2. Start the backend** on `localhost:8080`. The first time, let it create the tables:
 
@@ -76,6 +80,14 @@ npm run dev
 ```
 
 ## Checks
+
+The visual tests need a browser. Install it once:
+
+```bash
+(cd frontend && npx playwright install chromium)
+```
+
+Then run:
 
 ```bash
 (cd backend && ./mvnw verify)
