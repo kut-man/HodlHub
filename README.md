@@ -38,7 +38,7 @@ npm run dev
 
 ## Deployment
 
-- **Frontend (Vercel):** Set `VITE_RECAPTCHA_SITE_KEY` to the reCAPTCHA site key. `vercel.json` in the main folder has the build settings and forwards `/api` to the backend.
+- **Frontend (Vercel):** Set **Root Directory** to `frontend` and `VITE_RECAPTCHA_SITE_KEY` to the reCAPTCHA site key. `frontend/vercel.json` forwards `/api` to the backend.
 - **Backend (Google Cloud Run):** Every merge to `main` builds `backend/Dockerfile` and deploys it. The database is on Neon.
 
 ## SQL Schema
