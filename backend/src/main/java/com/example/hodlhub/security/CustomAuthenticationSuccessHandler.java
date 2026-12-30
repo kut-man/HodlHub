@@ -14,11 +14,14 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
   private final ObjectMapper objectMapper;
+  private final AttemptLimiter attemptLimiter;
 
   @Override
   public void onAuthenticationSuccess(
       HttpServletRequest request, HttpServletResponse response, Authentication authentication)
       throws IOException {
+
+    attemptLimiter.reset(authentication.getName());
 
     response.setStatus(HttpServletResponse.SC_OK);
     response.setContentType("application/json");
