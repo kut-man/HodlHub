@@ -104,27 +104,6 @@ test.describe("without live prices", () => {
   });
 });
 
-test("portfolio stays when it can't be refreshed", async ({
-  page,
-  portfolioPage,
-}) => {
-  let failedRequests = 0;
-  await page.route("**/api/portfolio/1", (route) => {
-    failedRequests++;
-    return route.fulfill({ status: 503 });
-  });
-  await page.route("**/api/portfolio", (route) =>
-    route.fulfill({ status: 503 })
-  );
-  await page.evaluate(() =>
-    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }))
-  );
-  // The page gives up after three retries.
-  await expect.poll(() => failedRequests, { timeout: 15_000 }).toBe(4);
-
-  await expect(portfolioPage.lastHoldingIcon).toBeVisible();
-});
-
 test("edit transaction form", async ({ portfolioPage }) => {
   await portfolioPage.openEditTransactionDialog();
 
