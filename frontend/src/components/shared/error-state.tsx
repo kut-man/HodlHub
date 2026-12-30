@@ -9,9 +9,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { getErrorMessage } from "@/lib/get-error-message";
 
 interface ErrorStateProps {
   title?: string;
+  /** Shows why loading failed, unless there is a `message`. */
+  error?: Error | null;
   message?: string;
   retryLabel?: string;
   onRetry?: () => void;
@@ -20,7 +23,8 @@ interface ErrorStateProps {
 
 export function ErrorState({
   title = "Something went wrong",
-  message = "We couldn't load this data. Check your connection and try again.",
+  error,
+  message = getErrorMessage(error),
   retryLabel = "Try Again",
   onRetry,
   className,

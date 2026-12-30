@@ -15,8 +15,7 @@ export function usePortfolioHistory(
     queryFn: id
       ? () =>
           apiRequest<PortfolioHistoryPoint[]>(
-            `/portfolio/${id}/chart/${interval}`,
-            { fallbackError: "Failed to fetch historical chart data" }
+            `/portfolio/${id}/chart/${interval}`
           )
       : skipToken,
   });

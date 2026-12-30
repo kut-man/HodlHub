@@ -26,6 +26,7 @@ export class PortfolioPage {
   readonly noAssetsMessage: Locator;
   readonly noPortfoliosMessage: Locator;
   readonly loadErrorMessage: Locator;
+  readonly outdatedAlert: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -77,6 +78,9 @@ export class PortfolioPage {
     this.noAssetsMessage = page.getByText("No assets right now");
     this.noPortfoliosMessage = page.getByText("Create your first portfolio");
     this.loadErrorMessage = page.getByText("Couldn't load your portfolios");
+    this.outdatedAlert = page
+      .getByRole("alert")
+      .filter({ hasText: "These values are from" });
   }
 
   async goto() {
@@ -88,6 +92,18 @@ export class PortfolioPage {
     await this.goto();
     await expect(this.lastHoldingIcon).toBeVisible();
     await expect(this.historyChartLabel).toBeVisible();
+  }
+
+  /** Refreshes the open page, and waits until the app has given up. */
+  async failRefresh(message: string) {
+    await this.page.route("**/api/portfolio/**", (route) =>
+      route.fulfill({ status: 503, json: { message } })
+    );
+    await this.page.evaluate(() =>
+      document.dispatchEvent(new Event("visibilitychange", { bubbles: true }))
+    );
+    // The app retries for about seven seconds before it gives up.
+    await this.outdatedAlert.waitFor({ timeout: 15_000 });
   }
 
   async toggleSidebar() {

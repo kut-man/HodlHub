@@ -152,7 +152,8 @@ One user action or one resource is one hook, and the request is written inside t
 
 - `apiRequest`, `useQuery` and `useApiMutation` are used only in a feature's `hooks/` **[lint]**.
 - Every query key comes from `lib/query-keys.ts`. Keys are nested, so invalidating `portfolioList` also refreshes portfolio details and history.
-- Every request has a `fallbackError`, shown when the backend sends no message.
+- Every mutation has a `fallbackError`, shown when the backend sends no message. Queries don't need one, because the title of their error says what failed.
+- When a query fails, pass its `error` to `ErrorState`, which shows the message of the backend, or "Check your connection" without an answer. Do it only when there is no data: a failed refresh keeps showing the last values.
 
 Every mutation goes through `useApiMutation` **[lint]**, and responsibilities are always split the same way:
 

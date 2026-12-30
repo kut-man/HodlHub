@@ -106,6 +106,23 @@ test.describe("while loading", () => {
   });
 });
 
+test.describe("when prices are unavailable", () => {
+  test("open portfolio stays with a note", async ({ page, portfolioPage }) => {
+    await portfolioPage.gotoLoaded();
+
+    await portfolioPage.failRefresh(
+      "Live prices are unavailable right now. Please try again in a moment."
+    );
+
+    await expect(portfolioPage.outdatedAlert).toContainText(
+      "Live prices are unavailable right now."
+    );
+    await expect(portfolioPage.lastHoldingIcon).toBeVisible();
+    await expect(portfolioPage.historyChartLabel).toBeVisible();
+    await expect(page).toHaveScreenshot("portfolio-outdated.png");
+  });
+});
+
 test.describe("when loading fails", () => {
   test.use({ responses: { "/portfolio": { status: 500 } } });
 
