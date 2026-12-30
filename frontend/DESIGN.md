@@ -58,7 +58,7 @@ If you add a new shadcn primitive (`npx shadcn add <name>`), add its name to the
 
 Every data view and form must handle all five states consistently:
 
-1. **Loading:** Render layout-matching shadcn `<Skeleton />` blocks (sidebar, KPI cards, chart area, table rows) instead of full-screen spinners.
+1. **Loading:** Render layout-matching shadcn `<Skeleton />` blocks (sidebar, KPI cards, chart area, table rows) instead of full-screen spinners. The one exception is `<PageLoader />`, for the moment before we know which page to show. Never use it inside a page.
 2. **Empty:** Render `<EmptyState />` from `components/shared/empty-state.tsx` with a single icon, concise title, 1-sentence guidance, and one primary CTA.
 3. **Query / Runtime Errors:**
    - App root is wrapped in `<ErrorBoundary />` (`components/shared/error-boundary.tsx`).
@@ -80,3 +80,4 @@ Every data view and form must handle all five states consistently:
 - **Sizes:** use the normal Tailwind sizes: `h-3.5` for the logo, `size-6` or `size-12` for the short logo.
 - **Only for the logo:** the pixel letters and the `brand-*` colors. Text stays in Inter, and buttons stay black and white.
 - **Files outside the app:** `public/icon.ico`, `apple-touch-icon.png`, `link-preview.png` and `email-logo.png`, and the logos for the README in `.github/`. Change them together with the components.
+- **Loading screen:** `index.html` has a copy of `<PageLoader />` and the short logo, shown until the app starts. Change both together, or the logo jumps while the app loads.
