@@ -1,9 +1,0 @@
-{
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://hodlhub-backend-41751440065.europe-west1.run.app/:path*"
-    },
-    { "source": "/(.*)", "destination": "/" }
-  ]
-}
