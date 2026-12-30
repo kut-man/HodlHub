@@ -24,9 +24,9 @@ class BinanceApiClientTest {
   private final BinanceApiClient client = new BinanceApiClient(builder.build());
 
   @Test
-  void fetchPrices_TradingSymbols_KeepsDollarPricesByTicker() {
+  void fetchPrices_AllSymbols_KeepsDollarPricesByTicker() {
     binance
-        .expect(requestTo("https://binance.test/ticker/price?symbolStatus=TRADING"))
+        .expect(requestTo("https://binance.test/ticker/price"))
         .andRespond(
             withSuccess(
                 """
@@ -55,7 +55,7 @@ class BinanceApiClientTest {
   @Test
   void fetchPrices_AfterRateLimit_DoesNotAskAgain() {
     binance
-        .expect(requestTo("https://binance.test/ticker/price?symbolStatus=TRADING"))
+        .expect(requestTo("https://binance.test/ticker/price"))
         .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "60"));
 
     assertThatThrownBy(client::fetchPrices).isInstanceOf(PricesUnavailableException.class);
@@ -66,7 +66,7 @@ class BinanceApiClientTest {
   @Test
   void fetchPrices_FailsWhileBinanceAsksForLongerPause_KeepsLongerPause() {
     binance
-        .expect(requestTo("https://binance.test/ticker/price?symbolStatus=TRADING"))
+        .expect(requestTo("https://binance.test/ticker/price"))
         .andRespond(request -> {
           assertThatThrownBy(() -> client.fetchPriceChanges(List.of("BTC"), "1h"))
               .isInstanceOf(PricesUnavailableException.class);

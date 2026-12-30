@@ -32,14 +32,12 @@ public class BinanceApiClient {
   private volatile Instant pausedUntil = Instant.MIN;
 
   /**
-   * The prices of all coins that trade on Binance. It keeps the last price of a removed coin, so we
-   * ask only for trading ones. Asking for a list of coins fails if one of them is unknown.
+   * The prices of all coins on Binance. A coin that no longer trades keeps its last price. We ask
+   * for all of them, because asking for a list fails if one of its coins is unknown.
    */
   public Map<String, Double> fetchPrices() {
     List<Price> prices =
-        get(
-            uri -> uri.path("/ticker/price").queryParam("symbolStatus", "TRADING").build(),
-            new ParameterizedTypeReference<>() {});
+        get(uri -> uri.path("/ticker/price").build(), new ParameterizedTypeReference<>() {});
     return prices.stream()
         .filter(price -> price.symbol().endsWith(QUOTE_CURRENCY))
         .collect(Collectors.toMap(price -> toTicker(price.symbol()), Price::price));
