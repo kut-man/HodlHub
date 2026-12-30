@@ -75,6 +75,35 @@ test("remove portfolio confirmation", async ({ portfolioPage }) => {
   );
 });
 
+test.describe("without live prices", () => {
+  test.use({
+    responses: {
+      "/coin": { data: COINS.map(({ ticker, name }) => ({ ticker, name })) },
+    },
+  });
+
+  test("add transaction accepts a typed price", async ({
+    page,
+    portfolioPage,
+  }) => {
+    await portfolioPage.openTransactionDialog();
+
+    const { priceField, quantityField, submitButton } =
+      portfolioPage.transactionDialog;
+    await expect(priceField).toHaveValue("");
+    await quantityField.fill("1");
+    await priceField.fill("90000");
+
+    const saved = page.waitForRequest("**/api/transaction");
+    await submitButton.click();
+
+    expect((await saved).postDataJSON()).toMatchObject({
+      coin: "BTC",
+      pricePerCoin: "90000",
+    });
+  });
+});
+
 test("edit transaction form", async ({ portfolioPage }) => {
   await portfolioPage.openEditTransactionDialog();
 

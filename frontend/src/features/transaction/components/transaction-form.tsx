@@ -117,9 +117,11 @@ export function TransactionForm({
                   // An edit keeps its coin and the price that was paid.
                   if (transaction) return;
                   field.onChange(coin);
-                  setValue("pricePerCoin", toFieldValue(coin.currentPrice), {
-                    shouldValidate: isSubmitted,
-                  });
+                  setValue(
+                    "pricePerCoin",
+                    coin.currentPrice ? toFieldValue(coin.currentPrice) : "",
+                    { shouldValidate: isSubmitted }
+                  );
                 }}
               />
               {invalid ? <FieldError>{error?.message}</FieldError> : null}

@@ -1,9 +1,8 @@
 package com.example.hodlhub.service;
 
-import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
-
 import com.example.hodlhub.dto.request.PortfolioInput;
 import com.example.hodlhub.model.Coin;
+import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.PortfolioHolding;
 import com.example.hodlhub.model.Transaction;
@@ -35,7 +34,7 @@ public class PortfolioService {
   private final UserService userService;
   private final PortfolioStatisticsService portfolioStatisticsService;
   private final PortfolioHoldingService portfolioHoldingService;
-  private final BinanceApiClient binanceApiClient;
+  private final CoinPriceService coinPriceService;
 
   public void create(PortfolioInput input, String email) {
     Portfolio portfolio = new Portfolio();
@@ -148,15 +147,12 @@ public class PortfolioService {
     double totalAmount = 0.0;
     List<CoinNetAmountProjection> coinNetAmountProjectionList =
         transactionRepository.findNetAmountsByPortfolio(portfolio.getId());
-    List<String> tickers = portfolioHoldingService.getTickers(coinNetAmountProjectionList);
-    Map<String, Double> allCoinPricesMap = binanceApiClient.fetchPrices(tickers);
+    if (coinNetAmountProjectionList.isEmpty()) return totalAmount;
 
+    Map<String, CoinPrice> prices = coinPriceService.getPrices();
     for (CoinNetAmountProjection projection : coinNetAmountProjectionList) {
-      String ticker = projection.getCoinTicker();
-      String tradingPair = ticker + BASE_CURRENCY;
-      double quantity = projection.getNetAmount();
-      double currentPrice = allCoinPricesMap.get(tradingPair);
-      totalAmount += quantity * currentPrice;
+      CoinPrice price = prices.get(projection.getCoinTicker());
+      if (price != null) totalAmount += projection.getNetAmount() * price.current();
     }
 
     return totalAmount;

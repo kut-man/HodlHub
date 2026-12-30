@@ -3,13 +3,12 @@ package com.example.hodlhub.service;
 import static com.example.hodlhub.util.enums.TransactionType.BUY;
 import static com.example.hodlhub.util.enums.TransactionType.SELL;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.example.hodlhub.model.Coin;
+import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.PortfolioHolding;
 import com.example.hodlhub.model.Transaction;
@@ -26,7 +25,7 @@ class PortfolioHoldingServiceTest {
   @Test
   void getHoldings_SoldCoin_StaysWithItsProfit() {
     TransactionRepository transactionRepository = mock();
-    BinanceApiClient binanceApiClient = mock();
+    CoinPriceService coinPriceService = mock();
     CoinNetAmountProjection netAmount = mock();
     when(netAmount.getCoinTicker()).thenReturn("BTC");
     when(netAmount.getCoinName()).thenReturn("Bitcoin");
@@ -34,13 +33,10 @@ class PortfolioHoldingServiceTest {
     when(transactionRepository.findNetAmountsByPortfolio(anyInt())).thenReturn(List.of(netAmount));
     when(transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(anyInt()))
         .thenReturn(List.of(transaction(BUY, 1000), transaction(SELL, 1500)));
-    when(binanceApiClient.fetchPrices(any())).thenReturn(Map.of("BTCUSDT", 3000.0));
-    when(binanceApiClient.fetchPriceChanges(any(), eq("1h"))).thenReturn(Map.of("BTCUSDT", 1.0));
-    when(binanceApiClient.fetchPriceChanges(any(), eq("1d"))).thenReturn(Map.of("BTCUSDT", 24.0));
-    when(binanceApiClient.fetchPriceChanges(any(), eq("7d"))).thenReturn(Map.of("BTCUSDT", 7.0));
+    when(coinPriceService.getPrices()).thenReturn(Map.of("BTC", new CoinPrice(3000, 1, 24, 7)));
     PortfolioHoldingService service =
         new PortfolioHoldingService(
-            transactionRepository, binanceApiClient, new PortfolioPositionService());
+            transactionRepository, coinPriceService, new PortfolioPositionService());
 
     List<PortfolioHolding> holdings = service.getHoldings(new Portfolio());
 

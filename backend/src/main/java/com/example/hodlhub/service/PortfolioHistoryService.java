@@ -1,7 +1,5 @@
 package com.example.hodlhub.service;
 
-import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
-
 import com.example.hodlhub.dto.response.PortfolioHistoryPoint;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.Transaction;
@@ -51,6 +49,7 @@ public class PortfolioHistoryService {
   private final TransactionRepository transactionRepository;
   private final UserService userService;
   private final PortfolioService portfolioService;
+  private final CoinPriceService coinPriceService;
   private final BinanceApiClient binanceApiClient;
 
   public List<PortfolioHistoryPoint> getPortfolioHistory(
@@ -74,6 +73,7 @@ public class PortfolioHistoryService {
 
     Set<String> uniqueCoins =
         transactions.stream().map(t -> t.getCoin().getTicker()).collect(Collectors.toSet());
+    uniqueCoins.retainAll(coinPriceService.getPrices().keySet());
 
     Instant endDate = Instant.now();
 
@@ -83,9 +83,7 @@ public class PortfolioHistoryService {
     Map<String, TreeMap<Instant, Double>> historicalPrices = new HashMap<>();
     for (String coin : uniqueCoins) {
       historicalPrices.put(
-          coin,
-          binanceApiClient.fetchHistoricalPrices(
-              coin + BASE_CURRENCY, interval, startDate, endDate));
+          coin, binanceApiClient.fetchHistoricalPrices(coin, interval, startDate, endDate));
     }
 
     List<PortfolioHistoryPoint> history = new ArrayList<>();
@@ -130,7 +128,7 @@ public class PortfolioHistoryService {
       String coin = holding.getKey();
       double amount = holding.getValue();
 
-      TreeMap<Instant, Double> coinPrices = historicalPrices.get(coin);
+      TreeMap<Instant, Double> coinPrices = historicalPrices.getOrDefault(coin, new TreeMap<>());
       Optional<Double> coinPrice = getPriceNearestTo(date, coinPrices);
       if (coinPrice.isPresent()) {
         totalValue += amount * coinPrice.get();

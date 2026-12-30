@@ -4,6 +4,7 @@ import com.example.hodlhub.util.exceptions.CoinNotExistsException;
 import com.example.hodlhub.util.exceptions.EmailSendingException;
 import com.example.hodlhub.util.exceptions.NotEnoughCoinsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
+import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import com.example.hodlhub.util.exceptions.RecaptchaVerificationException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,6 +61,14 @@ public class ApiExceptionHandler {
       EmailSendingException e) {
     HttpStatus status = HttpStatus.BAD_REQUEST;
     ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), e.getPath());
+    return new ResponseEntity<>(response, status);
+  }
+
+  @ExceptionHandler(value = {PricesUnavailableException.class})
+  public ResponseEntity<ApiResponse<Void>> handlePricesUnavailableException(
+      PricesUnavailableException e, HttpServletRequest request) {
+    HttpStatus status = HttpStatus.SERVICE_UNAVAILABLE;
+    ApiResponse<Void> response = new ApiResponse<>(status, e.getMessage(), request.getRequestURI());
     return new ResponseEntity<>(response, status);
   }
 

@@ -1,12 +1,11 @@
 package com.example.hodlhub.service;
 
-import static com.example.hodlhub.config.BaseCoin.BASE_CURRENCY;
-
 import com.example.hodlhub.model.Coin;
+import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.repository.CoinRepository;
+import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +14,7 @@ import org.springframework.stereotype.Service;
 public class CoinService {
 
   private final CoinRepository coinRepository;
-  private final BinanceApiClient binanceApiClient;
+  private final CoinPriceService coinPriceService;
 
   public Coin getCoinByTicker(String ticker) {
     return coinRepository.findByTicker(ticker).orElse(null);
@@ -27,19 +26,22 @@ public class CoinService {
 
   public List<Coin> getCoinsWithPrices() {
     List<Coin> coinList = getCoins();
-    List<String> tickers =
-        coinList.stream()
-            .map(Coin::getTicker)
-            .map(ticker -> ticker + BASE_CURRENCY)
-            .collect(Collectors.toList());
-
-    Map<String, Double> priceMap = binanceApiClient.fetchPrices(tickers);
+    Map<String, CoinPrice> prices = getPricesIfAvailable();
 
     coinList.forEach(coin -> {
-      Double currentPrice = priceMap.get(coin.getTicker() + BASE_CURRENCY);
-      coin.setCurrentPrice(currentPrice != null ? currentPrice : 0.0);
+      CoinPrice price = prices.get(coin.getTicker());
+      if (price != null) coin.setCurrentPrice(price.current());
     });
 
     return coinList;
+  }
+
+  // The price is only a suggestion here, so people can still add a transaction without it.
+  private Map<String, CoinPrice> getPricesIfAvailable() {
+    try {
+      return coinPriceService.getPrices();
+    } catch (PricesUnavailableException e) {
+      return Map.of();
+    }
   }
 }

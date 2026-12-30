@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.example.hodlhub.dto.response.PortfolioHistoryPoint;
 import com.example.hodlhub.model.Coin;
+import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.model.User;
@@ -39,7 +40,9 @@ class PortfolioHistoryServiceTest {
     TransactionRepository transactionRepository = mock();
     UserService userService = mock();
     PortfolioService portfolioService = mock();
+    CoinPriceService coinPriceService = mock();
     BinanceApiClient binanceApiClient = mock();
+    when(coinPriceService.getPrices()).thenReturn(Map.of("BTC", new CoinPrice(100, 0, 0, 0)));
     when(userService.getUser(anyString())).thenReturn(new User());
     when(portfolioService.getByIdAndUserId(anyInt(), anyInt()))
         .thenReturn(Optional.of(new Portfolio()));
@@ -50,7 +53,11 @@ class PortfolioHistoryServiceTest {
 
     List<PortfolioHistoryPoint> history =
         new PortfolioHistoryService(
-                transactionRepository, userService, portfolioService, binanceApiClient)
+                transactionRepository,
+                userService,
+                portfolioService,
+                coinPriceService,
+                binanceApiClient)
             .getPortfolioHistory(1, "test@example.com", "1h");
 
     assertThat(history.subList(history.size() - 3, history.size()))

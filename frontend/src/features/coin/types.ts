@@ -1,5 +1,6 @@
 export interface Coin {
   ticker: string;
   name: string;
-  currentPrice: number;
+  /** Missing while live prices are unavailable. */
+  currentPrice?: number;
 }
