@@ -16,7 +16,7 @@ export function RouteErrorPage() {
       <div className="flex min-h-screen flex-col bg-background">
         <AppHeader>
           <Link to="/" aria-label="HodlHub" className="flex items-center">
-            <BrandLogo className="h-[14px]" />
+            <BrandLogo className="h-3.5" />
           </Link>
           <AppHeaderGroup>
             <ThemeToggle />

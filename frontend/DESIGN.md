@@ -77,6 +77,6 @@ Every data view and form must handle all five states consistently:
 - **Logo:** the colorful pixel "HodlHub", `<BrandLogo />`. Use it wherever there is room: headers, footer, open sidebar, email, link preview.
 - **Short logo:** the blue pixel "HODL", `<BrandShortLogo />`. Use it where the logo doesn't fit: browser tab, phone home screen, closed sidebar, page loader.
 - **Never** replace them with a letter in a box, set the name in another font as a logo, or change their colors. Dark mode has a brighter plum and purple, because the original ones are hard to see on black.
-- **Sizes:** keep the pixels sharp. The height of the logo is a multiple of 7 pixels, and the size of the short logo a multiple of 15. In the closed sidebar it is 22.5 pixels, to match the portfolio icons.
+- **Sizes:** use the normal Tailwind sizes: `h-3.5` for the logo, `size-6` or `size-12` for the short logo.
 - **Only for the logo:** the pixel letters and the `brand-*` colors. Text stays in Inter, and buttons stay black and white.
 - **Files outside the app:** `public/icon.ico`, `apple-touch-icon.png`, `link-preview.png` and `email-logo.png`, and the logos for the README in `.github/`. Change them together with the components.

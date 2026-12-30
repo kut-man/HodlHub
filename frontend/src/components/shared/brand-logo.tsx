@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
 
-/** A height that is a multiple of 7 pixels keeps every pixel of the logo sharp. */
 export function BrandLogo(props: ComponentProps<"svg">) {
   return (
     <svg

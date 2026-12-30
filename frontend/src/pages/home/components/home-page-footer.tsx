@@ -16,7 +16,7 @@ export function HomePageFooter() {
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
         <div className="flex items-center gap-3">
-          <BrandLogo className="h-[14px]" />
+          <BrandLogo className="h-3.5" />
           <span className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} HodlHub
           </span>
