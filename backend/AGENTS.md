@@ -44,7 +44,7 @@ com.example.hodlhub
 
 - Only `BinanceApiClient` talks to Binance and knows its names, such as `BTCUSDT`. Everything else uses our tickers.
 - Get current prices and changes from `CoinPriceService`. It asks Binance at most every 30 seconds, for all users together.
-- A coin that Binance removed has no price, and is left out of totals, tables and charts.
+- A coin that Binance stopped trading keeps its last price. Only a coin that Binance doesn't know at all has no price, and is left out of totals, tables and charts.
 - If Binance fails, let `PricesUnavailableException` through. It becomes a 503 with a message. Never answer with 0 or an empty list, because it looks as if the user's coins are gone.
 - Where the rest is useful without prices, leave only the price out: the list of coins, and the total in the list of portfolios.
 - After a failure the client pauses, for as long as Binance asks. Binance bans servers that don't.

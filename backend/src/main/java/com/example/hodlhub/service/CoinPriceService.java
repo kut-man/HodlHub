@@ -23,7 +23,8 @@ public class CoinPriceService {
   private Instant expiresAt = Instant.MIN;
 
   /**
-   * The prices of our coins by ticker, shared by all users. A coin that Binance removed is missing.
+   * The prices of our coins by ticker, shared by all users. A coin that Binance doesn't know is
+   * missing.
    */
   public synchronized Map<String, CoinPrice> getPrices() {
     if (Instant.now().isAfter(expiresAt)) {
