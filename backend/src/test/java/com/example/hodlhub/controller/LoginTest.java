@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.hodlhub.model.User;
-import com.example.hodlhub.repository.UserRepository;
 import com.example.hodlhub.service.UserPrincipalService;
 import com.example.hodlhub.service.UserService;
 import java.util.Optional;
@@ -22,7 +21,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class LoginTest extends ControllerTest {
 
   @Autowired private PasswordEncoder passwordEncoder;
-  @MockitoBean private UserRepository userRepository;
   @MockitoBean private UserService userService;
 
   @Test
@@ -32,7 +30,7 @@ class LoginTest extends ControllerTest {
 
     mockMvc
         .perform(formLogin().user("ann@example.com").password("right"))
-        .andExpect(status().isUnauthorized())
+        .andExpect(status().isTooManyRequests())
         .andExpect(
             jsonPath("$.message").value("Too many attempts. Please try again in 15 minutes."));
   }
@@ -51,11 +49,17 @@ class LoginTest extends ControllerTest {
         .andExpect(status().isOk());
   }
 
+  @Test
+  void login_UnknownEmail_IsNotCounted() throws Exception {
+    failLogin("nobody@example.com", 6);
+  }
+
   private void givenUser(String email) {
     User user = new User();
     user.setEmail(email);
     user.setPassword(passwordEncoder.encode("right"));
     when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+    when(userRepository.existsByEmail(email)).thenReturn(true);
   }
 
   private void failLogin(String email, int times) throws Exception {

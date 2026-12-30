@@ -1,5 +1,6 @@
 package com.example.hodlhub.config;
 
+import com.example.hodlhub.repository.UserRepository;
 import com.example.hodlhub.security.AttemptLimiter;
 import com.example.hodlhub.security.CustomAuthenticationFailureHandler;
 import com.example.hodlhub.security.CustomAuthenticationSuccessHandler;
@@ -32,6 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 public class SecurityConfig {
 
   private final ObjectMapper objectMapper;
+  private final UserRepository userRepository;
   private final AttemptLimiter loginAttemptLimiter = new AttemptLimiter();
 
   @Bean
@@ -40,7 +42,7 @@ public class SecurityConfig {
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .authorizeHttpRequests(request ->
             request.requestMatchers("/auth/**", "/login").permitAll().anyRequest().authenticated())
-        .authenticationProvider(new LoginAttemptProvider(loginAttemptLimiter))
+        .authenticationProvider(new LoginAttemptProvider(loginAttemptLimiter, userRepository))
         .formLogin(httpSecurityFormLoginConfigurer ->
             httpSecurityFormLoginConfigurer
                 .loginPage("/login")

@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.hodlhub.dto.request.AuthRegistrationInput;
-import com.example.hodlhub.repository.UserRepository;
 import com.example.hodlhub.service.RegistrationService;
 import com.example.hodlhub.util.validators.UserValidator;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,6 @@ class AuthControllerTest extends ControllerTest {
       """;
 
   @MockitoBean private RegistrationService registrationService;
-  @MockitoBean private UserRepository userRepository;
 
   @Test
   void register_TakenEmail_ReturnsBadRequest() throws Exception {
