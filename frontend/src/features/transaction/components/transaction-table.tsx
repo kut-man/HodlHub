@@ -21,12 +21,13 @@ type TransactionTableColumn = ComponentProps<
 interface TransactionTableProps {
   portfolioId: number;
   isBalanceVisible: boolean;
+  loadingRowCount: number;
 }
 
 function createColumns({
   portfolioId,
   isBalanceVisible,
-}: TransactionTableProps): TransactionTableColumn[] {
+}: Omit<TransactionTableProps, "loadingRowCount">): TransactionTableColumn[] {
   return [
     {
       accessorKey: "name",
@@ -114,6 +115,7 @@ function createColumns({
 export function TransactionTable({
   portfolioId,
   isBalanceVisible,
+  loadingRowCount,
 }: TransactionTableProps) {
   const {
     data: transactions,
@@ -152,6 +154,7 @@ export function TransactionTable({
     <DataTable
       columns={columns}
       data={transactions}
+      loadingRowCount={loadingRowCount}
       getRowId={({ id }) => String(id)}
     />
   );

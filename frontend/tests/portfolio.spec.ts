@@ -77,7 +77,9 @@ test.describe("while transactions load", () => {
     await portfolioPage.gotoLoaded();
     await portfolioPage.openTransactions();
 
-    await expect(portfolioPage.transactionRows).toHaveCount(1);
+    await expect(portfolioPage.transactionRows).toHaveCount(
+      PORTFOLIO.holdings.length
+    );
     await expect(page).toHaveScreenshot("portfolio-transactions-loading.png", {
       fullPage: true,
     });

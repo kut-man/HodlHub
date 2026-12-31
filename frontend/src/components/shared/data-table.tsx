@@ -32,8 +32,9 @@ const NO_ROWS: never[] = [];
 
 interface DataTableProps<Row extends RowData> {
   columns: ColumnDef<typeof features, Row>[];
-  /** Leave it out while loading, to show a placeholder row. */
+  /** Leave it out while loading, to show placeholder rows. */
   data?: Row[];
+  loadingRowCount?: number;
   /** Keeps an open dialog on its own row when the data changes. */
   getRowId: (row: Row) => string;
 }
@@ -41,6 +42,7 @@ interface DataTableProps<Row extends RowData> {
 export function DataTable<Row extends RowData>({
   columns,
   data,
+  loadingRowCount = 1,
   getRowId,
 }: DataTableProps<Row>) {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -77,15 +79,20 @@ export function DataTable<Row extends RowData>({
         ))}
       </TableHeader>
       <TableBody>
-        {!data ? (
-          <TableRow>
-            {table.getAllLeafColumns().map((column) => (
-              <TableCell key={column.id} className="h-16 first:pl-5 last:pr-5">
-                <Skeleton className="h-4" />
-              </TableCell>
-            ))}
-          </TableRow>
-        ) : null}
+        {!data
+          ? Array.from({ length: loadingRowCount }, (_, index) => (
+              <TableRow key={index}>
+                {table.getAllLeafColumns().map((column) => (
+                  <TableCell
+                    key={column.id}
+                    className="h-16 first:pl-5 last:pr-5"
+                  >
+                    <Skeleton className="h-4" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          : null}
         {table.getRowModel().rows.map((row) => (
           <TableRow key={row.id}>
             {row.getAllCells().map((cell) => (
