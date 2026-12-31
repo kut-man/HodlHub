@@ -24,6 +24,7 @@ export const COINS: Coin[] = [
   { ticker: "SOL", name: "Solana", currentPrice: 200 },
   { ticker: "ADA", name: "Cardano", currentPrice: 0.9 },
   { ticker: "DOGE", name: "Dogecoin", currentPrice: 0.32 },
+  { ticker: "USDT", name: "Tether", currentPrice: 1 },
 ];
 
 const HOLDINGS: PortfolioHolding[] = [
@@ -136,7 +137,9 @@ export const TRANSACTIONS: Transaction[] = [
     ticker: "BTC",
     name: "Bitcoin",
     amount: "0.2",
+    currency: "USDT",
     pricePerCoin: "92000",
+    value: 18_400,
     date: "2026-01-10T15:45:00Z",
   },
   {
@@ -145,7 +148,9 @@ export const TRANSACTIONS: Transaction[] = [
     ticker: "SOL",
     name: "Solana",
     amount: "50",
+    currency: "USDT",
     pricePerCoin: "230",
+    value: 11_500,
     date: "2025-12-20T08:05:00Z",
   },
   {
@@ -154,7 +159,9 @@ export const TRANSACTIONS: Transaction[] = [
     ticker: "ETH",
     name: "Ethereum",
     amount: "10",
+    currency: "USD",
     pricePerCoin: "2900",
+    value: 29_000,
     date: "2025-11-03T18:20:00Z",
   },
   {
@@ -163,7 +170,9 @@ export const TRANSACTIONS: Transaction[] = [
     ticker: "BTC",
     name: "Bitcoin",
     amount: "1",
+    currency: "USD",
     pricePerCoin: "60000",
+    value: 60_000,
     date: "2025-10-01T09:30:00Z",
   },
 ];

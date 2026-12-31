@@ -1,4 +1,4 @@
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useMemo, useRef } from "react";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -10,45 +10,50 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
+import { COIN_USD } from "@/features/coin/constants";
 import { useCoinList } from "@/features/coin/hooks/use-coin-list";
 import type { Coin } from "@/features/coin/types";
 import { CoinAvatar } from "./coin-avatar";
 
 interface CoinSelectProps {
   id?: string;
+  /** The first coin is selected until there is one. */
+  ticker?: string;
   onCoinChange: (coin: Coin) => void;
-  defaultTicker?: string;
+  hasUsd?: boolean;
   isInvalid?: boolean;
   isDisabled?: boolean;
 }
 
 export function CoinSelect({
   id,
+  ticker,
   onCoinChange,
-  defaultTicker,
+  hasUsd,
   isInvalid,
   isDisabled,
 }: CoinSelectProps) {
-  const [selectedCoin, setSelectedCoin] = useState<Coin>();
-  const { data: coins, isPending, isError, refetch } = useCoinList();
+  const { data, isPending, isError, refetch } = useCoinList();
+  const coins = useMemo(
+    () => (data && hasUsd ? [COIN_USD, ...data] : data),
+    [data, hasUsd]
+  );
 
-  const defaultCoin = defaultTicker
-    ? coins?.find((coin) => coin.ticker === defaultTicker)
+  const activeCoin = ticker
+    ? coins?.find((coin) => coin.ticker === ticker)
     : coins?.[0];
-  const activeCoin = selectedCoin ?? defaultCoin;
   const hasInitialized = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!hasInitialized.current && defaultCoin) {
+    if (!hasInitialized.current && activeCoin) {
       hasInitialized.current = true;
-      onCoinChange(defaultCoin);
+      onCoinChange(activeCoin);
     }
-  }, [defaultCoin, onCoinChange]);
+  }, [activeCoin, onCoinChange]);
 
   const handleValueChange = (coin: Coin | null) => {
     if (!coin || coin.ticker === activeCoin?.ticker) return;
-    setSelectedCoin(coin);
     onCoinChange(coin);
   };
 

@@ -2,7 +2,7 @@ package com.example.hodlhub.service;
 
 import com.example.hodlhub.model.PortfolioPosition;
 import com.example.hodlhub.model.Transaction;
-import com.example.hodlhub.util.enums.TransactionType;
+import com.example.hodlhub.model.TransactionEntry;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.HashMap;
@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class PortfolioPositionService {
+  private static final PortfolioPosition EMPTY =
+      new PortfolioPosition(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
 
   /**
    * Expects the transactions in date order, because a sale depends on what was bought before it.
@@ -20,38 +22,40 @@ public class PortfolioPositionService {
     Map<String, PortfolioPosition> positionsByTicker = new HashMap<>();
 
     for (Transaction transaction : transactions) {
-      String ticker = transaction.getCoin().getTicker();
-      PortfolioPosition position =
-          positionsByTicker.getOrDefault(
-              ticker,
-              new PortfolioPosition(
-                  BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO));
-
-      BigDecimal amount = transaction.getAmount();
-      BigDecimal price = transaction.getPricePerCoin();
-      BigDecimal amountHeld = position.amountHeld();
-      BigDecimal totalCost = position.totalCost();
-      BigDecimal totalSpent = position.totalSpent();
-      BigDecimal realizedProfit = position.realizedProfit();
-
-      if (transaction.getTransactionType() == TransactionType.BUY) {
-        BigDecimal moneySpent = price.multiply(amount);
-        totalCost = totalCost.add(moneySpent);
-        totalSpent = totalSpent.add(moneySpent);
-        amountHeld = amountHeld.add(amount);
-      } else if (amountHeld.signum() > 0) {
-        BigDecimal amountSold = amount.min(amountHeld);
-        BigDecimal averagePricePaid = totalCost.divide(amountHeld, MathContext.DECIMAL128);
-        realizedProfit = realizedProfit.add(price.subtract(averagePricePaid).multiply(amountSold));
-        // Cross out what I once paid for the coins I no longer have.
-        totalCost = totalCost.subtract(averagePricePaid.multiply(amountSold));
-        amountHeld = amountHeld.subtract(amountSold);
+      for (TransactionEntry entry : transaction.getEntries()) {
+        positionsByTicker.merge(
+            entry.getCoin().getTicker(),
+            add(EMPTY, entry),
+            (position, ignored) -> add(position, entry));
       }
-
-      positionsByTicker.put(
-          ticker, new PortfolioPosition(amountHeld, totalCost, totalSpent, realizedProfit));
     }
 
     return positionsByTicker;
+  }
+
+  private static PortfolioPosition add(PortfolioPosition position, TransactionEntry entry) {
+    BigDecimal amount = entry.getChange().abs();
+    BigDecimal value = entry.getValue();
+    if (entry.getChange().signum() > 0) {
+      return new PortfolioPosition(
+          position.amountHeld().add(amount),
+          position.totalCost().add(value),
+          position.totalSpent().add(value),
+          position.realizedProfit());
+    }
+    if (position.amountHeld().signum() == 0) return position;
+
+    // Cross out what was once paid for the coins that are gone.
+    BigDecimal cost =
+        position
+            .totalCost()
+            .multiply(amount)
+            .divide(position.amountHeld(), MathContext.DECIMAL128)
+            .stripTrailingZeros();
+    return new PortfolioPosition(
+        position.amountHeld().subtract(amount),
+        position.totalCost().subtract(cost),
+        position.totalSpent(),
+        position.realizedProfit().add(value).subtract(cost));
   }
 }

@@ -3,10 +3,10 @@ package com.example.hodlhub.service;
 import com.example.hodlhub.dto.response.PortfolioHistoryPoint;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.Transaction;
+import com.example.hodlhub.model.TransactionEntry;
 import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
-import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -14,14 +14,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,7 +27,6 @@ import org.springframework.stereotype.Service;
 public class PortfolioHistoryService {
   private static final Map<String, Duration> INTERVAL_MAP = new HashMap<>();
   private static final int MAX_DATA_POINTS = 300;
-  private static final int MAX_PARALLEL_REQUESTS = 10;
 
   static {
     INTERVAL_MAP.put("1m", Duration.ofMinutes(1));
@@ -79,7 +74,10 @@ public class PortfolioHistoryService {
     }
 
     Set<String> uniqueCoins =
-        transactions.stream().map(t -> t.getCoin().getTicker()).collect(Collectors.toSet());
+        transactions.stream()
+            .flatMap(transaction -> transaction.getEntries().stream())
+            .map(entry -> entry.getCoin().getTicker())
+            .collect(Collectors.toSet());
     uniqueCoins.retainAll(coinPriceService.getPrices().keySet());
 
     Instant endDate = Instant.now();
@@ -87,8 +85,8 @@ public class PortfolioHistoryService {
     Duration step = INTERVAL_MAP.get(interval);
     Instant startDate = endDate.minus(step.multipliedBy(MAX_DATA_POINTS));
 
-    Map<String, TreeMap<Instant, Double>> historicalPrices =
-        fetchHistoricalPrices(uniqueCoins, interval, startDate, endDate);
+    Map<String, NavigableMap<Instant, Double>> historicalPrices =
+        binanceApiClient.fetchHistoricalPrices(uniqueCoins, interval, startDate, endDate);
 
     List<PortfolioHistoryPoint> history = new ArrayList<>();
     Instant currentDate = startDate;
@@ -104,55 +102,18 @@ public class PortfolioHistoryService {
     return history;
   }
 
-  // Binance gives the history of one coin per request, so we send several at once.
-  private Map<String, TreeMap<Instant, Double>> fetchHistoricalPrices(
-      Set<String> tickers, String interval, Instant startDate, Instant endDate) {
-    try (ExecutorService executor =
-        Executors.newFixedThreadPool(MAX_PARALLEL_REQUESTS, Thread.ofVirtual().factory())) {
-      Map<String, Future<TreeMap<Instant, Double>>> requests =
-          tickers.stream()
-              .collect(
-                  Collectors.toMap(
-                      Function.identity(),
-                      ticker ->
-                          executor.submit(() ->
-                              binanceApiClient.fetchHistoricalPrices(
-                                  ticker, interval, startDate, endDate))));
-
-      Map<String, TreeMap<Instant, Double>> prices = new HashMap<>();
-      for (Map.Entry<String, Future<TreeMap<Instant, Double>>> request : requests.entrySet()) {
-        prices.put(request.getKey(), request.getValue().get());
-      }
-      return prices;
-    } catch (ExecutionException e) {
-      if (e.getCause() instanceof PricesUnavailableException unavailable) throw unavailable;
-      throw new IllegalStateException(e.getCause());
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new PricesUnavailableException();
-    }
-  }
-
   private double calculatePortfolioValueForDate(
       Instant date,
       List<Transaction> transactions,
-      Map<String, TreeMap<Instant, Double>> historicalPrices) {
+      Map<String, NavigableMap<Instant, Double>> historicalPrices) {
 
     List<Transaction> relevantTransactions =
         transactions.stream().filter(t -> !t.getDate().toInstant().isAfter(date)).toList();
 
     Map<String, Double> holdings = new HashMap<>();
-    for (Transaction t : relevantTransactions) {
-      String coin = t.getCoin().getTicker();
-      double amount = t.getAmount().doubleValue();
-
-      switch (t.getTransactionType()) {
-        case BUY:
-          holdings.put(coin, holdings.getOrDefault(coin, 0.0) + amount);
-          break;
-        case SELL:
-          holdings.put(coin, holdings.getOrDefault(coin, 0.0) - amount);
-          break;
+    for (Transaction transaction : relevantTransactions) {
+      for (TransactionEntry entry : transaction.getEntries()) {
+        holdings.merge(entry.getCoin().getTicker(), entry.getChange().doubleValue(), Double::sum);
       }
     }
 
@@ -161,7 +122,8 @@ public class PortfolioHistoryService {
       String coin = holding.getKey();
       double amount = holding.getValue();
 
-      TreeMap<Instant, Double> coinPrices = historicalPrices.getOrDefault(coin, new TreeMap<>());
+      NavigableMap<Instant, Double> coinPrices =
+          historicalPrices.getOrDefault(coin, new TreeMap<>());
       Optional<Double> coinPrice = getPriceNearestTo(date, coinPrices);
       if (coinPrice.isPresent()) {
         totalValue += amount * coinPrice.get();
@@ -171,7 +133,8 @@ public class PortfolioHistoryService {
     return totalValue;
   }
 
-  private Optional<Double> getPriceNearestTo(Instant dateTime, TreeMap<Instant, Double> prices) {
+  private Optional<Double> getPriceNearestTo(
+      Instant dateTime, NavigableMap<Instant, Double> prices) {
     Double exactPrice = prices.get(dateTime);
     if (exactPrice != null) {
       return Optional.of(exactPrice);

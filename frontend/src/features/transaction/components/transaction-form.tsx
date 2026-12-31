@@ -12,15 +12,17 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { CoinSelect } from "@/features/coin/components/coin-select";
+import { COIN_USD } from "@/features/coin/constants";
 import { useTransactionSave } from "@/features/transaction/hooks/use-transaction-save";
 import type {
   Transaction,
   TransactionFormValues,
   TransactionType,
 } from "@/features/transaction/types";
-import { formatUsd } from "@/utils/format-usd";
+import { formatPrice } from "@/utils/format-price";
 import { TransactionFields } from "./transaction-fields";
 
+const DEFAULT_CURRENCY = "USDT";
 const MAX_TRANSACTION_VALUE = 1_000_000_000;
 
 // Plain String() writes tiny numbers as 5e-7, which the fields refuse.
@@ -48,6 +50,7 @@ export function TransactionForm({
 }: TransactionFormProps) {
   const {
     control,
+    getValues,
     setValue,
     register,
     handleSubmit,
@@ -56,35 +59,55 @@ export function TransactionForm({
     defaultValues: transaction
       ? {
           coin: { ticker: transaction.ticker },
+          currency: { ticker: transaction.currency },
           amount: transaction.amount,
           pricePerCoin: transaction.pricePerCoin,
           date: new Date(transaction.date),
         }
-      : { date: new Date() },
+      : {
+          coin: defaultTicker ? { ticker: defaultTicker } : undefined,
+          currency: { ticker: DEFAULT_CURRENCY },
+          date: new Date(),
+        },
   });
   const { mutate, isPending, error } = useTransactionSave(transaction?.id);
 
-  const [amount, pricePerCoin] = useWatch({
+  const [amount, pricePerCoin, currency] = useWatch({
     control,
-    name: ["amount", "pricePerCoin"],
+    name: ["amount", "pricePerCoin", "currency"],
   });
-  const totalValue = Number(amount ?? 0) * Number(pricePerCoin ?? 0);
-  const isOverLimit = totalValue > MAX_TRANSACTION_VALUE;
+  const total = Number(amount ?? 0) * Number(pricePerCoin ?? 0);
+  const isOverLimit =
+    total * (currency.currentPrice ?? 1) > MAX_TRANSACTION_VALUE;
 
-  const handleTransaction = handleSubmit(({ coin, date, ...values }) => {
-    if (isOverLimit) return;
-
-    mutate(
-      {
-        ...values,
-        portfolioId,
-        coin: coin.ticker,
-        transactionType: type,
-        date: date.toISOString(),
-      },
-      { onSuccess }
+  const suggestPrice = () => {
+    const { coin, currency } = getValues();
+    setValue(
+      "pricePerCoin",
+      coin?.currentPrice && currency.currentPrice
+        ? toFieldValue(coin.currentPrice / currency.currentPrice)
+        : "",
+      { shouldValidate: isSubmitted }
     );
-  });
+  };
+
+  const handleTransaction = handleSubmit(
+    ({ coin, currency, date, ...values }) => {
+      if (isOverLimit) return;
+
+      mutate(
+        {
+          ...values,
+          portfolioId,
+          coin: coin.ticker,
+          currency: currency.ticker,
+          transactionType: type,
+          date: date.toISOString(),
+        },
+        { onSuccess }
+      );
+    }
+  );
 
   return (
     <form
@@ -110,18 +133,17 @@ export function TransactionForm({
               <FieldLabel htmlFor="coin">Asset</FieldLabel>
               <CoinSelect
                 id="coin"
-                defaultTicker={transaction?.ticker ?? defaultTicker}
+                ticker={field.value?.ticker}
                 isInvalid={invalid}
                 isDisabled={Boolean(transaction)}
                 onCoinChange={(coin) => {
                   // An edit keeps its coin and the price that was paid.
                   if (transaction) return;
                   field.onChange(coin);
-                  setValue(
-                    "pricePerCoin",
-                    coin.currentPrice ? toFieldValue(coin.currentPrice) : "",
-                    { shouldValidate: isSubmitted }
-                  );
+                  if (coin.ticker === getValues("currency").ticker) {
+                    setValue("currency", COIN_USD);
+                  }
+                  suggestPrice();
                 }}
               />
               {invalid ? <FieldError>{error?.message}</FieldError> : null}
@@ -129,7 +151,35 @@ export function TransactionForm({
           )}
         />
 
-        <TransactionFields register={register} errors={errors} />
+        <Controller
+          control={control}
+          name="currency"
+          render={({ field }) => (
+            <Field>
+              <FieldLabel htmlFor="currency">
+                {type === "buy" ? "Paid With" : "Received In"}
+              </FieldLabel>
+              <CoinSelect
+                id="currency"
+                hasUsd
+                ticker={field.value.ticker}
+                isDisabled={Boolean(transaction)}
+                onCoinChange={(coin) => {
+                  const isSameCoin = coin.ticker === getValues("coin")?.ticker;
+                  if (transaction || isSameCoin) return;
+                  field.onChange(coin);
+                  suggestPrice();
+                }}
+              />
+            </Field>
+          )}
+        />
+
+        <TransactionFields
+          currency={currency.ticker}
+          register={register}
+          errors={errors}
+        />
 
         <Controller
           control={control}
@@ -158,7 +208,7 @@ export function TransactionForm({
               isOverLimit && "text-destructive"
             )}
           >
-            {formatUsd(totalValue)}
+            {formatPrice(total, currency.ticker)}
           </span>
         </CardContent>
       </Card>

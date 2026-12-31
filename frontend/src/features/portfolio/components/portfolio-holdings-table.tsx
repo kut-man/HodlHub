@@ -5,8 +5,8 @@ import { SortableHeader } from "@/components/shared/sortable-header";
 import { CoinLabel } from "@/features/coin/components/coin-label";
 import type { PortfolioHolding } from "@/features/portfolio/types";
 import { formatPercent } from "@/utils/format-percent";
+import { formatPrice } from "@/utils/format-price";
 import { formatQuantity } from "@/utils/format-quantity";
-import { formatUsd } from "@/utils/format-usd";
 import { PortfolioBalanceLabel } from "./portfolio-balance-label";
 import { PortfolioHoldingActionsMenu } from "./portfolio-holding-actions-menu";
 import { PortfolioPerformanceLabel } from "./portfolio-performance-label";
@@ -51,7 +51,7 @@ const columns: PortfolioHoldingsTableColumn[] = [
     header: ({ column }) => <SortableHeader label="Price" column={column} />,
     cell: ({ row }) => (
       <div className="text-right font-medium tabular-nums">
-        {formatUsd(row.original.currentPrice)}
+        {formatPrice(row.original.currentPrice, "USD")}
       </div>
     ),
   },

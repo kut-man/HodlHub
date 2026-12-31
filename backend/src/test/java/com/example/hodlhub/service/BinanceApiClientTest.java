@@ -12,6 +12,8 @@ import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,33 +27,40 @@ class BinanceApiClientTest {
   private final BinanceApiClient client = new BinanceApiClient(builder.build());
 
   @Test
-  void fetchPrices_AllSymbols_KeepsDollarPricesByTicker() {
+  void fetchPrices_AllSymbols_ReturnsUsdPricesByTicker() {
     binance
         .expect(requestTo("https://binance.test/ticker/price"))
         .andRespond(
             withSuccess(
                 """
-                [{"symbol": "SHIBUSDT", "price": "0.00000306"}, {"symbol": "ETHBTC", "price": "0.03"}]
+                [
+                  {"symbol": "BTCUSDT", "price": "50000"},
+                  {"symbol": "ETHBTC", "price": "0.03"},
+                  {"symbol": "USDTUSD", "price": "0.5"}
+                ]
                 """,
                 MediaType.APPLICATION_JSON));
 
     assertThat(client.fetchPrices())
-        .containsOnly(Map.entry("SHIB", 0.00000306), Map.entry("USDT", 1.0));
+        .containsOnly(Map.entry("BTC", 25000.0), Map.entry("USDT", 0.5));
   }
 
   @Test
-  void fetchPriceChanges_Window_ReturnsChangesByTicker() {
+  void fetchPriceChanges_Window_IncludesTheChangeOfUsdt() {
     binance
         .expect(queryParam("windowSize", "7d"))
-        .andExpect(queryParam("symbols", "%5B%22BTCUSDT%22%5D"))
         .andRespond(
             withSuccess(
                 """
-                [{"symbol": "BTCUSDT", "priceChangePercent": "-1.5", "lastPrice": "48000"}]
+                [
+                  {"symbol": "BTCUSDT", "priceChangePercent": "100"},
+                  {"symbol": "USDTUSD", "priceChangePercent": "-50"}
+                ]
                 """,
                 MediaType.APPLICATION_JSON));
 
-    assertThat(client.fetchPriceChanges(List.of("BTC", "USDT"), "7d")).containsEntry("BTC", -1.5);
+    assertThat(client.fetchPriceChanges(List.of("BTC", "USDT"), "7d"))
+        .containsOnly(Map.entry("BTC", 0.0), Map.entry("USDT", -50.0));
   }
 
   @Test
@@ -85,23 +94,35 @@ class BinanceApiClientTest {
   }
 
   @Test
-  void fetchHistoricalPrices_Candle_ReturnsClosePriceByOpenTime() {
-    binance
+  void fetchHistoricalPrices_BeforeUsdtHadPrice_CountsItAsDollar() {
+    MockRestServiceServer server =
+        MockRestServiceServer.bindTo(builder).ignoreExpectOrder(true).build();
+    BinanceApiClient historyClient = new BinanceApiClient(builder.build());
+    server
         .expect(queryParam("symbol", "BTCUSDT"))
         .andRespond(
             withSuccess(
                 """
-                [[1767225600000, "1", "4", "1", "3.5", "9"]]
+                [[1767225600000, "1", "4", "1", "10"], [1767312000000, "1", "4", "1", "20"]]
+                """,
+                MediaType.APPLICATION_JSON));
+    server
+        .expect(queryParam("symbol", "USDTUSD"))
+        .andRespond(
+            withSuccess(
+                """
+                [[1767312000000, "1", "1", "1", "0.5"]]
                 """,
                 MediaType.APPLICATION_JSON));
 
-    assertThat(client.fetchHistoricalPrices("BTC", "1d", Instant.EPOCH, Instant.now()))
-        .containsEntry(Instant.parse("2026-01-01T00:00:00Z"), 3.5);
-  }
+    Map<String, NavigableMap<Instant, Double>> prices =
+        historyClient.fetchHistoricalPrices(
+            Set.of("BTC", "USDT"), "1d", Instant.EPOCH, Instant.now());
 
-  @Test
-  void fetchHistoricalPrices_Usdt_IsOneWithoutAskingBinance() {
-    assertThat(client.fetchHistoricalPrices("USDT", "1d", Instant.EPOCH, Instant.now()))
-        .containsOnly(Map.entry(Instant.EPOCH, 1.0));
+    Instant day1 = Instant.parse("2026-01-01T00:00:00Z");
+    Instant day2 = Instant.parse("2026-01-02T00:00:00Z");
+    assertThat(prices.get("BTC")).containsOnly(Map.entry(day1, 10.0), Map.entry(day2, 10.0));
+    assertThat(prices.get("USDT"))
+        .containsOnly(Map.entry(Instant.EPOCH, 1.0), Map.entry(day2, 0.5));
   }
 }

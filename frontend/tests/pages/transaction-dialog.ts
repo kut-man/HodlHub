@@ -19,7 +19,7 @@ export class TransactionDialog {
     });
     this.coinField = this.root.getByLabel("Asset");
     this.quantityField = this.root.getByLabel("Quantity");
-    this.priceField = this.root.getByLabel("Price Per Coin (USD)");
+    this.priceField = this.root.getByLabel(/^Price Per Coin/);
     this.dateButton = this.root.getByRole("button", { name: /^Date/ });
     this.timeField = this.root.getByLabel("Time");
     this.submitButton = this.root.getByRole("button", {

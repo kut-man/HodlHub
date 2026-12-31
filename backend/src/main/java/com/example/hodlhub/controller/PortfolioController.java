@@ -2,8 +2,10 @@ package com.example.hodlhub.controller;
 
 import com.example.hodlhub.dto.request.PortfolioInput;
 import com.example.hodlhub.dto.response.PortfolioHistoryPoint;
+import com.example.hodlhub.dto.response.PortfolioImportResponse;
 import com.example.hodlhub.dto.response.PortfolioResponse;
 import com.example.hodlhub.security.UserPrincipal;
+import com.example.hodlhub.service.BinanceImportService;
 import com.example.hodlhub.service.PortfolioHistoryService;
 import com.example.hodlhub.service.PortfolioService;
 import com.example.hodlhub.util.ApiResponse;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -30,6 +33,7 @@ public class PortfolioController {
 
   private final PortfolioService portfolioService;
   private final PortfolioHistoryService portfolioHistoryService;
+  private final BinanceImportService binanceImportService;
 
   @PostMapping
   public ResponseEntity<ApiResponse<Void>> createPortfolio(
@@ -63,6 +67,21 @@ public class PortfolioController {
     HttpStatus status = HttpStatus.OK;
     ApiResponse<List<PortfolioResponse>> response =
         new ApiResponse<>(status, portfolios, "/portfolio");
+
+    return new ResponseEntity<>(response, status);
+  }
+
+  @PostMapping(value = "/import/binance", consumes = "text/csv")
+  public ResponseEntity<ApiResponse<PortfolioImportResponse>> importBinanceRecords(
+      @RequestBody String csv,
+      @RequestParam(defaultValue = "false") boolean preview,
+      @AuthenticationPrincipal UserPrincipal principal) {
+    PortfolioImportResponse result =
+        binanceImportService.importRecords(csv, preview, principal.getUsername());
+
+    HttpStatus status = preview ? HttpStatus.OK : HttpStatus.CREATED;
+    ApiResponse<PortfolioImportResponse> response =
+        new ApiResponse<>(status, result, "/portfolio/import/binance");
 
     return new ResponseEntity<>(response, status);
   }

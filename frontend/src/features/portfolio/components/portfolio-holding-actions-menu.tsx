@@ -79,7 +79,7 @@ export function PortfolioHoldingActionsMenu({
         open={isDeleteDialogOpen}
         onOpenChange={handleDeleteDialogOpenChange}
         title={`Remove ${ticker}?`}
-        description={`All transactions associated with ${ticker} in this portfolio will be permanently deleted.`}
+        description={`${ticker} will be permanently removed from all transactions in this portfolio. What you traded it with stays as it is.`}
         confirmLabel="Remove Asset"
         isPending={isPending}
         errorMessage={error?.message}

@@ -99,6 +99,7 @@ test.describe("without live prices", () => {
 
     expect((await saved).postDataJSON()).toMatchObject({
       coin: "BTC",
+      currency: "USDT",
       pricePerCoin: "90000",
     });
   });

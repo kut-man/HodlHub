@@ -19,11 +19,11 @@ com.example.hodlhub
 
 ## Naming
 
-| Say | Not |
-| --- | --- |
-| `User` | `Holder`, `Profile` |
-| `Holding` | `Asset` |
-| `History` | `Chart` |
+| Say                          | Not                               |
+| ---------------------------- | --------------------------------- |
+| `User`                       | `Holder`, `Profile`               |
+| `Holding`                    | `Asset`                           |
+| `History`                    | `Chart`                           |
 | `create`, `update`, `delete` | `save` or `add`, `edit`, `remove` |
 
 - The database still says `Holder` and `holder_id`. Only `@Table` and `@JoinColumn` may use those names.
@@ -40,8 +40,26 @@ com.example.hodlhub
 - Amounts and prices that people enter are `BigDecimal`. Live market prices, and values calculated from them, are `double`.
 - No wildcard imports. Spotless formats everything with google-java-format.
 
+## Transactions
+
+One rule: **a transaction is a list of coins that went up or down, each with its value in USD.**
+
+| What happened                      | Entries                           |
+| ---------------------------------- | --------------------------------- |
+| 100 USDT for ETH                   | ETH up, USDT down, the same value |
+| ETH for BTC                        | BTC up, ETH down, the same value  |
+| ETH for US dollars                 | ETH up                            |
+| A reward, or a profit from futures | The coin up, value 0              |
+| A loss from futures                | The coin down, value 0            |
+
+- No coin is special. USDT is a coin with a price, like BTC.
+- US dollars have no entry, because everything is measured in them.
+- The first entry is the coin that was bought or sold. The others are what it was traded with, and fees in other coins.
+- What a portfolio holds is the sum of all changes. Its profit is what the coins are worth, plus the values that came back, minus the values that were paid.
+
 ## Prices
 
+- All prices are in USD. Binance prices coins in USDT, so `BinanceApiClient` multiplies them by the price of USDT. Binance has that price only since November 2025. Before, a USDT counts as a dollar.
 - Only `BinanceApiClient` talks to Binance and knows its names, such as `BTCUSDT`. Everything else uses our tickers.
 - Get current prices and changes from `CoinPriceService`. It asks Binance at most every 30 seconds, for all users together.
 - A coin that Binance stopped trading keeps its last price. Only a coin that Binance doesn't know at all has no price, and is left out of totals, tables and charts.

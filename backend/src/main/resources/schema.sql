@@ -40,20 +40,23 @@ CREATE TABLE IF NOT EXISTS hodlhub.Portfolio
     FOREIGN KEY (holder_id) REFERENCES hodlhub.Holder (id)
 );
 
-CREATE TYPE hodlhub.transaction_type AS ENUM ('SELL', 'BUY');
-
+-- One trade, or anything else that changes what a portfolio holds.
 CREATE TABLE IF NOT EXISTS hodlhub.Transaction
 (
-    id             SERIAL PRIMARY KEY,
-    type           hodlhub.transaction_type NOT NULL,
-    amount         DECIMAL                  NOT NULL,
-    coin_id        INT,
-    price_per_unit DECIMAL,
-    portfolio_id   INT,
-    date           TIMESTAMPTZ              NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (coin_id) REFERENCES hodlhub.Coin (id),
+    id           SERIAL PRIMARY KEY,
+    portfolio_id INT         NOT NULL,
+    date         TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (portfolio_id) REFERENCES hodlhub.Portfolio (id)
 );
 
-CREATE CAST (CHARACTER VARYING AS hodlhub.transaction_type) WITH INOUT AS IMPLICIT;
-
+-- One coin that went up or down in a transaction, and what was given or received for it in USD.
+CREATE TABLE IF NOT EXISTS hodlhub.Transaction_entry
+(
+    id             SERIAL PRIMARY KEY,
+    transaction_id INT     NOT NULL,
+    coin_id        INT     NOT NULL,
+    change         DECIMAL NOT NULL CHECK (change <> 0),
+    value          DECIMAL NOT NULL CHECK (value >= 0),
+    FOREIGN KEY (transaction_id) REFERENCES hodlhub.Transaction (id) ON DELETE CASCADE,
+    FOREIGN KEY (coin_id) REFERENCES hodlhub.Coin (id)
+);

@@ -3,7 +3,6 @@ package com.example.hodlhub.service;
 import com.example.hodlhub.model.PortfolioHolding;
 import com.example.hodlhub.model.PortfolioStatistics;
 import com.example.hodlhub.model.Transaction;
-import com.example.hodlhub.util.enums.TransactionType;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -46,17 +45,14 @@ public class PortfolioStatisticsService {
     return holdingList.stream().mapToDouble(PortfolioHolding::getPlValue).sum();
   }
 
+  // Money that only moved from one coin to another was already counted when it came in.
   private double calculateCostBasis(List<Transaction> transactions) {
-    double totalCost = 0.0;
-
-    for (Transaction transaction : transactions) {
-      if (transaction.getTransactionType() == TransactionType.BUY) {
-        double cost = transaction.getAmount().multiply(transaction.getPricePerCoin()).doubleValue();
-        totalCost += cost;
-      }
-    }
-
-    return totalCost;
+    return transactions.stream()
+        .map(Transaction::getEntries)
+        .filter(entries -> entries.stream().allMatch(entry -> entry.getChange().signum() > 0))
+        .flatMap(List::stream)
+        .mapToDouble(entry -> entry.getValue().doubleValue())
+        .sum();
   }
 
   private Optional<PortfolioHolding> findBestPerformer(List<PortfolioHolding> holdingList) {
