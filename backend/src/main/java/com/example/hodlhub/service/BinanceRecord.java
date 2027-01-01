@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** One row of the "Transaction Records" that Binance exports. */
@@ -17,6 +19,9 @@ record BinanceRecord(
     Instant time, String account, String operation, String coin, BigDecimal change) {
   private static final DateTimeFormatter TIME_FORMAT =
       DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+  private static final Pattern FILE_NAME_OFFSET =
+      Pattern.compile("UTC([+-])(\\d{1,2})(?:[:_.]?(\\d{2}))?");
 
   enum Kind {
     TRADE,
@@ -30,8 +35,25 @@ record BinanceRecord(
     UNKNOWN
   }
 
+  /**
+   * Binance writes the times in the time zone of the user, and only the file name says which one:
+   * "Binance-Transaction-History-202612310022(UTC+1).csv".
+   */
+  static ZoneOffset parseOffset(String fileName) {
+    Matcher offset = FILE_NAME_OFFSET.matcher(fileName);
+    if (!offset.find()) return ZoneOffset.UTC;
+    int minutes =
+        Integer.parseInt(offset.group(2)) * 60
+            + (offset.group(3) == null ? 0 : Integer.parseInt(offset.group(3)));
+    try {
+      return ZoneOffset.ofTotalSeconds((offset.group(1).equals("-") ? -minutes : minutes) * 60);
+    } catch (DateTimeException e) {
+      return ZoneOffset.UTC;
+    }
+  }
+
   /** The records from the oldest to the newest. */
-  static List<BinanceRecord> parse(String csv) {
+  static List<BinanceRecord> parse(String csv, ZoneOffset offset) {
     List<List<String>> lines =
         csv.replace("\uFEFF", "")
             .lines()
@@ -59,7 +81,7 @@ record BinanceRecord(
       try {
         records.add(
             new BinanceRecord(
-                parseTime(line.get(time)),
+                parseTime(line.get(time), offset),
                 line.get(account),
                 line.get(operation),
                 line.get(coin),
@@ -99,10 +121,10 @@ record BinanceRecord(
     return Stream.of(words).anyMatch(name::contains);
   }
 
-  private static Instant parseTime(String time) {
+  private static Instant parseTime(String time, ZoneOffset offset) {
     // Some exports shorten the year to two digits.
     String fullTime = time.indexOf('-') == 2 ? "20" + time : time;
-    return LocalDateTime.parse(fullTime, TIME_FORMAT).toInstant(ZoneOffset.UTC);
+    return LocalDateTime.parse(fullTime, TIME_FORMAT).toInstant(offset);
   }
 
   private static List<String> split(String line) {

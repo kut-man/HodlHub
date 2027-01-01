@@ -57,6 +57,8 @@ export interface PortfolioImport {
   transactionCount: number;
   firstDate: string;
   lastDate: string;
+  /** Of the times in the file, such as "UTC+01:00". */
+  timeZone: string;
   holdings: { ticker: string; name: string; quantity: number }[];
   /** How many rows were left out, by their operation or coin. */
   skippedRows: Record<string, number>;

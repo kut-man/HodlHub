@@ -47,8 +47,10 @@ public class BinanceImportService {
   private final BinanceApiClient binanceApiClient;
 
   @Transactional
-  public PortfolioImportResponse importRecords(String csv, boolean isPreview, String email) {
-    List<BinanceRecord> records = BinanceRecord.parse(csv);
+  public PortfolioImportResponse importRecords(
+      String csv, String fileName, boolean isPreview, String email) {
+    ZoneOffset offset = BinanceRecord.parseOffset(fileName);
+    List<BinanceRecord> records = BinanceRecord.parse(csv, offset);
     Import result = new Import();
     result.addAll(records);
     if (result.transactions.isEmpty()) {
@@ -62,6 +64,7 @@ public class BinanceImportService {
         result.transactions.size(),
         records.getFirst().time(),
         records.getLast().time(),
+        offset.equals(ZoneOffset.UTC) ? "UTC" : "UTC" + offset,
         result.getHoldings(),
         result.skippedRows);
   }

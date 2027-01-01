@@ -13,6 +13,7 @@ export function PortfolioImportDetails({
     transactionCount,
     firstDate,
     lastDate,
+    timeZone,
     holdings,
     skippedRows,
   },
@@ -26,7 +27,7 @@ export function PortfolioImportDetails({
           {transactionCount} transactions
         </span>{" "}
         from {rowCount} rows, {format(firstDate, "PP")} to{" "}
-        {format(lastDate, "PP")}.
+        {format(lastDate, "PP")}. The times in the file are in {timeZone}.
       </p>
 
       <div className="flex flex-col gap-2">

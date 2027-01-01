@@ -11,6 +11,7 @@ public record PortfolioImportResponse(
     int transactionCount,
     Instant firstDate,
     Instant lastDate,
+    String timeZone,
     List<Holding> holdings,
     Map<String, Integer> skippedRows) {
 

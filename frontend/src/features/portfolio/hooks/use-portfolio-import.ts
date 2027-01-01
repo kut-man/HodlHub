@@ -6,12 +6,15 @@ import { queryKeys } from "@/lib/query-keys";
 export function usePortfolioImport() {
   return useApiMutation({
     mutationFn: async (file: File) =>
-      apiRequest<PortfolioImport>("/portfolio/import/binance", {
-        method: "POST",
-        headers: { "Content-Type": "text/csv" },
-        body: await file.text(),
-        fallbackError: "Failed to import the file",
-      }),
+      apiRequest<PortfolioImport>(
+        `/portfolio/import/binance?${new URLSearchParams({ fileName: file.name })}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "text/csv" },
+          body: await file.text(),
+          fallbackError: "Failed to import the file",
+        }
+      ),
     invalidatedKey: queryKeys.portfolioList,
     successMessage: "Binance history imported",
   });

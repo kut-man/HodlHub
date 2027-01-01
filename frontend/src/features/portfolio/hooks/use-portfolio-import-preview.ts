@@ -5,11 +5,14 @@ import { apiRequest } from "@/lib/api-request";
 export function usePortfolioImportPreview() {
   return useApiMutation({
     mutationFn: async (file: File) =>
-      apiRequest<PortfolioImport>("/portfolio/import/binance?preview=true", {
-        method: "POST",
-        headers: { "Content-Type": "text/csv" },
-        body: await file.text(),
-        fallbackError: "Failed to read the file",
-      }),
+      apiRequest<PortfolioImport>(
+        `/portfolio/import/binance?${new URLSearchParams({ fileName: file.name, preview: "true" })}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "text/csv" },
+          body: await file.text(),
+          fallbackError: "Failed to read the file",
+        }
+      ),
   });
 }

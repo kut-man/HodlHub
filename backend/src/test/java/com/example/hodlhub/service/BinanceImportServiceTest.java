@@ -143,6 +143,7 @@ class BinanceImportServiceTest {
                 1,2024-10-08 08:14:19,Spot,Something New,USDT,10,
                 1,2024-10-09 08:14:19,Spot,Deposit,XYZ,10,
                 """,
+            "",
             true,
             "test@example.com");
 
@@ -153,14 +154,29 @@ class BinanceImportServiceTest {
   }
 
   @Test
+  void importRecords_TimeZoneInFileName_IsUsed() {
+    String rows = HEADER + "1,2024-10-07 08:14:19,Funding,P2P Trading,USDT,10,1\n";
+
+    assertThat(importedTime(rows, "History-202612310022(UTC+1).csv"))
+        .isEqualTo("2024-10-07T07:14:19Z");
+    assertThat(importedTime(rows, "History(UTC-3).csv")).isEqualTo("2024-10-07T11:14:19Z");
+    assertThat(importedTime(rows, "History(UTC+5_30).csv")).isEqualTo("2024-10-07T02:44:19Z");
+    assertThat(importedTime(rows, "renamed.csv")).isEqualTo("2024-10-07T08:14:19Z");
+  }
+
+  @Test
   void importRecords_OtherFile_IsRefused() {
-    assertThatThrownBy(() -> service.importRecords("a,b\n1,2", true, "test@example.com"))
+    assertThatThrownBy(() -> service.importRecords("a,b\n1,2", "", true, "test@example.com"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Transaction Records");
   }
 
+  private String importedTime(String csv, String fileName) {
+    return service.importRecords(csv, fileName, true, "test@example.com").firstDate().toString();
+  }
+
   private List<String> importRows(String rows) {
-    service.importRecords(HEADER + rows, false, "test@example.com");
+    service.importRecords(HEADER + rows, "", false, "test@example.com");
     verify(transactionRepository).saveAll(saved.capture());
     return saved.getValue().stream()
         .map(transaction ->

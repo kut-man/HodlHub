@@ -74,10 +74,11 @@ public class PortfolioController {
   @PostMapping(value = "/import/binance", consumes = "text/csv")
   public ResponseEntity<ApiResponse<PortfolioImportResponse>> importBinanceRecords(
       @RequestBody String csv,
+      @RequestParam(defaultValue = "") String fileName,
       @RequestParam(defaultValue = "false") boolean preview,
       @AuthenticationPrincipal UserPrincipal principal) {
     PortfolioImportResponse result =
-        binanceImportService.importRecords(csv, preview, principal.getUsername());
+        binanceImportService.importRecords(csv, fileName, preview, principal.getUsername());
 
     HttpStatus status = preview ? HttpStatus.OK : HttpStatus.CREATED;
     ApiResponse<PortfolioImportResponse> response =

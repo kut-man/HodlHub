@@ -66,7 +66,8 @@ function PortfolioImportDialogBody({
         />
         <FieldDescription>
           On Binance, open your transaction history and export the Transaction
-          Records for all time, with all accounts and coins.
+          Records for all time, with all accounts and coins. Keep the file name,
+          because it contains your time zone.
         </FieldDescription>
       </Field>
 
