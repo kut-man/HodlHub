@@ -1,9 +1,8 @@
-import { cn } from "cn";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { DateTimePicker } from "@/components/shared/date-time-picker";
 import { FormErrorAlert } from "@/components/shared/form-error-alert";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
-import { Card, CardContent } from "@/components/ui/card";
 import { DialogFooter } from "@/components/ui/dialog";
 import {
   Field,
@@ -12,15 +11,17 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { CoinSelect } from "@/features/coin/components/coin-select";
+import { COIN_USD } from "@/features/coin/constants";
+import { useCoinPrice } from "@/features/coin/hooks/use-coin-price";
 import { useTransactionSave } from "@/features/transaction/hooks/use-transaction-save";
 import type {
   Transaction,
   TransactionFormValues,
   TransactionType,
 } from "@/features/transaction/types";
-import { formatUsd } from "@/utils/format-usd";
 import { TransactionFields } from "./transaction-fields";
 
+const DEFAULT_CURRENCY = "USDT";
 const MAX_TRANSACTION_VALUE = 1_000_000_000;
 
 // Plain String() writes tiny numbers as 5e-7, which the fields refuse.
@@ -48,6 +49,7 @@ export function TransactionForm({
 }: TransactionFormProps) {
   const {
     control,
+    getValues,
     setValue,
     register,
     handleSubmit,
@@ -56,35 +58,105 @@ export function TransactionForm({
     defaultValues: transaction
       ? {
           coin: { ticker: transaction.ticker },
+          currency: { ticker: transaction.currency },
           amount: transaction.amount,
           pricePerCoin: transaction.pricePerCoin,
+          total: transaction.total,
           date: new Date(transaction.date),
         }
-      : { date: new Date() },
+      : {
+          coin: defaultTicker ? { ticker: defaultTicker } : undefined,
+          currency: { ticker: DEFAULT_CURRENCY },
+          date: new Date(),
+        },
   });
   const { mutate, isPending, error } = useTransactionSave(transaction?.id);
 
-  const [amount, pricePerCoin] = useWatch({
+  const [coin, currency, total] = useWatch({
     control,
-    name: ["amount", "pricePerCoin"],
+    name: ["coin", "currency", "total"],
   });
-  const totalValue = Number(amount ?? 0) * Number(pricePerCoin ?? 0);
-  const isOverLimit = totalValue > MAX_TRANSACTION_VALUE;
+  const isOverLimit =
+    Number(total ?? 0) * (currency.currentPrice ?? 1) > MAX_TRANSACTION_VALUE;
 
-  const handleTransaction = handleSubmit(({ coin, date, ...values }) => {
-    if (isOverLimit) return;
+  // The one the user typed stays, and the other is calculated.
+  const [enteredField, setEnteredField] = useState<"pricePerCoin" | "total">();
+  // Set when the user picks a date, so that the price is from then and not from now.
+  const [priceDate, setPriceDate] = useState<Date>();
+  const { data: pastPrice, isFetching: isPriceLoading } = useCoinPrice({
+    ticker: coin?.ticker,
+    currency: currency.ticker,
+    date: priceDate,
+  });
 
-    mutate(
-      {
-        ...values,
-        portfolioId,
-        coin: coin.ticker,
-        transactionType: type,
-        date: date.toISOString(),
-      },
-      { onSuccess }
+  const setCalculated = (name: "pricePerCoin" | "total", value: number) =>
+    setValue(name, Number.isFinite(value) ? toFieldValue(value) : "", {
+      shouldValidate: isSubmitted,
+    });
+
+  const updateTotal = () => {
+    const { amount, pricePerCoin } = getValues();
+    setCalculated(
+      "total",
+      amount && pricePerCoin ? Number(amount) * Number(pricePerCoin) : NaN
     );
+  };
+
+  const updatePrice = () => {
+    const { amount, total } = getValues();
+    if (Number(amount) > 0) {
+      setCalculated(
+        "pricePerCoin",
+        total ? Number(total) / Number(amount) : NaN
+      );
+    }
+  };
+
+  const suggestPrice = (price?: number | null) => {
+    setCalculated("pricePerCoin", price ?? NaN);
+    updateTotal();
+  };
+
+  const suggestCurrentPrice = () => {
+    setEnteredField(undefined);
+    if (priceDate) return;
+    const { coin, currency } = getValues();
+    suggestPrice(
+      coin?.currentPrice && currency.currentPrice
+        ? coin.currentPrice / currency.currentPrice
+        : null
+    );
+  };
+
+  const suggestPastPrice = useEffectEvent(() => {
+    if (priceDate && !enteredField) suggestPrice(pastPrice);
   });
+
+  useEffect(() => {
+    suggestPastPrice();
+  }, [priceDate, pastPrice, coin?.ticker, currency.ticker]);
+
+  const handleTransaction = handleSubmit(
+    ({ coin, currency, date, total, ...values }) => {
+      if (isOverLimit) return;
+      const isTotalExact =
+        enteredField === "total" ||
+        (!enteredField && values.amount === transaction?.amount);
+
+      mutate(
+        {
+          ...values,
+          total: isTotalExact ? total : undefined,
+          portfolioId,
+          coin: coin.ticker,
+          currency: currency.ticker,
+          transactionType: type,
+          date: date.toISOString(),
+        },
+        { onSuccess }
+      );
+    }
+  );
 
   return (
     <form
@@ -110,18 +182,17 @@ export function TransactionForm({
               <FieldLabel htmlFor="coin">Asset</FieldLabel>
               <CoinSelect
                 id="coin"
-                defaultTicker={transaction?.ticker ?? defaultTicker}
+                ticker={field.value?.ticker}
                 isInvalid={invalid}
                 isDisabled={Boolean(transaction)}
                 onCoinChange={(coin) => {
                   // An edit keeps its coin and the price that was paid.
                   if (transaction) return;
                   field.onChange(coin);
-                  setValue(
-                    "pricePerCoin",
-                    coin.currentPrice ? toFieldValue(coin.currentPrice) : "",
-                    { shouldValidate: isSubmitted }
-                  );
+                  if (coin.ticker === getValues("currency").ticker) {
+                    setValue("currency", COIN_USD);
+                  }
+                  suggestCurrentPrice();
                 }}
               />
               {invalid ? <FieldError>{error?.message}</FieldError> : null}
@@ -129,7 +200,48 @@ export function TransactionForm({
           )}
         />
 
-        <TransactionFields register={register} errors={errors} />
+        <Controller
+          control={control}
+          name="currency"
+          render={({ field }) => (
+            <Field>
+              <FieldLabel htmlFor="currency">
+                {type === "buy" ? "Paid With" : "Received In"}
+              </FieldLabel>
+              <CoinSelect
+                id="currency"
+                hasUsd
+                ticker={field.value.ticker}
+                isDisabled={Boolean(transaction)}
+                onCoinChange={(coin) => {
+                  const isSameCoin = coin.ticker === getValues("coin")?.ticker;
+                  if (transaction || isSameCoin) return;
+                  field.onChange(coin);
+                  suggestCurrentPrice();
+                }}
+              />
+            </Field>
+          )}
+        />
+
+        <TransactionFields
+          currency={currency.ticker}
+          totalLabel={type === "buy" ? "Total Spent" : "Total Received"}
+          isPriceLoading={isPriceLoading}
+          onAmountChange={() =>
+            enteredField === "total" ? updatePrice() : updateTotal()
+          }
+          onPriceChange={() => {
+            setEnteredField("pricePerCoin");
+            updateTotal();
+          }}
+          onTotalChange={() => {
+            setEnteredField("total");
+            updatePrice();
+          }}
+          register={register}
+          errors={errors}
+        />
 
         <Controller
           control={control}
@@ -140,28 +252,15 @@ export function TransactionForm({
           render={({ field, fieldState: { error } }) => (
             <DateTimePicker
               value={field.value}
-              onValueChange={field.onChange}
+              onValueChange={(date) => {
+                field.onChange(date);
+                if (!transaction && date <= new Date()) setPriceDate(date);
+              }}
               errorMessage={error?.message}
             />
           )}
         />
       </FieldGroup>
-
-      <Card size="sm" className="bg-muted/50 py-3 shadow-none">
-        <CardContent className="flex items-center justify-between gap-3 px-4">
-          <span className="shrink-0 text-xs font-medium text-muted-foreground">
-            Total {type === "buy" ? "Spent" : "Received"}
-          </span>
-          <span
-            className={cn(
-              "truncate text-base font-semibold tabular-nums",
-              isOverLimit && "text-destructive"
-            )}
-          >
-            {formatUsd(totalValue)}
-          </span>
-        </CardContent>
-      </Card>
 
       <DialogFooter>
         <FormSubmitButton isPending={isPending}>

@@ -7,8 +7,10 @@ import { ErrorState } from "@/components/shared/error-state";
 import { SortableHeader } from "@/components/shared/sortable-header";
 import { Badge } from "@/components/ui/badge";
 import { CoinLabel } from "@/features/coin/components/coin-label";
+import { COIN_USD } from "@/features/coin/constants";
 import { useTransactionList } from "@/features/transaction/hooks/use-transaction-list";
 import type { Transaction } from "@/features/transaction/types";
+import { formatPrice } from "@/utils/format-price";
 import { formatQuantity } from "@/utils/format-quantity";
 import { formatUsd } from "@/utils/format-usd";
 import { maskValue } from "@/utils/mask-value";
@@ -60,11 +62,17 @@ function createColumns({
     },
     {
       id: "pricePerCoin",
-      accessorFn: ({ pricePerCoin }) => Number(pricePerCoin),
+      accessorFn: ({ value, amount }) => value / Number(amount),
       header: ({ column }) => <SortableHeader label="Price" column={column} />,
       cell: ({ row }) => (
         <div className="text-right font-medium tabular-nums">
-          {maskValue(formatUsd(row.original.pricePerCoin), isBalanceVisible)}
+          {maskValue(
+            formatPrice(
+              Number(row.original.pricePerCoin),
+              row.original.currency
+            ),
+            isBalanceVisible
+          )}
         </div>
       ),
     },
@@ -84,17 +92,22 @@ function createColumns({
       ),
     },
     {
-      id: "total",
-      accessorFn: ({ amount, pricePerCoin }) =>
-        Number(amount) * Number(pricePerCoin),
+      accessorKey: "value",
       header: ({ column }) => <SortableHeader label="Total" column={column} />,
       cell: ({ row: { original: transaction } }) => (
         <div className="text-right font-medium tabular-nums">
-          {maskValue(
-            formatUsd(
-              Number(transaction.amount) * Number(transaction.pricePerCoin)
-            ),
-            isBalanceVisible
+          {maskValue(formatUsd(transaction.value), isBalanceVisible)}
+          {transaction.currency === COIN_USD.ticker ? null : (
+            <div className="text-xs font-normal text-muted-foreground">
+              {transaction.transactionType === "buy" ? "Paid" : "Received"}{" "}
+              {maskValue(
+                formatPrice(
+                  Number(transaction.amount) * Number(transaction.pricePerCoin),
+                  transaction.currency
+                ),
+                isBalanceVisible
+              )}
+            </div>
           )}
         </div>
       ),

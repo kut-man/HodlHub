@@ -98,5 +98,8 @@ INSERT INTO hodlhub.Coin (name, ticker) VALUES
   ('JasmyCoin', 'JASMY'),
   ('Plasma', 'XPL'),
   ('Ethereum Name Service', 'ENS'),
-  ('Predict.fun', 'PREDICT')
+  ('Predict.fun', 'PREDICT'),
+  ('Binance USD', 'BUSD'),
+  ('First Digital USD', 'FDUSD'),
+  ('TrueUSD', 'TUSD')
 ON CONFLICT DO NOTHING;

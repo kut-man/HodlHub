@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -12,12 +12,14 @@ interface PortfolioSwitcherProps {
   portfolios: PortfolioSummary[];
   isPending: boolean;
   onCreateClick: () => void;
+  onImportClick: () => void;
 }
 
 export function PortfolioSwitcher({
   portfolios,
   isPending,
   onCreateClick,
+  onImportClick,
 }: PortfolioSwitcherProps) {
   return (
     <SidebarMenu className="gap-1">
@@ -46,6 +48,20 @@ export function PortfolioSwitcher({
               </span>
               <span className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">
                 Create Portfolio
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Import from Binance"
+              onClick={onImportClick}
+              className="text-muted-foreground group-data-[collapsible=icon]:p-1! hover:text-foreground"
+            >
+              <span className="flex size-6 shrink-0 items-center justify-center">
+                <FileUp />
+              </span>
+              <span className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">
+                Import from Binance
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>

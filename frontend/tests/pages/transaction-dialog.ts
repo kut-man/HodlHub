@@ -5,6 +5,7 @@ export class TransactionDialog {
   readonly coinField: Locator;
   readonly quantityField: Locator;
   readonly priceField: Locator;
+  readonly totalField: Locator;
   readonly dateButton: Locator;
   readonly timeField: Locator;
   readonly submitButton: Locator;
@@ -19,7 +20,8 @@ export class TransactionDialog {
     });
     this.coinField = this.root.getByLabel("Asset");
     this.quantityField = this.root.getByLabel("Quantity");
-    this.priceField = this.root.getByLabel("Price Per Coin (USD)");
+    this.priceField = this.root.getByLabel(/^Price Per Coin/);
+    this.totalField = this.root.getByLabel(/^Total/);
     this.dateButton = this.root.getByRole("button", { name: /^Date/ });
     this.timeField = this.root.getByLabel("Time");
     this.submitButton = this.root.getByRole("button", {

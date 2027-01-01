@@ -1,23 +1,22 @@
 package com.example.hodlhub.service;
 
+import static com.example.hodlhub.TestTransactions.transaction;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.example.hodlhub.dto.response.PortfolioHistoryPoint;
-import com.example.hodlhub.model.Coin;
 import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.Transaction;
 import com.example.hodlhub.model.User;
 import com.example.hodlhub.repository.TransactionRepository;
-import com.example.hodlhub.util.enums.TransactionType;
 import com.example.hodlhub.util.exceptions.PricesUnavailableException;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -41,12 +40,7 @@ class PortfolioHistoryServiceTest {
 
   @BeforeEach
   void setUp() {
-    Coin coin = new Coin();
-    coin.setTicker("BTC");
-    Transaction purchase = new Transaction();
-    purchase.setTransactionType(TransactionType.BUY);
-    purchase.setCoin(coin);
-    purchase.setAmount(BigDecimal.ONE);
+    Transaction purchase = transaction("BTC", 1, 100);
     purchase.setDate(OffsetDateTime.now(ZoneOffset.ofHours(14)).minusMinutes(90));
 
     when(coinPriceService.getPrices()).thenReturn(Map.of("BTC", new CoinPrice(100, 0, 0, 0)));
@@ -59,8 +53,8 @@ class PortfolioHistoryServiceTest {
 
   @Test
   void getPortfolioHistory_PurchaseInOtherTimeZone_CountsFromItsMoment() {
-    when(binanceApiClient.fetchHistoricalPrices(anyString(), anyString(), any(), any()))
-        .thenReturn(new TreeMap<>(Map.of(Instant.EPOCH, 100.0)));
+    when(binanceApiClient.fetchHistoricalPrices(anySet(), anyString(), any(), any()))
+        .thenReturn(Map.of("BTC", new TreeMap<>(Map.of(Instant.EPOCH, 100.0))));
 
     List<PortfolioHistoryPoint> history = service.getPortfolioHistory(1, "test@example.com", "1h");
 
@@ -71,7 +65,7 @@ class PortfolioHistoryServiceTest {
 
   @Test
   void getPortfolioHistory_BinanceFails_SaysPricesAreUnavailable() {
-    when(binanceApiClient.fetchHistoricalPrices(anyString(), anyString(), any(), any()))
+    when(binanceApiClient.fetchHistoricalPrices(anySet(), anyString(), any(), any()))
         .thenThrow(new PricesUnavailableException());
 
     assertThatThrownBy(() -> service.getPortfolioHistory(1, "test@example.com", "1h"))

@@ -99,8 +99,48 @@ test.describe("without live prices", () => {
 
     expect((await saved).postDataJSON()).toMatchObject({
       coin: "BTC",
+      currency: "USDT",
       pricePerCoin: "90000",
     });
+  });
+});
+
+test("the total and the price follow each other", async ({
+  page,
+  portfolioPage,
+}) => {
+  await portfolioPage.openTransactionDialog();
+
+  const { quantityField, priceField, totalField, submitButton } =
+    portfolioPage.transactionDialog;
+  await quantityField.fill("3");
+  await priceField.fill("20");
+  await expect(totalField).toHaveValue("60");
+  await totalField.fill("100");
+  await expect(priceField).toHaveValue("33.333333333");
+
+  const saved = page.waitForRequest("**/api/transaction");
+  await submitButton.click();
+
+  expect((await saved).postDataJSON()).toMatchObject({ total: "100" });
+});
+
+test.describe("with a price from the past", () => {
+  test.use({ responses: { "/coin/BTC/price": { data: 61_000 } } });
+
+  test("add transaction suggests the price of its date", async ({
+    portfolioPage,
+  }) => {
+    await portfolioPage.openTransactionDialog();
+
+    const { priceField, timeField } = portfolioPage.transactionDialog;
+    await expect(priceField).toHaveValue("95000");
+    await timeField.fill("00:30");
+    await expect(priceField).toHaveValue("61000");
+
+    await priceField.fill("62000");
+    await timeField.fill("00:31");
+    await expect(priceField).toHaveValue("62000");
   });
 });
 

@@ -43,6 +43,6 @@ class TransactionInputTest {
 
   private static TransactionInput purchase(String amount, OffsetDateTime date) {
     return new TransactionInput(
-        "buy", new BigDecimal(amount), "SHIB", new BigDecimal("0.00000303"), 1, date);
+        "buy", new BigDecimal(amount), "SHIB", "USD", new BigDecimal("0.00000303"), null, 1, date);
   }
 }

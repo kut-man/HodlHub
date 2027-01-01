@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuthContext } from "@/features/auth/hooks/use-auth-context";
 import { PortfolioDialog } from "@/features/portfolio/components/portfolio-dialog";
+import { PortfolioImportDialog } from "@/features/portfolio/components/portfolio-import-dialog";
 import { PortfolioSwitcher } from "@/features/portfolio/components/portfolio-switcher";
 import { usePortfolio } from "@/features/portfolio/hooks/use-portfolio";
 import { usePortfolioContext } from "@/features/portfolio/hooks/use-portfolio-context";
@@ -34,6 +35,7 @@ export function PortfolioPageSidebar() {
   const { user } = useAuthContext();
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
 
   const portfoliosWithLiveTotal = portfolios.map((portfolio) =>
     portfolio.id === portfolioDetails?.id
@@ -70,6 +72,10 @@ export function PortfolioPageSidebar() {
                   setOpenMobile(false);
                   setIsCreateDialogOpen(true);
                 }}
+                onImportClick={() => {
+                  setOpenMobile(false);
+                  setIsImportDialogOpen(true);
+                }}
               />
             </SidebarGroupContent>
           </SidebarGroup>
@@ -95,6 +101,10 @@ export function PortfolioPageSidebar() {
       <PortfolioDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
+      />
+      <PortfolioImportDialog
+        open={isImportDialogOpen}
+        onOpenChange={setIsImportDialogOpen}
       />
       <UserDialog
         open={isUserDialogOpen}

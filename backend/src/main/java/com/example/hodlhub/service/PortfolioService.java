@@ -1,18 +1,15 @@
 package com.example.hodlhub.service;
 
 import com.example.hodlhub.dto.request.PortfolioInput;
-import com.example.hodlhub.model.Coin;
 import com.example.hodlhub.model.CoinPrice;
 import com.example.hodlhub.model.Portfolio;
 import com.example.hodlhub.model.PortfolioHolding;
 import com.example.hodlhub.model.Transaction;
+import com.example.hodlhub.model.TransactionEntry;
 import com.example.hodlhub.model.User;
-import com.example.hodlhub.repository.CoinRepository;
 import com.example.hodlhub.repository.PortfolioRepository;
 import com.example.hodlhub.repository.TransactionRepository;
 import com.example.hodlhub.util.CoinNetAmountProjection;
-import com.example.hodlhub.util.enums.TransactionType;
-import com.example.hodlhub.util.exceptions.CoinNotExistsException;
 import com.example.hodlhub.util.exceptions.PortfolioNotExistsException;
 import com.example.hodlhub.util.exceptions.PricesUnavailableException;
 import com.example.hodlhub.util.exceptions.ResourceNotFoundException;
@@ -25,13 +22,13 @@ import java.util.Objects;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class PortfolioService {
   private final PortfolioRepository portfolioRepository;
   private final TransactionRepository transactionRepository;
-  private final CoinRepository coinRepository;
   private final UserService userService;
   private final PortfolioStatisticsService portfolioStatisticsService;
   private final PortfolioHoldingService portfolioHoldingService;
@@ -126,23 +123,26 @@ public class PortfolioService {
     return portfolioRepository.findByIdAndUserId(portfolioId, userId);
   }
 
+  /** Removes one coin from the history. What it was traded with stays as it is. */
+  @Transactional
   public void deleteHolding(int portfolioId, String ticker, String email) {
 
     Optional<Portfolio> portfolio = portfolioRepository.findById(portfolioId);
     if (portfolio.isPresent() && Objects.equals(portfolio.get().getUser().getEmail(), email)) {
-      Coin coin =
-          coinRepository
-              .findByTicker(ticker)
-              .orElseThrow(() -> new CoinNotExistsException("/portfolio"));
-
       List<Transaction> transactions =
-          transactionRepository.findByPortfolioIdAndCoinOrderById(portfolioId, coin);
+          transactionRepository.findByPortfolioIdOrderByDateAscIdAsc(portfolioId).stream()
+              .filter(transaction ->
+                  transaction
+                      .getEntries()
+                      .removeIf(entry -> entry.getCoin().getTicker().equals(ticker)))
+              .toList();
 
       if (transactions.isEmpty()) {
         throw new ResourceNotFoundException(
             "No transactions found for the asset in the portfolio", "/portfolio");
       }
-      transactionRepository.deleteAll(transactions);
+      transactionRepository.deleteAll(
+          transactions.stream().filter(transaction -> transaction.getEntries().isEmpty()).toList());
     } else {
       throw new PortfolioNotExistsException("/portfolio");
     }
@@ -189,13 +189,9 @@ public class PortfolioService {
     List<Transaction> recentTransactions = getTransactionsInLast24Hours(transactions);
 
     for (Transaction transaction : recentTransactions) {
-      String ticker = transaction.getCoin().getTicker();
-      double amount = transaction.getAmount().doubleValue();
-
-      if (transaction.getTransactionType() == TransactionType.BUY) {
-        netAmounts24hAgo.put(ticker, netAmounts24hAgo.getOrDefault(ticker, 0.0) - amount);
-      } else if (transaction.getTransactionType() == TransactionType.SELL) {
-        netAmounts24hAgo.put(ticker, netAmounts24hAgo.getOrDefault(ticker, 0.0) + amount);
+      for (TransactionEntry entry : transaction.getEntries()) {
+        netAmounts24hAgo.merge(
+            entry.getCoin().getTicker(), -entry.getChange().doubleValue(), Double::sum);
       }
     }
 
