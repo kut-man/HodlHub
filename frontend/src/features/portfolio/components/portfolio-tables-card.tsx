@@ -40,6 +40,8 @@ export function PortfolioTablesCard({
             <TransactionTable
               portfolioId={id}
               isBalanceVisible={isBalanceVisible}
+              // Every holding, even a sold one, has at least one transaction.
+              loadingRowCount={holdings.length}
             />
           </TabsContent>
         </CardContent>
