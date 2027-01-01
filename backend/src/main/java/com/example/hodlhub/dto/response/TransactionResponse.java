@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 
-/** The price is in the currency, and the value in USD. */
+/** The price and the total are in the currency, and the value in USD. */
 public record TransactionResponse(
     int id,
     String transactionType,
@@ -16,6 +16,7 @@ public record TransactionResponse(
     BigDecimal amount,
     String currency,
     BigDecimal pricePerCoin,
+    BigDecimal total,
     double value,
     OffsetDateTime date) {
   private static final int PRICE_SCALE = 9;
@@ -35,6 +36,7 @@ public record TransactionResponse(
         amount,
         currency == null ? TransactionInput.USD : currency.getCoin().getTicker(),
         total.divide(amount, PRICE_SCALE, RoundingMode.HALF_UP).stripTrailingZeros(),
+        total,
         coin.getValue().doubleValue(),
         transaction.getDate());
   }

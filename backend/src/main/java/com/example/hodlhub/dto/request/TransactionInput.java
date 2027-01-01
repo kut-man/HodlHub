@@ -6,12 +6,14 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 /**
  * A coin that was bought or sold, and what it was traded with: another coin, or {@link #USD}. The
- * price is in that currency.
+ * price and the total are in that currency. The total is only there if the user entered it, because
+ * a price calculated from it is rounded.
  */
 public record TransactionInput(
     @ValidTransactionType String transactionType,
@@ -28,6 +30,9 @@ public record TransactionInput(
             fraction = 9,
             message = "Transaction price per coin has too many digits!")
         BigDecimal pricePerCoin,
+    @PositiveOrZero(message = "Transaction total is negative!")
+        @Digits(integer = 15, fraction = 18, message = "Transaction total has too many digits!")
+        BigDecimal total,
     @Min(value = 0, message = "Transaction portfolio ID is empty!") int portfolioId,
     @NotNull(message = "Transaction date is empty!") OffsetDateTime date) {
 

@@ -68,6 +68,13 @@ class TransactionServiceTest {
   }
 
   @Test
+  void create_EnteredTotal_IsUsedInsteadOfThePrice() {
+    service.create(input("buy", 3, "BTC", "USD", new BigDecimal("100")), EMAIL);
+
+    assertThat(savedEntries()).containsExactly("BTC 3.0 for 100.0");
+  }
+
+  @Test
   void create_SaleForCoin_AddsThatCoinForTheSameValue() {
     history(transaction("BTC", 2, 10, "2026-01-01"));
 
@@ -226,12 +233,18 @@ class TransactionServiceTest {
   }
 
   private static TransactionInput input(String type, double amount, String coin, String currency) {
+    return input(type, amount, coin, currency, null);
+  }
+
+  private static TransactionInput input(
+      String type, double amount, String coin, String currency, BigDecimal total) {
     return new TransactionInput(
         type,
         BigDecimal.valueOf(amount),
         coin,
         currency,
         BigDecimal.TEN,
+        total,
         1,
         OffsetDateTime.parse("2026-01-05T12:00:00Z"));
   }

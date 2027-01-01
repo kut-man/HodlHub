@@ -89,7 +89,8 @@ public class TransactionService {
   private Transaction toEntity(TransactionInput input, Coin coin) {
     boolean isPurchase =
         TransactionType.valueOf(input.transactionType().toUpperCase()) == TransactionType.BUY;
-    BigDecimal total = input.amount().multiply(input.pricePerCoin());
+    BigDecimal total =
+        input.total() != null ? input.total() : input.amount().multiply(input.pricePerCoin());
     boolean hasCurrencyEntry =
         !input.currency().equals(TransactionInput.USD) && total.signum() != 0;
     BigDecimal value = hasCurrencyEntry ? toUsd(total, input.currency(), input.date()) : total;
