@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 export function BrandShortLogo(props: ComponentProps<"svg">) {
   return (
     <svg
-      viewBox="0 0 16 16"
+      viewBox="-0.5 -0.5 16 16"
       shapeRendering="crispEdges"
       aria-hidden="true"
       {...props}
