@@ -4,24 +4,24 @@ import type { ComponentProps } from "react";
 export function BrandShortLogo(props: ComponentProps<"svg">) {
   return (
     <svg
-      viewBox="0 0 16 16"
+      viewBox="0 0 24 24"
       shapeRendering="crispEdges"
       aria-hidden="true"
       {...props}
     >
       <path
         className="fill-brand-blue"
-        d="M0 0h2v7h-2zM2 3h5v1h-5zM5 0h2v3h-2zM5 4h2v3h-2z"
+        d="M1 1h3v10h-3zM4 5h4v2h-4zM8 1h3v10h-3z"
       />
       <path
         className="fill-brand-blue"
-        d="M8 1h2v5h-2zM9 0h5v1h-5zM9 6h5v1h-5zM13 1h2v5h-2z"
+        d="M13 3h3v6h-3zM14 1h8v2h-8zM14 9h8v2h-8zM20 3h3v6h-3z"
       />
       <path
         className="fill-brand-blue"
-        d="M0 8h2v7h-2zM2 8h3v1h-3zM2 14h3v1h-3zM4 9h2v1h-2zM4 13h2v1h-2zM5 10h2v3h-2z"
+        d="M1 13h3v10h-3zM4 13h4v2h-4zM4 21h4v2h-4zM7 15h3v1h-3zM7 20h3v1h-3zM8 16h3v4h-3z"
       />
-      <path className="fill-brand-blue" d="M9 8h2v7h-2zM11 14h4v1h-4z" />
+      <path className="fill-brand-blue" d="M14 13h3v10h-3zM17 21h6v2h-6z" />
     </svg>
   );
 }
